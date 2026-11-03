@@ -2496,16 +2496,26 @@
     ];
 
 
-    // Defaults for legacy product records and store pricing rules.
-    // Restore CMS edits before rendering; do not overwrite saved products with defaults on every reload.
+    // القائمة الرسمية المعتمدة للمتجر: عند نشر إصدار كتالوج جديد تُستبدل
+    // أي نسخة محلية قديمة مرة واحدة، ثم تستمر تعديلات لوحة الإدارة بالحفظ بشكل طبيعي.
+    const PRODUCT_CATALOG_VERSION = '2026-11-03-v1';
     try {
+        const savedCatalogVersion = localStorage.getItem('store_product_catalog_version');
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
-        if (Array.isArray(savedProducts) && savedProducts.length) products = savedProducts;
+        if (savedCatalogVersion === PRODUCT_CATALOG_VERSION && Array.isArray(savedProducts) && savedProducts.length) {
+            products = savedProducts;
+        } else {
+            localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(products));
+            localStorage.setItem('store_product_catalog_version', PRODUCT_CATALOG_VERSION);
+        }
     } catch (_) { }
     products = products.map(p => ({...p, points: Number.isFinite(Number(p.points)) ? Number(p.points) : 0}));
     const VAT_RATE = 0.15;
     const SHIPPING_FEE = 30;
-    try {localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(products));} catch (_) { }
+    try {
+        localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(products));
+        localStorage.setItem('store_product_catalog_version', PRODUCT_CATALOG_VERSION);
+    } catch (_) { }
     let favorites = [];
     try {
         const savedFavorites = JSON.parse(localStorage.getItem('forever_favorites') || '[]');
@@ -2887,9 +2897,10 @@
         return item ? item.qty : 0;
     }
 
-    function renderProducts(productsArray) {
+    function renderProducts(productsArray = products) {
         const grid = document.getElementById('products-container');
         if (!grid) return;
+        if (!Array.isArray(productsArray)) productsArray = products;
 
         const t = translations[currentLang];
 
