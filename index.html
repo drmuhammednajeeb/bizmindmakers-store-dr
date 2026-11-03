@@ -2865,11 +2865,7 @@
         if (adminButton) adminButton.disabled = true;
 
         try {
-            const password = prompt("يرجى إدخال كلمة مرور لوحة التحكم الخاصة بالمدير:");
-            if (password !== "12345") {
-                alert("كلمة المرور غير صحيحة! الوصول مرفوض.");
-                return;
-            }
+            // Legacy client-side password removed. Supabase Auth is enforced by the final admin controller.
 
             const shop = document.getElementById('mainShopContent');
             if (shop) shop.style.display = 'none';
