@@ -1776,6 +1776,7 @@
 
 <div id="mainshopcontent" class="pt-[280px] sm:pt-[240px] md:pt-[180px] lg:pt-[90px]"></div>
 
+<div id="mainShopContent">
 <section class="new-hero-slider" id="home-section">
     <div class="new-slider-container">
         <!-- شريحة 1: عصير الألوفيرا -->
@@ -1971,6 +1972,8 @@
         </div>
     </div>
 </section>
+</div>
+
 </div>
 
 <!-- لوحة التحكم الإدارية المحمية (Admin Dashboard & CMS) -->
@@ -2308,6 +2311,11 @@
 
 
     // Defaults for legacy product records and store pricing rules.
+    // Restore CMS edits before rendering; do not overwrite saved products with defaults on every reload.
+    try {
+        const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
+        if (Array.isArray(savedProducts) && savedProducts.length) products = savedProducts;
+    } catch (_) { }
     products = products.map(p => ({...p, points: Number.isFinite(Number(p.points)) ? Number(p.points) : 0}));
     const VAT_RATE = 0.15;
     const SHIPPING_FEE = 30;
@@ -2523,15 +2531,24 @@
         document.getElementById('cat-title-weight').textContent = t.catWeight;
         document.getElementById('cat-title-packs').textContent = t.catPacks;
 
-        document.getElementById('slide1-title').innerHTML = t.slide1Title;
-        document.getElementById('slide1-desc').textContent = t.slide1Desc;
-        document.getElementById('slide1-btn').textContent = t.slide1Btn;
-        document.getElementById('slide2-title').innerHTML = t.slide2Title;
-        document.getElementById('slide2-desc').textContent = t.slide2Desc;
-        document.getElementById('slide2-btn').textContent = t.slide2Btn;
-        document.getElementById('slide3-title').innerHTML = t.slide3Title;
-        document.getElementById('slide3-desc').textContent = t.slide3Desc;
-        document.getElementById('slide3-btn').textContent = t.slide3Btn;
+        const _slide1_title = document.getElementById('slide1-title');
+        if (_slide1_title) _slide1_title.innerHTML = t.slide1Title;
+        const _slide1_desc = document.getElementById('slide1-desc');
+        if (_slide1_desc) _slide1_desc.textContent = t.slide1Desc;
+        const _slide1_btn = document.getElementById('slide1-btn');
+        if (_slide1_btn) _slide1_btn.textContent = t.slide1Btn;
+        const _slide2_title = document.getElementById('slide2-title');
+        if (_slide2_title) _slide2_title.innerHTML = t.slide2Title;
+        const _slide2_desc = document.getElementById('slide2-desc');
+        if (_slide2_desc) _slide2_desc.textContent = t.slide2Desc;
+        const _slide2_btn = document.getElementById('slide2-btn');
+        if (_slide2_btn) _slide2_btn.textContent = t.slide2Btn;
+        const _slide3_title = document.getElementById('slide3-title');
+        if (_slide3_title) _slide3_title.innerHTML = t.slide3Title;
+        const _slide3_desc = document.getElementById('slide3-desc');
+        if (_slide3_desc) _slide3_desc.textContent = t.slide3Desc;
+        const _slide3_btn = document.getElementById('slide3-btn');
+        if (_slide3_btn) _slide3_btn.textContent = t.slide3Btn;
 
         document.getElementById('promo1-title').textContent = t.promo1Title;
         document.getElementById('promo1-desc').textContent = t.promo1Desc;
@@ -2570,7 +2587,8 @@
     }
 
     function showMainShop() {
-        document.getElementById('mainShopContent').style.display = 'block';
+        const shop = document.getElementById('mainShopContent');
+        if (shop) shop.style.display = 'block';
         document.getElementById('subNavBar').style.display = 'flex';
         document.getElementById('cartPageContainer').classList.remove('active');
         document.getElementById('favoritesPageContainer').classList.remove('active');
@@ -2587,7 +2605,8 @@
     }
 
     function showFavoritesPage() {
-        document.getElementById('mainShopContent').style.display = 'none';
+        const shop = document.getElementById('mainShopContent');
+        if (shop) shop.style.display = 'none';
         document.getElementById('subNavBar').style.display = 'none';
         document.getElementById('cartPageContainer').classList.remove('active');
         document.getElementById('adminDashboardContainer').classList.add('hidden');
@@ -2655,7 +2674,8 @@
                 return;
             }
 
-            document.getElementById('mainShopContent').style.display = 'none';
+            const shop = document.getElementById('mainShopContent');
+            if (shop) shop.style.display = 'none';
             document.getElementById('subNavBar').style.display = 'none';
             document.getElementById('cartPageContainer').classList.remove('active');
             document.getElementById('favoritesPageContainer').classList.remove('active');
@@ -3264,11 +3284,11 @@
 
 <!-- تعديل دالة التشغيل لتبقى نظيفة وخالية من الدوال القديمة -->
 <script>
-    window.onload = function () {
+    window.addEventListener('load', function () {
         applyLanguage();
         renderProducts(products);
         updateCartUI();
-    };
+    });
     document.addEventListener('DOMContentLoaded', updateFavoritesCount);
 </script>
 
@@ -3455,20 +3475,8 @@
         'use strict';
 
         // 1. تحميل المنتجات محلياً بضمان بقاء التعديلات دون ضياع عند التحديث
-        window.products = [];
-        try {
-            const localSaved = localStorage.getItem('store_custom_products_v2_2025');
-            if (localSaved) {
-                window.products = JSON.parse(localSaved);
-            } else if (typeof defaultProducts !== 'undefined') {
-                window.products = defaultProducts;
-            } else {
-                window.products = [];
-            }
-        } catch (error) {
-            console.error('خطأ في تحميل المنتجات:', error);
-            window.products = [];
-        }
+        // Share the same in-memory product collection with the storefront and CMS.
+        window.products = products;
 
         const ORDERS_STORAGE_KEY = 'bizmindmakers_saved_orders_v1';
         const WHATSAPP_NUMBER = '966546723820';
@@ -3580,6 +3588,7 @@
                 if (typeof showToast === 'function') showToast("تمت إضافة المنتج الجديد بنجاح!");
             }
 
+            products = window.products;
             localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(window.products));
             closeProductModal();
             if (typeof renderAdminProductsTable === 'function') renderAdminProductsTable();
@@ -3600,6 +3609,7 @@
                     if (typeof updateFavoritesCount === 'function') updateFavoritesCount();
                 }
 
+                products = window.products;
                 localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(window.products));
                 if (typeof renderAdminProductsTable === 'function') renderAdminProductsTable();
                 if (typeof renderProducts === 'function') renderProducts(window.products);
