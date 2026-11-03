@@ -1672,6 +1672,139 @@
         body {
             padding-top: 40px !important;
         }
+
+        /* ===== Responsive navigation and spacing fixes ===== */
+        #mainshopcontent {
+            display: none !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .new-hero-slider {
+            margin: 8px auto 14px !important;
+            padding: 0 !important;
+        }
+
+        .cart-page-container {
+            margin: 12px auto 28px !important;
+            padding: clamp(14px, 3vw, 26px) !important;
+        }
+
+        @media (max-width: 950px) {
+            .header-top-row {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 9px !important;
+            }
+
+            .header-right-links {
+                display: flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                width: 100% !important;
+                justify-content: center !important;
+                align-items: center !important;
+                flex-wrap: nowrap !important;
+                gap: 6px !important;
+                order: 2;
+            }
+
+            .header-right-links .nav-btn {
+                display: inline-flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                align-items: center;
+                justify-content: center;
+                flex: 1 1 0 !important;
+                min-width: 0 !important;
+                white-space: nowrap !important;
+                padding: 9px 7px !important;
+                font-size: 12px !important;
+                border: 1px solid var(--border-color) !important;
+                border-radius: 10px !important;
+                background: #f4f7f2 !important;
+                color: #163d2b !important;
+            }
+
+            .logo-area-center {
+                order: 1;
+                align-self: center;
+            }
+
+            .header-left-actions {
+                order: 3;
+                width: 100% !important;
+                justify-content: center !important;
+                align-items: center !important;
+                flex-wrap: wrap !important;
+            }
+
+            header {
+                padding: 9px 12px !important;
+                gap: 9px !important;
+            }
+
+            .new-hero-slider {
+                margin: 8px auto 12px !important;
+            }
+
+            .new-slider-container {
+                width: calc(100% - 24px) !important;
+                max-width: 950px;
+            }
+
+            .new-slide img {
+                max-height: 280px !important;
+                object-fit: cover;
+            }
+
+            .cart-page-container {
+                width: calc(100% - 24px) !important;
+                max-width: none !important;
+                margin: 10px 12px 24px !important;
+                padding: 14px !important;
+                box-sizing: border-box !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding-top: 64px !important;
+            }
+
+            .top-bar {
+                min-height: 52px !important;
+                padding: 5px 10px !important;
+                gap: 4px !important;
+            }
+
+            .header-right-links .nav-btn {
+                font-size: 11px !important;
+                padding: 8px 4px !important;
+            }
+
+            .new-hero-slider {
+                margin: 5px auto 10px !important;
+            }
+
+            .new-slide img {
+                max-height: 210px !important;
+            }
+
+            .cart-page-container {
+                margin: 8px 10px 20px !important;
+                width: calc(100% - 20px) !important;
+                padding: 12px !important;
+            }
+
+            .cart-page-header {
+                margin-bottom: 12px !important;
+                gap: 10px !important;
+            }
+        }
     </style>
 </head>
 
@@ -1774,7 +1907,7 @@
 
 <!-- محتوى المتجر الرئيسي -->
 
-<div id="mainshopcontent" class="pt-[280px] sm:pt-[240px] md:pt-[180px] lg:pt-[90px]"></div>
+<div id="mainshopcontent" aria-hidden="true" style="display:none;height:0;margin:0;padding:0"></div>
 
 <div id="mainShopContent">
 <section class="new-hero-slider" id="home-section">
