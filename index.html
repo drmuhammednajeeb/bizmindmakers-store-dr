@@ -675,6 +675,48 @@
             display: block;
         }
 
+        /* زر الطلب الذهبي الثابت النص والمتغير المنتج حسب الشريحة */
+        .slider-order-btn {
+            position: absolute;
+            right: 50%;
+            bottom: 48px;
+            transform: translateX(50%);
+            z-index: 12;
+            min-width: 112px;
+            padding: 8px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 999px;
+            background: linear-gradient(135deg, #f8df8b 0%, #d4a017 48%, #a87508 100%);
+            color: #173d2b;
+            font-size: 14px;
+            font-weight: 900;
+            line-height: 1.4;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .slider-order-btn:hover {
+            transform: translateX(50%) translateY(-2px);
+            filter: brightness(1.06);
+            box-shadow: 0 7px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .slider-order-btn:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 640px) {
+            .slider-order-btn {
+                bottom: 38px;
+                min-width: 100px;
+                padding: 7px 16px;
+                font-size: 13px;
+            }
+        }
+
         .new-slide img {
             width: 100%;
             height: auto;
@@ -1913,19 +1955,23 @@
 <section class="new-hero-slider" id="home-section">
     <div class="new-slider-container">
         <!-- شريحة 1: عصير الألوفيرا -->
-        <div class="new-slide active">
+        <div class="new-slide active" data-product-id="31">
             <img src="1.jpg" alt="عصير الألوفيرا جل" onclick="goToProductDetail(31)">
         </div>
 
         <!-- شريحة 2: مزيل العرق -->
-        <div class="new-slide">
+        <div class="new-slide" data-product-id="25">
             <img src="2.jpg" alt="مزيل العرق ألو إيفر شيلد" onclick="goToProductDetail(25)">
         </div>
 
         <!-- شريحة 3: معجون الأسنان -->
-        <div class="new-slide">
+        <div class="new-slide" data-product-id="17">
             <img src="3.jpg" alt="فوريفر برايت جل الأسنان" onclick="goToProductDetail(17)">
         </div>
+
+        <button type="button" id="sliderOrderBtn" class="slider-order-btn"
+            data-product-id="31" onclick="goToProductDetail(Number(this.dataset.productId))"
+            aria-label="اطلب المنتج المعروض الآن">اطلبه الآن</button>
 
         <!-- أزرار التنقل السفلية -->
         <div class="new-slider-dots">
@@ -3399,9 +3445,16 @@
 
         currentNewSlideIdx = (index + newSlides.length) % newSlides.length;
 
-        newSlides[currentNewSlideIdx].classList.add('active');
+        const currentSlide = newSlides[currentNewSlideIdx];
+        currentSlide.classList.add('active');
         if (newDots[currentNewSlideIdx]) {
             newDots[currentNewSlideIdx].classList.add('active');
+        }
+
+        // يبقى نص الزر ثابتاً، ويتغير رقم المنتج المستهدف مع الشريحة الحالية
+        const orderButton = document.getElementById('sliderOrderBtn');
+        if (orderButton) {
+            orderButton.dataset.productId = currentSlide.dataset.productId || '';
         }
     }
 
