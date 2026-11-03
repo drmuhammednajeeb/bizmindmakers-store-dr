@@ -1866,6 +1866,7 @@
             }
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <div class="site-header-wrapper shadow-md">
@@ -3705,9 +3706,54 @@
     (function () {
         'use strict';
 
-        // 1. تحميل المنتجات محلياً بضمان بقاء التعديلات دون ضياع عند التحديث
-        // Share the same in-memory product collection with the storefront and CMS.
+        // Shared product catalog: Supabase is the source of truth across all devices.
         window.products = products;
+        const BM_SUPABASE_URL = "https://aadcgpibinphceefmqcd.supabase.co";
+        const BM_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFhZGNncGliaW5waGNlZWZtcWNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1NzQ1OTksImV4cCI6MjEwOTE1MDU5OX0.WL--pN8voP_vJlCGc_mHZ48AIocPqLP-gtzJiOx2t4Y";
+        const BM_PRODUCTS_API = BM_SUPABASE_URL + "/functions/v1/store-products";
+        const bmSupabase = window.supabase.createClient(BM_SUPABASE_URL, BM_SUPABASE_KEY);
+        window.bmSupabase = bmSupabase;
+
+        async function bmLoadCloudProducts() {
+            const response = await fetch(BM_PRODUCTS_API, { headers: { apikey: BM_SUPABASE_KEY } });
+            const payload = await response.json();
+            if (!response.ok || !Array.isArray(payload.products)) throw new Error(payload.error || "تعذر تحميل المنتجات من قاعدة البيانات");
+            window.products = payload.products.map(p => ({...p, points: Number(p.points) || 0}));
+            products = window.products;
+            try { localStorage.setItem("store_custom_products_v2_2025", JSON.stringify(window.products)); } catch (_) {}
+            if (typeof renderProducts === "function") renderProducts(window.products);
+            if (typeof renderAdminProductsTable === "function" && document.getElementById("adminDashboardContainer")?.classList.contains("hidden") === false) renderAdminProductsTable();
+            return window.products;
+        }
+
+        async function bmCloudMutation(method, body) {
+            const { data: { session } } = await bmSupabase.auth.getSession();
+            if (!session?.access_token) throw new Error("انتهت جلسة المدير. سجّل الدخول مجدداً.");
+            const response = await fetch(BM_PRODUCTS_API, {
+                method,
+                headers: {
+                    apikey: BM_SUPABASE_KEY,
+                    Authorization: "Bearer " + session.access_token,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body || {})
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(payload.error || "تعذر حفظ التغيير في قاعدة البيانات");
+            await bmLoadCloudProducts();
+            return payload;
+        }
+
+        let bmProductsRealtimeChannel = null;
+        async function bmStartProductsRealtime() {
+            if (bmProductsRealtimeChannel) return;
+            bmProductsRealtimeChannel = bmSupabase
+                .channel("bm-store-products-live")
+                .on("postgres_changes", { event: "*", schema: "public", table: "store_products" }, () => {
+                    bmLoadCloudProducts().catch(error => console.error("تحديث المنتجات المباشر:", error));
+                })
+                .subscribe();
+        }
 
         const ORDERS_STORAGE_KEY = 'bizmindmakers_saved_orders_v1';
         const WHATSAPP_NUMBER = '966546723820';
@@ -3775,80 +3821,60 @@
             if (modal) modal.classList.add('hidden');
         };
 
-        window.saveProductFromModal = function () {
+        window.saveProductFromModal = async function () {
             const id = document.getElementById('editProductId').value;
-            const arName = document.getElementById('modalArName').value;
-            const enName = document.getElementById('modalEnName').value;
+            const arName = document.getElementById('modalArName').value.trim();
+            const enName = document.getElementById('modalEnName').value.trim();
             const price = parseFloat(document.getElementById('modalPrice').value);
             const points = parseFloat(document.getElementById('modalPoints').value || '0');
             const category = document.getElementById('modalCategory').value;
-            const img = document.getElementById('modalImg').value;
+            const img = document.getElementById('modalImg').value.trim();
 
             if (!arName || !Number.isFinite(price) || price < 0 || !Number.isFinite(points) || points < 0) {
                 alert("يرجى إدخال اسم المنتج وسعر ونقاط صحيحة (لا تقل عن صفر).");
                 return;
             }
 
+            let product;
             if (id !== "") {
-                const p = window.products.find(x => String(x.id) === String(id));
-                if (p) {
-                    p.arName = arName;
-                    p.name = arName;
-                    p.enName = enName;
-                    p.price = price;
-                    p.points = points;
-                    p.category = category;
-                    p.img = img;
-                    p.image = img;
-                    if (typeof showToast === 'function') showToast("تم تعديل المنتج بنجاح!");
-                }
+                const existing = window.products.find(x => String(x.id) === String(id));
+                if (!existing) { alert("المنتج المطلوب غير موجود."); return; }
+                product = {...existing, arName, name: arName, enName, price, points, category, img, image: img};
             } else {
-                const newId = window.products.length > 0 ? Math.max(...window.products.map(p => Number(p.id) || 1)) + 1 : 1;
-                window.products.push({
-                    id: newId,
-                    arName,
-                    name: arName,
-                    enName,
-                    price,
-                    points,
-                    category,
-                    img,
-                    image: img,
-                    keywords: [arName]
-                });
-                if (typeof showToast === 'function') showToast("تمت إضافة المنتج الجديد بنجاح!");
+                const newId = window.products.length ? Math.max(...window.products.map(p => Number(p.id) || 0)) + 1 : 1;
+                product = {id:newId, arName, name:arName, enName, price, points, category, img, image:img, keywords:[arName]};
             }
 
-            products = window.products;
-            localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(window.products));
-            closeProductModal();
-            if (typeof renderAdminProductsTable === 'function') renderAdminProductsTable();
-            if (typeof renderProducts === 'function') renderProducts(window.products);
+            try {
+                await bmCloudMutation("POST", {product});
+                window.closeProductModal();
+                if (typeof showToast === "function") showToast(id !== "" ? "تم حفظ تعديل المنتج على جميع الأجهزة." : "تمت إضافة المنتج إلى قاعدة البيانات المشتركة.");
+            } catch (error) {
+                console.error(error);
+                alert(error.message || "فشل حفظ المنتج. لم يتم اعتماد التغيير.");
+            }
         };
-
-        window.editProduct = function (id) {
             openProductModal(id);
         };
 
-        window.deleteProduct = function (id) {
-            if (confirm("هل أنت متأكد من حذف هذا المنتج؟")) {
-                window.products = window.products.filter(p => String(p.id) !== String(id));
-
-                if (typeof favorites !== 'undefined') {
-                    window.favorites = favorites.filter(favoriteId => String(favoriteId) !== String(id));
-                    localStorage.setItem('forever_favorites', JSON.stringify(window.favorites));
-                    if (typeof updateFavoritesCount === 'function') updateFavoritesCount();
+        window.deleteProduct = async function (id) {
+            if (!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً من المتجر المشترك؟")) return;
+            try {
+                await bmCloudMutation("DELETE", {id:Number(id)});
+                if (typeof favorites !== "undefined") {
+                    favorites = favorites.filter(favoriteId => String(favoriteId) !== String(id));
+                    window.favorites = favorites;
+                    localStorage.setItem("forever_favorites", JSON.stringify(favorites));
+                    if (typeof updateFavoritesCount === "function") updateFavoritesCount();
                 }
-
-                products = window.products;
-                localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(window.products));
-                if (typeof renderAdminProductsTable === 'function') renderAdminProductsTable();
-                if (typeof renderProducts === 'function') renderProducts(window.products);
-                if (typeof showToast === 'function') showToast("تم حذف المنتج بنجاح!");
+                if (typeof renderAdminProductsTable === "function") renderAdminProductsTable();
+                if (typeof renderProducts === "function") renderProducts(window.products);
+                if (typeof showToast === "function") showToast("تم حذف المنتج من قاعدة البيانات المشتركة.");
+            } catch (error) {
+                console.error(error);
+                alert(error.message || "تعذر حذف المنتج.");
             }
         };
-
-        // نظام إتمام الطلب والواتساب
         window.bmCaptureCheckoutOrder = function () {
             if (typeof cart === 'undefined' || !Array.isArray(cart) || cart.length === 0) return;
 
@@ -4135,18 +4161,50 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             if (typeof renderProducts === 'function') renderProducts(window.products);
+            bmLoadCloudProducts().catch(error => {
+                console.error("تعذر جلب كتالوج Supabase:", error);
+                const grid = document.getElementById("products-container");
+                if (grid) grid.insertAdjacentHTML("afterbegin", '<p style="grid-column:1/-1;text-align:center;color:#b45309;padding:8px">تعذر تحديث المنتجات من قاعدة البيانات حالياً؛ يتم عرض آخر نسخة متاحة.</p>');
+            });
+            bmStartProductsRealtime();
             bmEnsureOrdersPanel();
         });
 
-        const originalShowAdminDashboard = window.showAdminDashboard;
-        if (typeof originalShowAdminDashboard === 'function') {
-            window.showAdminDashboard = async function () {
-                const result = await originalShowAdminDashboard.apply(this, arguments);
+        window.showAdminDashboard = async function () {
+            try {
+                let { data: { session } } = await bmSupabase.auth.getSession();
+                if (!session) {
+                    const email = prompt("البريد الإلكتروني لحساب مدير المتجر في Supabase:");
+                    if (!email) return;
+                    const password = prompt("كلمة مرور حساب المدير:");
+                    if (!password) return;
+                    const { data, error } = await bmSupabase.auth.signInWithPassword({email:email.trim(), password});
+                    if (error) throw error;
+                    session = data.session;
+                }
+                const { data: { user }, error: userError } = await bmSupabase.auth.getUser();
+                if (userError || !user || user.app_metadata?.store_admin !== true) {
+                    await bmSupabase.auth.signOut();
+                    throw new Error("هذا الحساب ليس مخولاً لإدارة المنتجات. يجب منح حسابك صلاحية store_admin في Supabase.");
+                }
+                await bmLoadCloudProducts();
+                const shop = document.getElementById('mainShopContent');
+                if (shop) shop.style.display = 'none';
+                const subNav = document.getElementById('subNavBar');
+                if (subNav) subNav.style.display = 'none';
+                document.getElementById('cartPageContainer')?.classList.remove('active');
+                document.getElementById('favoritesPageContainer')?.classList.remove('active');
+                document.getElementById('adminDashboardContainer')?.classList.remove('hidden');
+                if (typeof renderAdminProductsTable === 'function') renderAdminProductsTable();
+                if (typeof renderCharts === 'function') renderCharts();
                 bmEnsureOrdersPanel();
                 bmRenderOrders();
-                return result;
-            };
-        }
+                window.scrollTo({top:0,behavior:'smooth'});
+            } catch (error) {
+                console.error(error);
+                alert(error.message || "تعذر فتح لوحة التحكم.");
+            }
+        };
     })();
 </script>
 <!-- نهاية النظام -->
