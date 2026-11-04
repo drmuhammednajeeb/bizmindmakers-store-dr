@@ -4246,6 +4246,40 @@
 @media(max-width:760px){.product-detail-page{padding:12px;margin:12px auto 30px}.product-detail-layout{grid-template-columns:1fr;gap:14px}.product-detail-media,.product-detail-info,.membership-prices-panel{padding:16px}.product-detail-title{font-size:21px}.membership-prices-table th,.membership-prices-table td{padding:10px 6px;font-size:12px}.membership-prices-table{min-width:360px}}
 
 
+
+/* Center membership discount guide below product content */
+#productDetailContent {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+#productDetailContent .product-detail-layout {
+  order: 1 !important;
+  width: 100% !important;
+}
+#productDetailContent .membership-prices-panel {
+  order: 2 !important;
+  display: block !important;
+  float: none !important;
+  clear: both !important;
+  width: min(100%, 900px) !important;
+  max-width: 900px !important;
+  margin: 24px auto 0 !important;
+  align-self: center !important;
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+}
+@media (max-width: 760px) {
+  #productDetailContent .membership-prices-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 16px auto 0 !important;
+  }
+}
+
 /* Responsive repair: product detail page */
 #productDetailPage,
 #productDetailPage * { box-sizing: border-box; }
