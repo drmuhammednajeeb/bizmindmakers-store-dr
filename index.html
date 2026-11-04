@@ -2310,7 +2310,7 @@
 
     <div class="cart-total dark:text-emerald-400" id="cartTotal">الإجمالي: 0 ر.س</div>
 
-    <a id="whatsappCheckoutBtn" href="#" target="_blank" class="btn-checkout" style="display:none;">إتمام الطلب عبر
+    <a id="whatsappCheckoutBtn" href="#" class="btn-checkout" style="display:none;" onclick="event.preventDefault(); window.bmOpenCheckoutModal();">إتمام الطلب عبر
         الواتساب 📱</a>
 </div>
 
@@ -3369,6 +3369,155 @@
         checkoutBtn.textContent = t.whatsappCheckout;
         cartCount.textContent = totalCount;
     }
+
+
+    // Central checkout: create the order in Supabase before opening WhatsApp.
+    window.bmOpenCheckoutModal = function () {
+        if (!Array.isArray(cart) || cart.length === 0) {
+            alert(currentLang === 'ar' ? 'السلة فارغة.' : 'Your cart is empty.');
+            return;
+        }
+        let modal = document.getElementById('bmCheckoutModal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'bmCheckoutModal';
+            modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;';
+            modal.innerHTML = `
+              <form id="bmCheckoutForm" style="background:var(--card-bg,#fff);color:var(--text-color,#222);width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25);direction:rtl;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+                  <h3 style="font-size:20px;font-weight:800;margin:0;">بيانات إتمام الطلب</h3>
+                  <button type="button" id="bmCheckoutClose" aria-label="إغلاق" style="font-size:25px;border:0;background:transparent;cursor:pointer;">×</button>
+                </div>
+                <label style="display:block;margin:10px 0 5px;">الاسم الكامل *</label>
+                <input name="name" required maxlength="120" autocomplete="name" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;">
+                <label style="display:block;margin:10px 0 5px;">رقم الجوال *</label>
+                <input name="phone" required maxlength="24" autocomplete="tel" inputmode="tel" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;">
+                <label style="display:block;margin:10px 0 5px;">البريد الإلكتروني (اختياري)</label>
+                <input name="email" type="email" maxlength="160" autocomplete="email" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;">
+                <label style="display:block;margin:10px 0 5px;">المدينة *</label>
+                <input name="city" required maxlength="100" autocomplete="address-level2" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;">
+                <label style="display:block;margin:10px 0 5px;">العنوان بالتفصيل *</label>
+                <textarea name="address" required maxlength="500" rows="2" autocomplete="street-address" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;resize:vertical;"></textarea>
+                <label style="display:block;margin:10px 0 5px;">ملاحظات (اختياري)</label>
+                <textarea name="notes" maxlength="1000" rows="2" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;resize:vertical;"></textarea>
+                <p style="font-size:12px;color:#777;margin:12px 0;">سيتم حفظ طلبك في النظام أولاً، ثم فتح واتساب لإرسال تفاصيل الطلب.</p>
+                <button id="bmCheckoutSubmit" type="submit" style="width:100%;padding:14px;border:0;border-radius:9px;background:#176b45;color:white;font-weight:800;cursor:pointer;">تأكيد الطلب والمتابعة إلى واتساب</button>
+                <p id="bmCheckoutError" role="alert" style="color:#c0392b;font-size:13px;margin:10px 0 0;display:none;"></p>
+              </form>`;
+            document.body.appendChild(modal);
+            modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+            modal.querySelector('#bmCheckoutClose').addEventListener('click', () => modal.remove());
+            modal.querySelector('#bmCheckoutForm').addEventListener('submit', window.bmSubmitCentralOrder);
+        }
+        modal.style.display = 'flex';
+    };
+
+    window.bmSubmitCentralOrder = async function (event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const submit = form.querySelector('#bmCheckoutSubmit');
+        const errorBox = form.querySelector('#bmCheckoutError');
+        const popup = window.open('about:blank', '_blank');
+        const values = Object.fromEntries(new FormData(form).entries());
+        submit.disabled = true;
+        submit.textContent = 'جارٍ حفظ الطلب...';
+        errorBox.style.display = 'none';
+        try {
+            const orderItems = cart.map(item => {
+                const product = products.find(p =>
+                    String(p.arName || p.name || '') === String(item.name) ||
+                    String(p.enName || '') === String(item.name)
+                ) || products.find(p => String(p.img || '') === String(item.img || '') && Number(p.price) === Number(item.price));
+                if (!product || !Number.isSafeInteger(Number(product.id))) {
+                    throw new Error('تعذر مطابقة أحد المنتجات مع الكتالوج. حدّث الصفحة ثم أعد المحاولة.');
+                }
+                return { product_id: Number(product.id), quantity: Number(item.qty) };
+            });
+            const idempotencyKey = (window.crypto && crypto.randomUUID)
+                ? crypto.randomUUID()
+                : 'bm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12);
+            const response = await fetch('https://cvdgsdqlwlaoipwbscrz.supabase.co/functions/v1/create-store-order', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'apikey': 'sb_publishable_r-r-x_NGZ7vASqIQNIlVNA_GUjqV3Dx',
+                    'x-idempotency-key': idempotencyKey
+                },
+                body: JSON.stringify({
+                    customer: {
+                        name: values.name,
+                        phone: values.phone,
+                        email: values.email,
+                        city: values.city,
+                        address: values.address,
+                        notes: values.notes
+                    },
+                    items: orderItems,
+                    idempotency_key: idempotencyKey
+                })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.success || !result.order) {
+                throw new Error(result.error || 'لم يتم تأكيد حفظ الطلب. لم يتم تحويلك إلى واتساب.');
+            }
+            const order = result.order;
+            const money = value => (Number(value) || 0).toFixed(2) + ' ر.س';
+            const message = [
+                'السلام عليكم، تم تسجيل طلبي من متجر BizmindMakers.',
+                'رقم الطلب: ' + order.order_number,
+                'الاسم: ' + values.name,
+                'الجوال: ' + values.phone,
+                'المدينة: ' + values.city,
+                'العنوان: ' + values.address,
+                '',
+                'تفاصيل المنتجات:',
+                ...result.items.map((item, i) => (i + 1) + '. ' + item.name + ' × ' + item.quantity + ' — ' + money(item.line_total_incl_vat)),
+                '',
+                'قيمة المنتجات قبل الضريبة: ' + money(order.subtotal),
+                'ضريبة المنتجات (15% مشمولة): ' + money(order.vat_amount),
+                'قيمة المنتجات بعد الضريبة: ' + money(order.products_total_incl_vat),
+                'الشحن (غير خاضع للضريبة): ' + money(order.shipping_fee),
+                'الإجمالي النهائي: ' + money(order.total),
+                values.notes ? 'ملاحظات: ' + values.notes : '',
+                'يرجى تأكيد استلام الطلب.'
+            ].filter(Boolean).join('\n');
+
+            const waUrl = 'https://wa.me/966546723820?text=' + encodeURIComponent(message);
+            if (popup) popup.location.href = waUrl;
+            else window.location.href = waUrl;
+
+            // Keep a local compatibility copy; the central Supabase order is authoritative.
+            try {
+                const oldOrders = JSON.parse(localStorage.getItem('bizmindmakers_saved_orders_v1') || '[]');
+                oldOrders.unshift({
+                    id: order.order_number,
+                    centralId: order.id,
+                    createdAtLocal: new Date(order.created_at || Date.now()).toLocaleString('ar-SA'),
+                    customerName: values.name,
+                    customerPhone: values.phone,
+                    customerEmail: values.email,
+                    deliveryCity: values.city,
+                    deliveryAddress: values.address,
+                    items: result.items.map(item => ({name:item.name, qty:item.quantity, price:item.unit_price_incl_vat})),
+                    subtotal: Number(order.products_total_incl_vat),
+                    netSubtotal: Number(order.subtotal),
+                    vatAmount: Number(order.vat_amount),
+                    shippingFee: Number(order.shipping_fee),
+                    total: Number(order.total),
+                    status: order.status
+                });
+                localStorage.setItem('bizmindmakers_saved_orders_v1', JSON.stringify(oldOrders.slice(0, 100)));
+            } catch (_) {}
+            const modal = document.getElementById('bmCheckoutModal');
+            if (modal) modal.remove();
+        } catch (error) {
+            if (popup) popup.close();
+            errorBox.textContent = error.message || 'حدث خطأ أثناء حفظ الطلب.';
+            errorBox.style.display = 'block';
+            submit.disabled = false;
+            submit.textContent = 'إعادة المحاولة';
+        }
+    };
 
     // إدارة محتوى المنتجات (CMS) في لوحة التحكم
     function renderAdminProductsTable() {
