@@ -15,7 +15,7 @@
     <meta property="og:description"
         content="تسوق أفضل منتجات فوريفر ليفنق الأصلية في السعودية مع شحن سريع وتواصل مباشر عبر الواتساب.">
     <meta property="og:image" content="falcon-logo.jpg">
-    <meta property="og:url" content="https://drmuhammednajeeb.github.io/bizmindmakers-store-dr/">
+    <meta property="og:url" content="https://bizmindmakers-store-dr.vercel.app/">
     <meta property="og:type" content="website">
 
     <!-- Tailwind CSS CDN -->
@@ -2058,8 +2058,8 @@
             <h3 id="promo2-title">ابدأ رحلتك (باقة متكاملة)</h3>
             <p id="promo2-desc">باقة متكاملة لبداية صحية – العناية بالبشرة + المكملات</p>
             <div class="promo-price-box">
-                <span class="promo-current-price">1,599.99 ر.س</span>
-                <span class="promo-old-price">1,738.41 ر.س</span>
+                <span class="promo-current-price">1,599 ر.س</span>
+                <span class="promo-old-price">1,652 ر.س</span>
             </div>
             <button class="promo-btn" onclick="filterByProductSearch('Start Your Journey Pack')" id="promo2-btn">اطلبه
                 الآن</button>
@@ -2464,7 +2464,7 @@
 
 
     let products = [
-        {id: 1, arName: "ابدأ رحلتك مع فوريفر (Start Your Journey Pack)", enName: "Start Your Journey Pack", price: 1738.42, points: 2640, img: "634.webp", category: "packs", keywords: ["باقة", "مجموعة", "رحلتك", "pack", "journey"]},
+        {id: 1, arName: "ابدأ رحلتك مع فوريفر (Start Your Journey Pack)", enName: "Start Your Journey Pack", price: 1652, points: 2, img: "634.webp", category: "packs", keywords: ["باقة", "مجموعة", "رحلتك", "pack", "journey"]},
         {id: 2, arName: "فوريفر رويال جيلي (Forever Royal Jelly)", enName: "Forever Royal Jelly", price: 168, points: 0, img: "036.webp", category: "supplements", keywords: ["رويال", "جيلي", "عكبر", "مكمل", "royal", "jelly"]},
         {id: 3, arName: "سيروم المرطب (Hydrating Serum)", enName: "Hydrating Serum", price: 163, points: 0, img: "618.webp", category: "care", keywords: ["سيروم", "مرطب", "بشرة", "serum", "hydrating"]},
         {id: 4, arName: "فيتولايز للنساء (Vitolize Women)", enName: "Vitolize Women", price: 159, points: 0, img: "https://cdn.foreverliving.com/content/products/images/vit_lize__for_women_pd_category_256_X_256_1611595566378.jpg", category: "supplements", keywords: ["فيتولايز", "نساء", "مكمل", "vitolize"]},
@@ -3490,28 +3490,6 @@
             if (popup) popup.location.href = waUrl;
             else window.location.href = waUrl;
 
-            // Keep a local compatibility copy; the central Supabase order is authoritative.
-            try {
-                const oldOrders = JSON.parse(localStorage.getItem('bizmindmakers_saved_orders_v1') || '[]');
-                oldOrders.unshift({
-                    id: order.order_number,
-                    centralId: order.id,
-                    createdAtLocal: new Date(order.created_at || Date.now()).toLocaleString('ar-SA'),
-                    customerName: values.name,
-                    customerPhone: values.phone,
-                    customerEmail: values.email,
-                    deliveryCity: values.city,
-                    deliveryAddress: values.address,
-                    items: result.items.map(item => ({name:item.name, qty:item.quantity, price:item.unit_price_incl_vat})),
-                    subtotal: Number(order.products_total_incl_vat),
-                    netSubtotal: Number(order.subtotal),
-                    vatAmount: Number(order.vat_amount),
-                    shippingFee: Number(order.shipping_fee),
-                    total: Number(order.total),
-                    status: order.status
-                });
-                localStorage.setItem('bizmindmakers_saved_orders_v1', JSON.stringify(oldOrders.slice(0, 100)));
-            } catch (_) {}
             const modal = document.getElementById('bmCheckoutModal');
             if (modal) modal.remove();
         } catch (error) {
@@ -4138,53 +4116,6 @@
                 alert(error.message || "تعذر حذف المنتج.");
             }
         };
-        window.bmCaptureCheckoutOrder = function () {
-            if (typeof cart === 'undefined' || !Array.isArray(cart) || cart.length === 0) return;
-
-            const items = cart.map(function (item) {
-                return {
-                    id: item.id == null ? null : item.id,
-                    name: String(item.name || item.arName || 'منتج'),
-                    price: Number(item.price) || 0,
-                    qty: Math.max(1, Number(item.qty) || 1),
-                    img: String(item.img || item.image || '')
-                };
-            });
-            const subtotal = items.reduce(function (sum, item) {return sum + item.price * item.qty;}, 0);
-            const netSubtotal = subtotal / 1.15;
-            const vatAmount = subtotal - netSubtotal;
-            const shippingFee = subtotal > 0 ? 30 : 0;
-            const total = subtotal + shippingFee;
-            const now = new Date();
-            const orderId = 'BM-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + '-' + now.getTime().toString().slice(-6);
-
-            const order = {
-                id: orderId,
-                createdAt: now.toISOString(),
-                createdAtLocal: now.toLocaleString('ar-SA', {dateStyle: 'medium', timeStyle: 'short'}),
-                currency: 'SAR',
-                items: items,
-                subtotal: subtotal,
-                netSubtotal: netSubtotal,
-                vatAmount: vatAmount,
-                shippingFee: shippingFee,
-                total: total,
-                status: 'قيد المعالجة'
-            };
-
-            const orders = bmReadOrders();
-            orders.unshift(order);
-            bmSaveOrders(orders);
-
-            const shortMessage = `مرحباً د. محمد 👋\nأرغب في تأكيد طلبي من المتجر:\n\n📌 *رقم الطلب:* ${orderId}\n💰 *الإجمالي:* ${total.toFixed(2)} ر.س\n\nيرجى اعتماد الطلب وإرسال تفاصيل الدفع.`;
-
-            const checkoutBtn = document.getElementById('whatsappCheckoutBtn');
-            if (checkoutBtn) {
-                const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(shortMessage)}`;
-                checkoutBtn.setAttribute('href', waUrl);
-            }
-        };
-
         window.bmEnsureOrdersPanel = function () {
             const dashboard = document.getElementById('adminDashboardContainer');
             if (!dashboard || document.getElementById('bmOrdersPanel')) return;
@@ -4212,96 +4143,113 @@
             bmRenderOrders();
         };
 
-        function bmRenderOrders() {
+        async function bmRenderOrders() {
             const host = document.getElementById('bmOrdersTableHost');
             const statsHost = document.getElementById('bmOrdersStatsHost');
             if (!host || !statsHost) return;
-
-            const orders = bmReadOrders();
-            const totalOrdersCount = orders.length;
-            const totalRevenue = orders.reduce((sum, ord) => sum + (Number(ord.total) || 0), 0);
-            const avgCartValue = totalOrdersCount > 0 ? (totalRevenue / totalOrdersCount) : 0;
-
-            statsHost.innerHTML = `
-                <div class="bm-stats-grid">
-                    <div class="bm-stat-card"><div class="bm-stat-title">إجمالي الطلبات</div><div class="bm-stat-value">${totalOrdersCount} طلب</div></div>
-                    <div class="bm-stat-card"><div class="bm-stat-title">إجمالي المبيعات المحفوظة</div><div class="bm-stat-value">${bmCurrency(totalRevenue)}</div></div>
-                    <div class="bm-stat-card"><div class="bm-stat-title">متوسط قيمة السلة</div><div class="bm-stat-value">${bmCurrency(avgCartValue)}</div></div>
-                </div>
-            `;
-
-            if (!orders.length) {
-                host.innerHTML = '<div class="bm-order-empty">لا توجد طلبات محفوظة حتى الآن. ستظهر الطلبات هنا عند الضغط على «إتمام الطلب عبر الواتساب».</div>';
-                return;
-            }
-
-            host.innerHTML = '<div class="bm-orders-scroll"><table class="bm-orders-table"><thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>القطع</th><th>الإجمالي</th><th>الحالة</th><th class="bm-no-print">الإجراءات</th></tr></thead><tbody>' + orders.map(function (order, index) {
-                const pieces = (order.items || []).reduce(function (sum, item) {return sum + (Number(item.qty) || 0);}, 0);
-                const currentStatus = order.status || 'قيد المعالجة';
-                return `<tr>
-                    <td><strong>${bmEscapeHtml(order.id)}</strong></td>
-                    <td>${bmEscapeHtml(order.createdAtLocal || order.createdAt || '')}</td>
-                    <td>${pieces}</td>
-                    <td><strong>${bmCurrency(order.total)}</strong></td>
-                    <td>
-                        <select class="bm-status-select" data-bm-status-index="${index}">
-                            <option value="قيد المعالجة" ${currentStatus === 'قيد المعالجة' ? 'selected' : ''}>قيد المعالجة</option>
-                            <option value="مؤكد" ${currentStatus === 'مؤكد' ? 'selected' : ''}>مؤكد</option>
-                            <option value="جاري الشحن" ${currentStatus === 'جاري الشحن' ? 'selected' : ''}>جاري الشحن</option>
-                            <option value="مكتمل" ${currentStatus === 'مكتمل' ? 'selected' : ''}>مكتمل 🟢</option>
-                            <option value="ملغي" ${currentStatus === 'ملغي' ? 'selected' : ''}>ملغي 🔴</option>
-                        </select>
-                    </td>
-                    <td class="bm-no-print">
-                        <div class="bm-btn-group">
+            host.innerHTML = '<div class="bm-order-empty">جارٍ تحميل الطلبات المركزية...</div>';
+            try {
+                const { data: { session } } = await bmSupabase.auth.getSession();
+                if (!session?.access_token) throw new Error('سجّل دخول المدير لعرض الطلبات المركزية.');
+                const { data, error } = await bmSupabase
+                    .from('store_orders')
+                    .select('id,order_number,customer_name,customer_phone,customer_email,delivery_address,delivery_city,customer_notes,items,subtotal,vat_amount,shipping_fee,total,status,created_at')
+                    .order('created_at', { ascending: false })
+                    .limit(500);
+                if (error) throw error;
+                const orders = (data || []).map(row => ({
+                    id: row.order_number,
+                    centralId: row.id,
+                    createdAt: row.created_at,
+                    createdAtLocal: new Date(row.created_at).toLocaleString('ar-SA'),
+                    customerName: row.customer_name,
+                    customerPhone: row.customer_phone,
+                    customerEmail: row.customer_email,
+                    deliveryAddress: row.delivery_address,
+                    deliveryCity: row.delivery_city,
+                    customerNotes: row.customer_notes,
+                    items: (row.items || []).map(item => ({
+                        name: item.name,
+                        qty: Number(item.quantity) || 0,
+                        price: Number(item.unit_price_incl_vat ?? item.unit_price) || 0
+                    })),
+                    subtotal: Number(row.subtotal) + Number(row.vat_amount),
+                    netSubtotal: Number(row.subtotal),
+                    vatAmount: Number(row.vat_amount),
+                    shippingFee: Number(row.shipping_fee),
+                    total: Number(row.total),
+                    status: ({new:'قيد المعالجة',processing:'قيد المعالجة',confirmed:'مؤكد',shipping:'جاري الشحن',completed:'مكتمل',cancelled:'ملغي'})[row.status] || 'قيد المعالجة',
+                    dbStatus: row.status
+                }));
+                window.bmCentralOrders = orders;
+                const totalOrdersCount = orders.length;
+                const totalRevenue = orders.reduce((sum, ord) => sum + (Number(ord.total) || 0), 0);
+                const avgCartValue = totalOrdersCount ? totalRevenue / totalOrdersCount : 0;
+                statsHost.innerHTML = `
+                    <div class="bm-stats-grid">
+                        <div class="bm-stat-card"><div class="bm-stat-title">إجمالي الطلبات المركزية</div><div class="bm-stat-value">${totalOrdersCount} طلب</div></div>
+                        <div class="bm-stat-card"><div class="bm-stat-title">إجمالي المبيعات</div><div class="bm-stat-value">${bmCurrency(totalRevenue)}</div></div>
+                        <div class="bm-stat-card"><div class="bm-stat-title">متوسط قيمة الطلب</div><div class="bm-stat-value">${bmCurrency(avgCartValue)}</div></div>
+                    </div>`;
+                if (!orders.length) {
+                    host.innerHTML = '<div class="bm-order-empty">لا توجد طلبات مسجلة في قاعدة البيانات المركزية حتى الآن.</div>';
+                    return;
+                }
+                host.innerHTML = '<div class="bm-orders-scroll"><table class="bm-orders-table"><thead><tr><th>رقم الطلب</th><th>العميل</th><th>التاريخ</th><th>القطع</th><th>الإجمالي</th><th>الحالة</th><th class="bm-no-print">الإجراءات</th></tr></thead><tbody>' + orders.map((order, index) => {
+                    const pieces = order.items.reduce((sum, item) => sum + item.qty, 0);
+                    return `<tr>
+                        <td><strong>${bmEscapeHtml(order.id)}</strong></td>
+                        <td>${bmEscapeHtml(order.customerName || '')}<br><small>${bmEscapeHtml(order.customerPhone || '')}</small></td>
+                        <td>${bmEscapeHtml(order.createdAtLocal)}</td>
+                        <td>${pieces}</td>
+                        <td><strong>${bmCurrency(order.total)}</strong></td>
+                        <td><select class="bm-status-select" data-bm-status-index="${index}">
+                            <option value="new" ${order.dbStatus === 'new' ? 'selected' : ''}>قيد المعالجة</option>
+                            <option value="processing" ${order.dbStatus === 'processing' ? 'selected' : ''}>تحت التجهيز</option>
+                            <option value="confirmed" ${order.dbStatus === 'confirmed' ? 'selected' : ''}>مؤكد</option>
+                            <option value="shipping" ${order.dbStatus === 'shipping' ? 'selected' : ''}>جاري الشحن</option>
+                            <option value="completed" ${order.dbStatus === 'completed' ? 'selected' : ''}>مكتمل</option>
+                            <option value="cancelled" ${order.dbStatus === 'cancelled' ? 'selected' : ''}>ملغي</option>
+                        </select></td>
+                        <td class="bm-no-print"><div class="bm-btn-group">
                             <button type="button" class="bm-action-btn secondary" data-bm-copy-order="${index}">📋 نسخ</button>
                             <button type="button" class="bm-action-btn success" data-bm-print-order="${index}">📄 PDF / طباعة</button>
-                            <button type="button" class="bm-action-btn danger" data-bm-delete-order="${index}">🗑️</button>
-                        </div>
-                    </td>
-                </tr>`;
-            }).join('') + '</tbody></table></div>';
-
-            host.querySelectorAll('.bm-status-select').forEach(function (select) {
-                select.addEventListener('change', function () {
-                    const idx = Number(select.getAttribute('data-bm-status-index'));
-                    const latest = bmReadOrders();
-                    if (latest[idx]) {
-                        latest[idx].status = select.value;
-                        bmSaveOrders(latest);
-                        if (typeof showToast === 'function') showToast("تم تحديث حالة الطلب بنجاح!");
-                    }
-                });
-            });
-
-            host.querySelectorAll('[data-bm-copy-order]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const idx = Number(btn.getAttribute('data-bm-copy-order'));
-                    const latest = bmReadOrders();
-                    if (latest[idx]) bmCopyOrderSummary(latest[idx]);
-                });
-            });
-
-            host.querySelectorAll('[data-bm-delete-order]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const idx = Number(btn.getAttribute('data-bm-delete-order'));
-                    if (confirm("هل أنت متأكد من حذف هذا الطلب من السجل؟")) {
-                        const latest = bmReadOrders();
-                        latest.splice(idx, 1);
-                        bmSaveOrders(latest);
+                        </div></td>
+                    </tr>`;
+                }).join('') + '</tbody></table></div>';
+                host.querySelectorAll('.bm-status-select').forEach(select => {
+                    select.addEventListener('change', async () => {
+                        const order = orders[Number(select.dataset.bmStatusIndex)];
+                        if (!order) return;
+                        select.disabled = true;
+                        const { error } = await bmSupabase.from('store_orders').update({status:select.value}).eq('id',order.centralId);
+                        select.disabled = false;
+                        if (error) {
+                            alert('تعذر تحديث حالة الطلب في قاعدة البيانات: ' + error.message);
+                            bmRenderOrders();
+                            return;
+                        }
+                        if (typeof showToast === 'function') showToast('تم تحديث حالة الطلب المركزية.');
                         bmRenderOrders();
-                        if (typeof showToast === 'function') showToast("تم حذف الطلب بنجاح!");
-                    }
+                    });
                 });
-            });
-
-            host.querySelectorAll('[data-bm-print-order]').forEach(function (button) {
-                button.addEventListener('click', function () {
-                    const idx = Number(button.getAttribute('data-bm-print-order'));
-                    const latest = bmReadOrders();
-                    if (Number.isInteger(idx) && latest[idx]) bmPrintInvoice(latest[idx]);
+                host.querySelectorAll('[data-bm-copy-order]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const order = orders[Number(button.dataset.bmCopyOrder)];
+                        if (order) bmCopyOrderSummary(order);
+                    });
                 });
-            });
+                host.querySelectorAll('[data-bm-print-order]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const order = orders[Number(button.dataset.bmPrintOrder)];
+                        if (order) bmPrintInvoice(order);
+                    });
+                });
+            } catch (error) {
+                console.error('تعذر تحميل الطلبات المركزية:', error);
+                host.innerHTML = '<div class="bm-order-empty">تعذر تحميل الطلبات من قاعدة البيانات. تحقق من جلسة المدير وصلاحيات Supabase ثم أعد المحاولة.<br>' + bmEscapeHtml(error.message || '') + '</div>';
+                statsHost.innerHTML = '';
+            }
         }
 
         function bmCopyOrderSummary(order) {
@@ -4926,12 +4874,6 @@
         }
 
 
-        document.addEventListener('click', function (event) {
-            const checkout = event.target && event.target.closest ? event.target.closest('#whatsappCheckoutBtn') : null;
-            if (!checkout) return;
-            try {bmCaptureCheckoutOrder();} catch (error) {console.error('خطأ حفظ الطلب:', error);}
-        }, true);
-
         // Password recovery UI: Supabase emits PASSWORD_RECOVERY after the email link is verified.
         let bmRecoveryModalReady = false;
         function bmShowPasswordRecovery() {
@@ -4993,6 +4935,20 @@
                 setTimeout(bmShowPasswordRecovery, 0);
             }
         });
+        // Recovery links may reload the page before the auth event listener is attached.
+        setTimeout(async () => {
+            const recoveryHash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+            if (recoveryHash.get('type') === 'recovery') {
+                const { data: { session }, error } = await bmSupabase.auth.getSession();
+                if (session && !error) bmShowPasswordRecovery();
+                else {
+                    const message = document.createElement('div');
+                    message.style.cssText = 'position:fixed;inset:auto 12px 12px;z-index:100001;background:#fff7ed;color:#9a3412;padding:14px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.2);direction:rtl;font-family:Tajawal,sans-serif';
+                    message.textContent = 'رابط الاستعادة غير صالح أو انتهت صلاحيته. ارجع إلى لوحة التحكم واطلب رابط استعادة جديداً.';
+                    document.body.appendChild(message);
+                }
+            }
+        }, 700);
 
         function bmInitializeStore() {
             const grid = document.getElementById("products-container");
@@ -5034,7 +4990,17 @@
                     const password = prompt("كلمة مرور حساب المدير:");
                     if (!password) return;
                     const { data, error } = await bmSupabase.auth.signInWithPassword({email:email.trim(), password});
-                    if (error) throw error;
+                    if (error) {
+                        if (/invalid login credentials/i.test(error.message || '') && confirm('بيانات الدخول غير صحيحة. هل تريد إرسال رابط استعادة كلمة المرور الآن إلى ' + email.trim() + '؟')) {
+                            const { error: resetError } = await bmSupabase.auth.resetPasswordForEmail(email.trim(), {
+                                redirectTo: 'https://bizmindmakers-store-dr.vercel.app/'
+                            });
+                            if (resetError) throw resetError;
+                            alert('تم إرسال رابط استعادة كلمة المرور. افتح البريد واضغط الرابط، ثم عيّن كلمة مرور جديدة قبل الدخول.');
+                            return;
+                        }
+                        throw error;
+                    }
                     session = data.session;
                 }
                 const { data: { user }, error: userError } = await bmSupabase.auth.getUser();
