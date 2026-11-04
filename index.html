@@ -4396,6 +4396,45 @@
   #productDetailContent .membership-price-action { font-size: 12px !important; }
 }
 
+
+/* Final layout override: keep the discount guide centered beneath product details */
+#productDetailContent {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+#productDetailContent > .product-detail-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) !important;
+  width: 100% !important;
+  margin: 20px 0 0 !important;
+}
+#productDetailContent > .membership-prices-panel {
+  display: block !important;
+  float: none !important;
+  clear: both !important;
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: min(100%, 900px) !important;
+  max-width: 900px !important;
+  margin: 24px auto 0 !important;
+  justify-self: center !important;
+  align-self: auto !important;
+}
+@media (max-width: 760px) {
+  #productDetailContent > .product-detail-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 14px !important;
+  }
+  #productDetailContent > .membership-prices-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 16px auto 0 !important;
+  }
+}
 </style>
             </head>
             <body>
