@@ -5015,11 +5015,29 @@
                     const { data, error } = await bmSupabase.auth.signInWithPassword({email:email.trim(), password});
                     if (error) {
                         if (/invalid login credentials/i.test(error.message || '')) {
+                            const cooldownKey = 'bm_admin_recovery_last_sent';
+                            const lastSentAt = Number(localStorage.getItem(cooldownKey) || 0);
+                            const cooldownMs = 60 * 60 * 1000;
+                            const remainingMs = cooldownMs - (Date.now() - lastSentAt);
+                            if (remainingMs > 0) {
+                                const minutes = Math.ceil(remainingMs / 60000);
+                                alert('بيانات الدخول غير صحيحة. تم إيقاف إرسال رسائل الاستعادة المتكررة مؤقتاً لحماية الحساب. حاول بعد نحو ' + minutes + ' دقيقة، أو استخدم رابط الاستعادة السابق إذا كان ما زال صالحاً.');
+                                return;
+                            }
+                            const shouldSend = confirm('بيانات الدخول غير صحيحة. هل تريد إرسال رابط واحد لاستعادة كلمة المرور إلى بريد حساب المدير؟ لا تضغط مرة أخرى إذا سبق أن طلبت الرابط.');
+                            if (!shouldSend) return;
                             const { error: resetError } = await bmSupabase.auth.resetPasswordForEmail(email.trim(), {
                                 redirectTo: 'https://bizmindmakers-store-dr.vercel.app/?recovery=1'
                             });
-                            if (resetError) throw resetError;
-                            alert('تم إرسال رابط استعادة كلمة المرور تلقائياً إلى بريد الحساب. لن تتمكن من إكمال الدخول حتى تفتح الرابط وتعيّن كلمة مرور جديدة.');
+                            if (resetError) {
+                                if (/rate limit|too many requests|over_email_send_rate_limit/i.test(resetError.message || '')) {
+                                    alert('وصل Supabase إلى حد إرسال رسائل الاستعادة. لا تعاود الطلب الآن. انتظر حتى تتجدد الحصة أو استخدم إعداد SMTP مخصص للمتجر.');
+                                    return;
+                                }
+                                throw resetError;
+                            }
+                            localStorage.setItem(cooldownKey, String(Date.now()));
+                            alert('تم طلب رابط استعادة واحد. افحص البريد الوارد والرسائل غير المرغوب فيها، ولا تطلب رابطاً جديداً قبل استخدام الرابط الحالي.');
                             return;
                         }
                         throw error;
