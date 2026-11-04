@@ -4932,6 +4932,68 @@
             try {bmCaptureCheckoutOrder();} catch (error) {console.error('خطأ حفظ الطلب:', error);}
         }, true);
 
+        // Password recovery UI: Supabase emits PASSWORD_RECOVERY after the email link is verified.
+        let bmRecoveryModalReady = false;
+        function bmShowPasswordRecovery() {
+            if (!bmRecoveryModalReady) {
+                const modal = document.createElement("div");
+                modal.id = "bmPasswordRecoveryModal";
+                modal.style.cssText = "position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.68);direction:rtl";
+                modal.innerHTML = `
+                    <section style="width:min(100%,440px);background:#fff;color:#1f2937;border-radius:18px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:Tajawal,sans-serif">
+                        <h2 style="font-size:23px;font-weight:900;color:#163d2b;margin:0 0 8px">تعيين كلمة مرور جديدة</h2>
+                        <p style="font-size:14px;color:#64748b;margin:0 0 18px">أدخل كلمة المرور الجديدة لحساب إدارة المتجر.</p>
+                        <form id="bmPasswordRecoveryForm">
+                            <label for="bmNewPassword" style="display:block;font-weight:700;margin:0 0 6px">كلمة المرور الجديدة</label>
+                            <input id="bmNewPassword" type="password" minlength="8" autocomplete="new-password" required style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:14px">
+                            <label for="bmConfirmPassword" style="display:block;font-weight:700;margin:0 0 6px">تأكيد كلمة المرور</label>
+                            <input id="bmConfirmPassword" type="password" minlength="8" autocomplete="new-password" required style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:14px">
+                            <p id="bmRecoveryMessage" role="status" style="font-size:13px;margin:0 0 12px;color:#b45309"></p>
+                            <button id="bmRecoverySubmit" type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:#163d2b;color:#fff;font-weight:800;cursor:pointer">حفظ كلمة المرور الجديدة</button>
+                        </form>
+                    </section>`;
+                document.body.appendChild(modal);
+                document.getElementById("bmPasswordRecoveryForm").addEventListener("submit", async function (event) {
+                    event.preventDefault();
+                    const password = document.getElementById("bmNewPassword").value;
+                    const confirmation = document.getElementById("bmConfirmPassword").value;
+                    const message = document.getElementById("bmRecoveryMessage");
+                    const button = document.getElementById("bmRecoverySubmit");
+                    if (password.length < 8) { message.textContent = "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل."; return; }
+                    if (password !== confirmation) { message.textContent = "كلمتا المرور غير متطابقتين."; return; }
+                    button.disabled = true;
+                    button.textContent = "جارٍ الحفظ...";
+                    message.textContent = "";
+                    try {
+                        const { data, error } = await bmSupabase.auth.updateUser({ password });
+                        if (error) throw error;
+                        if (!data?.user) throw new Error("لم يؤكد Supabase تحديث كلمة المرور.");
+                        message.style.color = "#15803d";
+                        message.textContent = "تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بها.";
+                        document.getElementById("bmNewPassword").value = "";
+                        document.getElementById("bmConfirmPassword").value = "";
+                        if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+                        setTimeout(() => { modal.style.display = "none"; }, 1800);
+                    } catch (error) {
+                        message.style.color = "#b45309";
+                        message.textContent = error.message || "تعذر تحديث كلمة المرور. اطلب رابط استعادة جديداً وحاول مرة أخرى.";
+                    } finally {
+                        button.disabled = false;
+                        button.textContent = "حفظ كلمة المرور الجديدة";
+                    }
+                });
+                bmRecoveryModalReady = true;
+            }
+            document.getElementById("bmPasswordRecoveryModal").style.display = "flex";
+            setTimeout(() => document.getElementById("bmNewPassword")?.focus(), 50);
+        }
+
+        bmSupabase.auth.onAuthStateChange((event) => {
+            if (event === "PASSWORD_RECOVERY") {
+                setTimeout(bmShowPasswordRecovery, 0);
+            }
+        });
+
         function bmInitializeStore() {
             const grid = document.getElementById("products-container");
             try {
