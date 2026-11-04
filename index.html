@@ -4245,6 +4245,123 @@
 .discount-modal-secondary{margin-top:12px;border:1px solid #cbd5e1;background:transparent;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer}
 @media(max-width:760px){.product-detail-page{padding:12px;margin:12px auto 30px}.product-detail-layout{grid-template-columns:1fr;gap:14px}.product-detail-media,.product-detail-info,.membership-prices-panel{padding:16px}.product-detail-title{font-size:21px}.membership-prices-table th,.membership-prices-table td{padding:10px 6px;font-size:12px}.membership-prices-table{min-width:360px}}
 
+
+/* Responsive repair: product detail page */
+#productDetailPage,
+#productDetailPage * { box-sizing: border-box; }
+#productDetailPage { width: 100%; min-width: 0; overflow-x: hidden; }
+#productDetailContent { width: 100%; min-width: 0; }
+#productDetailContent .product-detail-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr) !important;
+  align-items: start !important;
+  gap: 24px !important;
+  width: 100%;
+  min-width: 0;
+}
+#productDetailContent .product-detail-media,
+#productDetailContent .product-detail-info,
+#productDetailContent .membership-prices-panel {
+  position: relative !important;
+  float: none !important;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: inherit;
+  line-height: 1.75;
+}
+#productDetailContent .product-detail-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+#productDetailContent .product-detail-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+#productDetailContent .product-detail-info { color: #1f2937; overflow-wrap: anywhere; }
+.dark #productDetailContent .product-detail-info { color: #f3f4f6; }
+#productDetailContent .product-detail-title,
+#productDetailContent .product-detail-base-price,
+#productDetailContent .product-detail-points,
+#productDetailContent .membership-prices-title,
+#productDetailContent .membership-prices-note {
+  display: block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.75;
+}
+#productDetailContent .product-detail-title { font-size: clamp(20px, 2.2vw, 27px); }
+#productDetailContent .product-detail-base-price { font-size: clamp(19px, 2vw, 25px); }
+#productDetailContent .product-detail-buy { display: block; max-width: 100%; white-space: normal; line-height: 1.6; }
+#productDetailContent .membership-prices-panel { clear: both; }
+#productDetailContent .membership-prices-table { width: 100%; border-collapse: collapse; }
+#productDetailContent .membership-prices-table th,
+#productDetailContent .membership-prices-table td { white-space: normal; overflow-wrap: anywhere; line-height: 1.6; }
+#productDetailContent .membership-price-action { display: inline-block; max-width: 100%; white-space: normal; line-height: 1.6; }
+@media (max-width: 760px) {
+  #productDetailPage { padding: 12px !important; margin: 10px auto 28px !important; }
+  #productDetailContent .product-detail-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    margin-top: 14px !important;
+  }
+  #productDetailContent .product-detail-media,
+  #productDetailContent .product-detail-info {
+    display: block !important;
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 15px !important;
+    transform: none !important;
+  }
+  #productDetailContent .product-detail-media {
+    display: flex !important;
+    min-height: 190px;
+    max-height: 330px;
+  }
+  #productDetailContent .product-detail-image {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 290px !important;
+    object-fit: contain !important;
+  }
+  #productDetailContent .product-detail-info {
+    overflow: visible !important;
+    color: #1f2937 !important;
+    font-size: 15px !important;
+    line-height: 1.9 !important;
+  }
+  .dark #productDetailContent .product-detail-info { color: #f3f4f6 !important; }
+  #productDetailContent .product-detail-title { font-size: 21px !important; margin: 0 0 10px !important; }
+  #productDetailContent .product-detail-base-price { font-size: 19px !important; margin: 10px 0 !important; }
+  #productDetailContent .product-detail-points { font-size: 14px !important; margin: 8px 0 14px !important; }
+  #productDetailContent .product-detail-buy { width: 100% !important; min-height: 46px; }
+  #productDetailContent .membership-prices-panel { margin-top: 16px !important; padding: 14px !important; }
+  #productDetailContent .membership-prices-title { font-size: 18px !important; }
+  #productDetailContent .membership-prices-note { font-size: 13px !important; }
+  #productDetailContent .membership-prices-panel > div { max-width: 100%; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
+  #productDetailContent .membership-prices-table { min-width: 340px !important; table-layout: auto; }
+  #productDetailContent .membership-prices-table th,
+  #productDetailContent .membership-prices-table td { padding: 9px 5px !important; font-size: 12px !important; }
+  #productDetailContent .membership-price-action { font-size: 12px !important; }
+}
+
 </style>
             </head>
             <body>
