@@ -2838,7 +2838,7 @@
             const levelName = ar ? level.ar : level.en;
             const memberPrice = calculateMembershipPrice(price, level.rate);
             const safeLevel = levelName.replace(/'/g, "\\'");
-            return '<tr><td><strong>' + levelName + '</strong></td><td class="discount-percent">' + level.rate + '%</td><td><button type="button" class="membership-price-action" onclick="openDiscountRegistrationModal(\'' + safeLevel + '\')">' + memberPrice.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</button></td></tr>';
+            return '<tr class="membership-discount-row" onclick="openDiscountRegistrationModal(\\'' + safeLevel + '\\')"><td><strong>' + levelName + '</strong></td><td class="discount-percent"><button type="button" class="membership-discount-trigger" onclick="event.stopPropagation();openDiscountRegistrationModal(\\'' + safeLevel + '\\')">' + level.rate + '%</button></td><td><button type="button" class="membership-price-action" onclick="event.stopPropagation();openDiscountRegistrationModal(\\'' + safeLevel + '\\')">' + memberPrice.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</button></td></tr>';
         }).join('');
         const buyLabel = ar ? 'أضف إلى السلة بالسعر الأساسي' : 'Add to cart at regular price';
         const note = ar ? 'أسعار العضوية المعروضة توضيحية وتحفيزية وليست أسعار شراء متاحة للزائر. السعر الأساسي هو السعر المعتمد للشراء من هذا المتجر.' : 'Membership prices are for display only. The regular price is the only purchase price available in this store.';
@@ -2853,12 +2853,12 @@
         const message = document.getElementById('discountModalMessage');
         const link = document.getElementById('discountRegisterLink');
         if (!modal) return;
-        if (title) title.textContent = currentLang === 'ar' ? 'سعر العضوية متاح للأعضاء الرسميين' : 'Membership pricing is for official members';
+        if (title) title.textContent = currentLang === 'ar' ? 'شروط الحصول على سعر الخصم' : 'Discount Price Eligibility';
         if (message) message.textContent = currentLang === 'ar'
-            ? 'للحصول على هذا المنتج بسعر الخصم (' + levelName + ')، يجب إصدار عضوية رسمية في موقع فوريفر ليفينغ.'
-            : 'To access the ' + levelName + ' price, you must register an official Forever Living membership.';
+            ? 'الأسعار المخفضة مخصصة للأعضاء المسجلين رسمياً فقط. للحصول على هذا الخصم، يجب إصدار عضوية جديدة.'
+            : 'Discounted prices are exclusively for officially registered members. To receive this discount, a new membership must be issued.';
         if (link) {
-            link.textContent = currentLang === 'ar' ? 'إصدار العضوية الرسمية' : 'Register for official membership';
+            link.textContent = currentLang === 'ar' ? 'تسجيل عضوية جديدة' : 'Register a New Membership';
             link.href = 'https://foreverliving.com/join/sau/en-us/checkout/personalinfo';
         }
         modal.style.display = 'flex';
@@ -4434,6 +4434,77 @@
     max-width: 100% !important;
     margin: 16px auto 0 !important;
   }
+}
+
+/* Product detail alignment and interactive discount table */
+#productDetailContent .product-detail-info {
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+#productDetailContent .product-detail-title,
+#productDetailContent .product-detail-base-price,
+#productDetailContent .product-detail-points {
+  width: 100% !important;
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#productDetailContent .product-detail-title {
+  font-size: clamp(24px, 3vw, 34px) !important;
+  font-weight: 900 !important;
+}
+#productDetailContent .product-detail-base-price {
+  font-size: clamp(21px, 2.5vw, 29px) !important;
+  font-weight: 900 !important;
+}
+#productDetailContent .product-detail-buy {
+  max-width: 520px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#productDetailContent .membership-discount-row {
+  cursor: pointer;
+  transition: background-color .18s ease, box-shadow .18s ease;
+}
+#productDetailContent .membership-discount-row:hover {
+  background: rgba(183, 121, 31, .12) !important;
+  box-shadow: inset 0 0 0 1px rgba(183, 121, 31, .28);
+}
+#productDetailContent .membership-discount-trigger,
+#productDetailContent .membership-price-action {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 7px 14px !important;
+  border: 1px solid #b7791f !important;
+  border-radius: 9px !important;
+  background: #fff8e7 !important;
+  color: #805515 !important;
+  font: inherit;
+  font-weight: 900 !important;
+  cursor: pointer;
+  text-decoration: none !important;
+  transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+#productDetailContent .membership-discount-trigger:hover,
+#productDetailContent .membership-price-action:hover {
+  background: #f4dfb4 !important;
+  box-shadow: 0 3px 10px rgba(128, 85, 21, .16);
+  transform: translateY(-1px);
+}
+#productDetailContent .membership-discount-trigger:focus-visible,
+#productDetailContent .membership-price-action:focus-visible {
+  outline: 3px solid rgba(183, 121, 31, .35);
+  outline-offset: 2px;
+}
+.dark #productDetailContent .membership-discount-trigger,
+.dark #productDetailContent .membership-price-action {
+  background: #3b2f1d !important;
+  color: #fcd98b !important;
+  border-color: #a8792b !important;
 }
 </style>
             </head>
