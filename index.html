@@ -4777,16 +4777,36 @@
             try {bmCaptureCheckoutOrder();} catch (error) {console.error('خطأ حفظ الطلب:', error);}
         }, true);
 
-        document.addEventListener('DOMContentLoaded', function () {
-            if (typeof renderProducts === 'function') renderProducts(window.products);
-            bmLoadCloudProducts().catch(error => {
+        function bmInitializeStore() {
+            const grid = document.getElementById("products-container");
+            try {
+                if (typeof renderProducts === "function") renderProducts(Array.isArray(window.products) ? window.products : products);
+            } catch (error) {
+                console.error("تعذر رسم النسخة المحلية من المنتجات:", error);
+                if (grid) grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#b45309;padding:18px">تعذر عرض المنتجات. يرجى إعادة تحميل الصفحة، وإذا استمرت المشكلة راجع وحدة التحكم.</p>';
+            }
+
+            bmLoadCloudProducts().then(() => {
+                console.info("تم تحميل كتالوج المنتجات:", window.products.length);
+            }).catch(error => {
                 console.error("تعذر جلب كتالوج Supabase:", error);
-                const grid = document.getElementById("products-container");
+                try {
+                    if (typeof renderProducts === "function") renderProducts(Array.isArray(products) ? products : []);
+                } catch (renderError) {
+                    console.error("تعذر رسم النسخة الاحتياطية من المنتجات:", renderError);
+                }
                 if (grid) grid.insertAdjacentHTML("afterbegin", '<p style="grid-column:1/-1;text-align:center;color:#b45309;padding:8px">تعذر تحديث المنتجات من قاعدة البيانات حالياً؛ يتم عرض آخر نسخة متاحة.</p>');
             });
-            bmStartProductsRealtime();
-            bmEnsureOrdersPanel();
-        });
+
+            try { bmStartProductsRealtime(); } catch (error) { console.error("تعذر تشغيل مزامنة المنتجات:", error); }
+            try { bmEnsureOrdersPanel(); } catch (error) { console.error("تعذر تهيئة لوحة الطلبات:", error); }
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", bmInitializeStore, { once: true });
+        } else {
+            bmInitializeStore();
+        }
 
         window.showAdminDashboard = async function () {
             try {
