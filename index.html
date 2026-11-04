@@ -4551,6 +4551,120 @@
     padding-inline: 6px !important;
   }
 }
+
+/* Product detail centered composition — scoped only to the product detail page */
+#productDetailPage #productDetailContent > .product-detail-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 760px) !important;
+  justify-content: center !important;
+  justify-items: center !important;
+  align-items: start !important;
+  gap: 18px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 20px auto 0 !important;
+}
+#productDetailPage #productDetailContent > .product-detail-layout > .product-detail-media,
+#productDetailPage #productDetailContent > .product-detail-layout > .product-detail-info {
+  width: 100% !important;
+  max-width: 760px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  text-align: center !important;
+}
+#productDetailPage #productDetailContent > .product-detail-layout > .product-detail-media {
+  min-height: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+#productDetailPage #productDetailContent .product-detail-image {
+  width: 100% !important;
+  max-width: 440px !important;
+  max-height: 400px !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+}
+#productDetailPage #productDetailContent .product-detail-title,
+#productDetailPage #productDetailContent .product-detail-base-price,
+#productDetailPage #productDetailContent .product-detail-points {
+  width: 100% !important;
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+#productDetailPage #productDetailContent .product-detail-buy {
+  display: block !important;
+  width: min(100%, 520px) !important;
+  margin: 18px auto 0 !important;
+}
+#productDetailPage #productDetailContent > .membership-prices-panel {
+  width: min(100%, 760px) !important;
+  max-width: 760px !important;
+  margin: 22px auto 0 !important;
+  text-align: center !important;
+}
+#productDetailPage #productDetailContent .membership-prices-table {
+  width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed !important;
+}
+#productDetailPage #productDetailContent .membership-discount-trigger,
+#productDetailPage #productDetailContent .membership-price-action {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 76px !important;
+  min-height: 40px !important;
+  padding: 8px 14px !important;
+  border: 1px solid rgba(183, 121, 31, .58) !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: #93620f !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease !important;
+}
+#productDetailPage #productDetailContent .membership-discount-trigger:hover,
+#productDetailPage #productDetailContent .membership-price-action:hover,
+#productDetailPage #productDetailContent .membership-discount-trigger:focus-visible,
+#productDetailPage #productDetailContent .membership-price-action:focus-visible {
+  background: rgba(183, 121, 31, .10) !important;
+  border-color: rgba(183, 121, 31, .95) !important;
+  transform: translateY(-1px);
+  outline: none;
+}
+.dark #productDetailPage #productDetailContent .membership-discount-trigger,
+.dark #productDetailPage #productDetailContent .membership-price-action {
+  background: transparent !important;
+  color: #f5d58c !important;
+  border-color: rgba(245, 213, 140, .55) !important;
+}
+.dark #productDetailPage #productDetailContent .membership-discount-trigger:hover,
+.dark #productDetailPage #productDetailContent .membership-price-action:hover {
+  background: rgba(245, 213, 140, .10) !important;
+}
+@media (max-width: 760px) {
+  #productDetailPage #productDetailContent > .product-detail-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+    margin-top: 12px !important;
+  }
+  #productDetailPage #productDetailContent > .product-detail-layout > .product-detail-media,
+  #productDetailPage #productDetailContent > .product-detail-layout > .product-detail-info {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 16px !important;
+  }
+  #productDetailPage #productDetailContent .product-detail-image {
+    max-width: 100% !important;
+    max-height: 320px !important;
+  }
+  #productDetailPage #productDetailContent .membership-prices-table {
+    table-layout: auto !important;
+  }
+}
 </style>
             </head>
             <body>
