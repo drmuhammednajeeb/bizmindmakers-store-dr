@@ -9,6 +9,14 @@
         content="اكتشف منتجات فوريفر ليفينج للعناية والصحة في متجر د. محمد النبهاني. تصفح المنتجات، أضف للسلة، وأكمل طلبك بسهولة عبر واتساب.">
     <meta name="theme-color" content="#123d2b">
     <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://bizmindmakers-store-dr.vercel.app/">
+    <script>
+        // Vercel is the single production entry point. GitHub Pages forwards to it.
+        if (location.hostname === 'drmuhammednajeeb.github.io' &&
+            location.pathname.startsWith('/bizmindmakers-store-dr')) {
+            location.replace('https://bizmindmakers-store-dr.vercel.app/' + location.search + location.hash);
+        }
+    </script>
 
     <!-- وسوم المعاينة لوسائل التواصل الاجتماعي (Open Graph) -->
     <meta property="og:title" content="متجر د. محمد النبهاني | منتجات فوريفر ليفنق الرسمية">
@@ -2058,8 +2066,8 @@
             <h3 id="promo2-title">ابدأ رحلتك (باقة متكاملة)</h3>
             <p id="promo2-desc">باقة متكاملة لبداية صحية – العناية بالبشرة + المكملات</p>
             <div class="promo-price-box">
-                <span class="promo-current-price">1,599 ر.س</span>
-                <span class="promo-old-price">1,652 ر.س</span>
+                <span class="promo-current-price">عرض محدود: 1,599 ر.س</span>
+                <span class="promo-old-price">السعر الأساسي: 1,652 ر.س</span>
             </div>
             <button class="promo-btn" onclick="filterByProductSearch('Start Your Journey Pack')" id="promo2-btn">اطلبه
                 الآن</button>
@@ -3423,6 +3431,8 @@
         const form = event.currentTarget;
         const submit = form.querySelector('#bmCheckoutSubmit');
         const errorBox = form.querySelector('#bmCheckoutError');
+        if (form.dataset.submitting === 'true') return;
+        form.dataset.submitting = 'true';
         const popup = window.open('about:blank', '_blank');
         const values = Object.fromEntries(new FormData(form).entries());
         submit.disabled = true;
@@ -3496,6 +3506,7 @@
             if (popup) popup.close();
             errorBox.textContent = error.message || 'حدث خطأ أثناء حفظ الطلب.';
             errorBox.style.display = 'block';
+            form.dataset.submitting = 'false';
             submit.disabled = false;
             submit.textContent = 'إعادة المحاولة';
         }
@@ -4260,10 +4271,12 @@
                 text += `${i + 1}. ${item.name} (الكمية: ${item.qty} - السعر: ${(item.price * item.qty).toFixed(2)} ر.س)\n`;
             });
             text += `\n-------------------\n`;
-            text += `🔹 المجموع الفرعي: ${order.subtotal.toFixed(2)} ر.س\n`;
-            text += `🔹 رسوم الشحن: ${order.shippingFee.toFixed(2)} ر.س\n`;
-            text += `⭐ *الإجمالي النهائي: ${order.total.toFixed(2)} ر.س*\n\n`;
-            text += `🔗 *رابط الفاتورة المباشر:* ${baseUrl}?orderId=${order.id}\n`;
+            text += `🔹 قيمة المنتجات قبل الضريبة: ${Number(order.netSubtotal ?? (order.subtotal - (order.vatAmount || 0))).toFixed(2)} ر.س\n`;
+            text += `🔹 ضريبة المنتجات: ${Number(order.vatAmount || 0).toFixed(2)} ر.س\n`;
+            text += `🔹 قيمة المنتجات بعد الضريبة: ${Number(order.subtotal).toFixed(2)} ر.س\n`;
+            text += `🔹 رسوم الشحن: ${Number(order.shippingFee).toFixed(2)} ر.س\n`;
+            text += `⭐ *الإجمالي النهائي: ${Number(order.total).toFixed(2)} ر.س*\n`;
+            text += `🧾 احتفظ برقم الطلب ${order.id} لمتابعة طلبك.\n`;
 
             navigator.clipboard.writeText(text).then(() => {
                 if (typeof showToast === 'function') showToast("تم نسخ ملخص الطلب بنجاح! 📋");
@@ -4846,15 +4859,19 @@
                 <div class="meta">
                     <div><strong>التاريخ:</strong><br>${bmEscapeHtml(order.createdAtLocal || '')}</div>
                     <div><strong>حالة الطلب:</strong><br>${bmEscapeHtml(order.status || 'قيد المعالجة')}</div>
+                    <div><strong>اسم العميل:</strong><br>${bmEscapeHtml(order.customerName || '—')}</div>
+                    <div><strong>رقم الجوال:</strong><br>${bmEscapeHtml(order.customerPhone || '—')}</div>
+                    <div><strong>المدينة والعنوان:</strong><br>${bmEscapeHtml([order.deliveryCity, order.deliveryAddress].filter(Boolean).join(' - ') || '—')}</div>
                 </div>
                 <table class="invoice-items">
                     <thead><tr><th>#</th><th>المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>
                     <tbody>${itemRows}</tbody>
                 </table>
                 <div class="totals">
-                    <p><span>المجموع شامل الضريبة:</span> <strong>${bmCurrency(order.subtotal)}</strong></p>
-                    <p><span>ضريبة القيمة المضافة (15%):</span> <strong>${bmCurrency(order.vatAmount)}</strong></p>
-                    <p><span>رسوم الشحن:</span> <strong>${bmCurrency(order.shippingFee)}</strong></p>
+                    <p><span>قيمة المنتجات قبل الضريبة:</span> <strong>${bmCurrency(order.netSubtotal ?? (order.subtotal - (order.vatAmount || 0)))}</strong></p>
+                    <p><span>ضريبة المنتجات (15% مشمولة):</span> <strong>${bmCurrency(order.vatAmount)}</strong></p>
+                    <p><span>قيمة المنتجات بعد الضريبة:</span> <strong>${bmCurrency(order.subtotal)}</strong></p>
+                    <p><span>رسوم الشحن (غير خاضعة للضريبة):</span> <strong>${bmCurrency(order.shippingFee)}</strong></p>
                     <p class="grand"><span>الإجمالي النهائي:</span> <strong>${bmCurrency(order.total)}</strong></p>
                 </div>
                 <div style="text-align:center;" class="no-print">
@@ -4914,7 +4931,12 @@
                         message.textContent = "تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بها.";
                         document.getElementById("bmNewPassword").value = "";
                         document.getElementById("bmConfirmPassword").value = "";
-                        if (window.history?.replaceState) window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+                        if (window.history?.replaceState) {
+                            const cleanUrl = new URL(window.location.href);
+                            cleanUrl.searchParams.delete('recovery');
+                            cleanUrl.hash = '';
+                            window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search);
+                        }
                         setTimeout(() => { modal.style.display = "none"; }, 1800);
                     } catch (error) {
                         message.style.color = "#b45309";
@@ -4938,7 +4960,8 @@
         // Recovery links may reload the page before the auth event listener is attached.
         setTimeout(async () => {
             const recoveryHash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-            if (recoveryHash.get('type') === 'recovery') {
+            const recoveryQuery = new URLSearchParams(window.location.search);
+            if (recoveryHash.get('type') === 'recovery' || recoveryQuery.get('recovery') === '1') {
                 const { data: { session }, error } = await bmSupabase.auth.getSession();
                 if (session && !error) bmShowPasswordRecovery();
                 else {
@@ -4993,7 +5016,7 @@
                     if (error) {
                         if (/invalid login credentials/i.test(error.message || '')) {
                             const { error: resetError } = await bmSupabase.auth.resetPasswordForEmail(email.trim(), {
-                                redirectTo: 'https://bizmindmakers-store-dr.vercel.app/'
+                                redirectTo: 'https://bizmindmakers-store-dr.vercel.app/?recovery=1'
                             });
                             if (resetError) throw resetError;
                             alert('تم إرسال رابط استعادة كلمة المرور تلقائياً إلى بريد الحساب. لن تتمكن من إكمال الدخول حتى تفتح الرابط وتعيّن كلمة مرور جديدة.');
