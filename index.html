@@ -2281,6 +2281,22 @@
     </div>
 </div>
 
+<!-- صفحة تفاصيل المنتج وجدول أسعار العضوية -->
+<section id="productDetailPage" class="product-detail-page" style="display:none" aria-live="polite">
+    <button type="button" class="cart-back-btn dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600" onclick="showMainShop()" id="productDetailBackBtn">← العودة للتسوق</button>
+    <div id="productDetailContent"></div>
+</section>
+<div id="discountRegistrationModal" class="discount-modal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="discountModalTitle">
+    <div class="discount-modal-card dark:bg-gray-800 dark:text-gray-100">
+        <button type="button" class="discount-modal-close" onclick="closeDiscountRegistrationModal()" aria-label="إغلاق">×</button>
+        <div class="discount-modal-icon">🔒</div>
+        <h3 id="discountModalTitle">سعر العضوية متاح للأعضاء الرسميين</h3>
+        <p id="discountModalMessage">للحصول على هذا المنتج بسعر الخصم، يجب إصدار عضوية رسمية في موقع فوريفر ليفينغ.</p>
+        <a id="discountRegisterLink" href="https://foreverliving.com/join/sau/en-us/checkout/personalinfo" target="_blank" rel="noopener noreferrer" class="discount-register-link">إصدار العضوية الرسمية</a>
+        <button type="button" class="discount-modal-secondary" onclick="closeDiscountRegistrationModal()">متابعة التصفح</button>
+    </div>
+</div>
+
 <!-- صفحة وقسم السلة المستقلة والتفصيلية -->
 <div class="cart-page-container dark:bg-gray-800 dark:border-gray-700" id="cartPageContainer">
     <button class="cart-back-btn dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600" onclick="showMainShop()"
@@ -2686,6 +2702,11 @@
         localStorage.setItem('store_lang', currentLang);
         applyLanguage();
         renderProducts(products);
+        const detailPage = document.getElementById('productDetailPage');
+        if (detailPage && detailPage.style.display !== 'none' && window.currentProductDetailId) {
+            const activeProduct = products.find(p => Number(p.id) === Number(window.currentProductDetailId));
+            if (activeProduct) renderProductDetailPage(activeProduct);
+        }
         updateCartUI();
     }
 
@@ -2775,17 +2796,84 @@
         document.getElementById('footer-rights').innerHTML = t.footerRights;
     }
 
+    const membershipDiscountLevels = [
+        { ar: 'عضو جديد', en: 'New Member', rate: 5 },
+        { ar: 'مساعد مشرف', en: 'Assistant Supervisor', rate: 30 },
+        { ar: 'مشرف', en: 'Supervisor', rate: 38 },
+        { ar: 'مساعد مدير', en: 'Assistant Manager', rate: 43 },
+        { ar: 'مدير', en: 'Manager', rate: 48 }
+    ];
+
+    function calculateMembershipPrice(basePrice, rate) {
+        return Math.round((Number(basePrice) * (1 - Number(rate) / 100) + Number.EPSILON) * 100) / 100;
+    }
+
     function goToProductDetail(productId) {
-        const product = products.find(p => p.id === productId);
-        if (product) {
-            const keyword = currentLang === 'ar' ? product.arName : product.enName;
-            filterByProductSearch(keyword);
+        const product = products.find(p => Number(p.id) === Number(productId));
+        if (!product) return;
+        const shop = document.getElementById('mainShopContent');
+        if (shop) shop.style.display = 'none';
+        const detailPage = document.getElementById('productDetailPage');
+        if (detailPage) detailPage.style.display = 'block';
+        document.getElementById('subNavBar').style.display = 'none';
+        document.getElementById('cartPageContainer').classList.remove('active');
+        document.getElementById('favoritesPageContainer').classList.remove('active');
+        document.getElementById('adminDashboardContainer').classList.add('hidden');
+        window.currentProductDetailId = Number(product.id);
+        renderProductDetailPage(product);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderProductDetailPage(product) {
+        const host = document.getElementById('productDetailContent');
+        if (!host || !product) return;
+        const ar = currentLang === 'ar';
+        const name = ar ? product.arName : product.enName;
+        const safeName = String(name || '').replace(/'/g, "\\'");
+        const safeImage = String(product.img || '').replace(/'/g, "\\'");
+        const price = Number(product.price) || 0;
+        const points = Number(product.points) || 0;
+        const image = product.img ? '<img class="product-detail-image" src="' + product.img + '" alt="' + String(name).replace(/"/g, '&quot;') + '">' : '<div class="product-detail-image" style="min-height:220px;display:grid;place-items:center;font-size:64px">📦</div>';
+        const rows = membershipDiscountLevels.map(level => {
+            const levelName = ar ? level.ar : level.en;
+            const memberPrice = calculateMembershipPrice(price, level.rate);
+            const safeLevel = levelName.replace(/'/g, "\\'");
+            return '<tr><td><strong>' + levelName + '</strong></td><td class="discount-percent">' + level.rate + '%</td><td><button type="button" class="membership-price-action" onclick="openDiscountRegistrationModal(\'' + safeLevel + '\')">' + memberPrice.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</button></td></tr>';
+        }).join('');
+        const buyLabel = ar ? 'أضف إلى السلة بالسعر الأساسي' : 'Add to cart at regular price';
+        const note = ar ? 'أسعار العضوية المعروضة توضيحية وتحفيزية وليست أسعار شراء متاحة للزائر. السعر الأساسي هو السعر المعتمد للشراء من هذا المتجر.' : 'Membership prices are for display only. The regular price is the only purchase price available in this store.';
+        host.innerHTML = '<div class="product-detail-layout"><div class="product-detail-media">' + image + '</div><div class="product-detail-info"><h1 class="product-detail-title">' + name + '</h1><div class="product-detail-base-price">' + (ar ? 'السعر الأساسي للشراء: ' : 'Regular purchase price: ') + price.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</div><div class="product-detail-points">★ ' + (ar ? 'نقاط المنتج: ' : 'Product points: ') + points.toFixed(3) + ' CC</div><button type="button" class="btn-add-cart product-detail-buy" onclick="addToCartDirect(\'' + safeName + '\', ' + price + ', \'' + safeImage + '\')">' + buyLabel + '</button><p class="membership-prices-note">' + note + '</p></div></div><div class="membership-prices-panel"><h2 class="membership-prices-title">' + (ar ? 'جدول أسعار العضوية والخصومات' : 'Membership Discount Price Guide') + '</h2><p class="membership-prices-note">' + (ar ? 'اضغط على أي سعر توضيحي لمعرفة شروط الحصول عليه.' : 'Tap any indicative price to view eligibility and registration details.') + '</p><div style="overflow-x:auto"><table class="membership-prices-table"><thead><tr><th>' + (ar ? 'المستوى' : 'Level') + '</th><th>' + (ar ? 'الخصم' : 'Discount') + '</th><th>' + (ar ? 'السعر التوضيحي' : 'Indicative price') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+        const back = document.getElementById('productDetailBackBtn');
+        if (back) back.textContent = ar ? '← العودة للتسوق' : '← Back to shopping';
+    }
+
+    function openDiscountRegistrationModal(levelName) {
+        const modal = document.getElementById('discountRegistrationModal');
+        const title = document.getElementById('discountModalTitle');
+        const message = document.getElementById('discountModalMessage');
+        const link = document.getElementById('discountRegisterLink');
+        if (!modal) return;
+        if (title) title.textContent = currentLang === 'ar' ? 'سعر العضوية متاح للأعضاء الرسميين' : 'Membership pricing is for official members';
+        if (message) message.textContent = currentLang === 'ar'
+            ? 'للحصول على هذا المنتج بسعر الخصم (' + levelName + ')، يجب إصدار عضوية رسمية في موقع فوريفر ليفينغ.'
+            : 'To access the ' + levelName + ' price, you must register an official Forever Living membership.';
+        if (link) {
+            link.textContent = currentLang === 'ar' ? 'إصدار العضوية الرسمية' : 'Register for official membership';
+            link.href = 'https://foreverliving.com/join/sau/en-us/checkout/personalinfo';
         }
+        modal.style.display = 'flex';
+    }
+
+    function closeDiscountRegistrationModal() {
+        const modal = document.getElementById('discountRegistrationModal');
+        if (modal) modal.style.display = 'none';
     }
 
     function showMainShop() {
         const shop = document.getElementById('mainShopContent');
         if (shop) shop.style.display = 'block';
+        const detailPage = document.getElementById('productDetailPage');
+        if (detailPage) detailPage.style.display = 'none';
         document.getElementById('subNavBar').style.display = 'flex';
         document.getElementById('cartPageContainer').classList.remove('active');
         document.getElementById('favoritesPageContainer').classList.remove('active');
@@ -2804,6 +2892,8 @@
     function showFavoritesPage() {
         const shop = document.getElementById('mainShopContent');
         if (shop) shop.style.display = 'none';
+        const detailPage = document.getElementById('productDetailPage');
+        if (detailPage) detailPage.style.display = 'none';
         document.getElementById('subNavBar').style.display = 'none';
         document.getElementById('cartPageContainer').classList.remove('active');
         document.getElementById('adminDashboardContainer').classList.add('hidden');
@@ -2851,6 +2941,8 @@
 
     function showCartPage() {
         document.getElementById('mainShopContent').style.display = 'none';
+        const detailPage = document.getElementById('productDetailPage');
+        if (detailPage) detailPage.style.display = 'none';
         document.getElementById('subNavBar').style.display = 'none';
         document.getElementById('adminDashboardContainer').classList.add('hidden');
         document.getElementById('cartPageContainer').classList.add('active');
@@ -2869,6 +2961,8 @@
 
             const shop = document.getElementById('mainShopContent');
             if (shop) shop.style.display = 'none';
+            const detailPage = document.getElementById('productDetailPage');
+            if (detailPage) detailPage.style.display = 'none';
             document.getElementById('subNavBar').style.display = 'none';
             document.getElementById('cartPageContainer').classList.remove('active');
             document.getElementById('favoritesPageContainer').classList.remove('active');
@@ -2943,7 +3037,10 @@
                             <div class="price dark:text-emerald-400">${Number(p.price).toFixed(2)} ${t.sar}</div>
                             <div class="product-points" title="${currentLang === 'ar' ? 'نقاط المنتج' : 'Product points'}">★ ${currentLang === 'ar' ? 'النقاط' : 'Points'}: ${points.toFixed(3)} CC</div>
                         </div>
-                        ${actionArea}
+                        <div class="product-card-actions">
+                            ${actionArea}
+                            <button type="button" class="btn-view-discounts" onclick="goToProductDetail(${Number(p.id)})">${currentLang === 'ar' ? 'عرض أسعار الخصومات' : 'View discount prices'}</button>
+                        </div>
                     </div>
                 `;
         });
@@ -4109,7 +4206,46 @@
                         .grand { font-size: 16px !important; font-weight: 900 !important; color: #163d2b !important; border-top: 2px solid #163d2b !important; padding-top: 6px !important; margin-top: 6px !important; }
                         .note { margin-top: 20px !important; border-top: 1px solid #e2e8f0 !important; padding-top: 8px !important; font-size: 10px !important; color: #64748b !important; page-break-inside: avoid; }
                     }
-                </style>
+                
+/* Product detail and membership price guide */
+.product-detail-page{max-width:1180px;margin:24px auto 48px;padding:18px 20px;min-height:55vh}
+.product-detail-layout{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:start;margin-top:20px}
+.product-detail-media,.product-detail-info,.membership-prices-panel{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(15,23,42,.06)}
+.dark .product-detail-media,.dark .product-detail-info,.dark .membership-prices-panel{background:#1f2937;border-color:#374151;color:#f3f4f6}
+.product-detail-image{width:100%;max-height:440px;object-fit:contain;border-radius:12px}
+.product-detail-title{font-size:25px;font-weight:900;color:#166534;margin:0 0 12px}
+.dark .product-detail-title{color:#6ee7b7}
+.product-detail-base-price{font-size:25px;font-weight:900;color:#b7791f;margin:12px 0}
+.product-detail-points{font-size:13px;color:#64748b;margin:8px 0 18px}
+.product-detail-buy{width:100%;margin-top:12px}
+.membership-prices-panel{margin-top:22px}
+.membership-prices-title{font-size:20px;font-weight:900;margin:0 0 8px;color:#166534}
+.dark .membership-prices-title{color:#6ee7b7}
+.membership-prices-note{font-size:13px;color:#64748b;line-height:1.8;margin-bottom:14px}
+.membership-prices-table{width:100%;border-collapse:collapse;min-width:420px}
+.membership-prices-table th,.membership-prices-table td{padding:12px 10px;border-bottom:1px solid #e5e7eb;text-align:center}
+.dark .membership-prices-table th,.dark .membership-prices-table td{border-color:#374151}
+.membership-prices-table th{background:#f8fafc;font-weight:800}
+.dark .membership-prices-table th{background:#111827}
+.membership-price-action{border:0;background:transparent;color:#a66a12;font-weight:900;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.membership-prices-table .discount-percent{font-weight:800;color:#15803d}
+.dark .membership-prices-table .discount-percent{color:#86efac}
+.product-card-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.btn-view-discounts{width:100%;border:1px solid #b7791f;background:#fff8e7;color:#805515;border-radius:9px;padding:9px 10px;font-size:13px;font-weight:800;cursor:pointer;transition:.2s}
+.btn-view-discounts:hover{background:#f5dfae}
+.dark .btn-view-discounts{background:#3b3020;border-color:#a87927;color:#f5d58c}
+.discount-modal{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.72);align-items:center;justify-content:center;padding:18px}
+.discount-modal-card{position:relative;width:min(100%,440px);background:#fff;border-radius:20px;padding:30px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.discount-modal-close{position:absolute;top:10px;inset-inline-end:14px;border:0;background:transparent;font-size:30px;color:#64748b;cursor:pointer}
+.discount-modal-icon{font-size:38px;margin-bottom:10px}
+.discount-modal-card h3{font-size:20px;font-weight:900;margin:0 0 12px}
+.discount-modal-card p{line-height:1.9;color:#64748b;margin:0 0 20px}
+.dark .discount-modal-card p{color:#cbd5e1}
+.discount-register-link{display:block;background:#a66a12;color:#fff!important;text-decoration:none;padding:13px 18px;border-radius:11px;font-weight:900}
+.discount-modal-secondary{margin-top:12px;border:1px solid #cbd5e1;background:transparent;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+@media(max-width:760px){.product-detail-page{padding:12px;margin:12px auto 30px}.product-detail-layout{grid-template-columns:1fr;gap:14px}.product-detail-media,.product-detail-info,.membership-prices-panel{padding:16px}.product-detail-title{font-size:21px}.membership-prices-table th,.membership-prices-table td{padding:10px 6px;font-size:12px}.membership-prices-table{min-width:360px}}
+
+</style>
             </head>
             <body>
                 <header>
