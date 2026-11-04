@@ -2837,7 +2837,8 @@
         const rows = membershipDiscountLevels.map((level, index) => {
             const levelName = ar ? level.ar : level.en;
             const memberPrice = calculateMembershipPrice(price, level.rate);
-            return '<tr class="membership-discount-row" onclick="openDiscountRegistrationModalByIndex(' + index + ')"><td><strong>' + levelName + '</strong></td><td class="discount-percent"><button type="button" class="membership-discount-trigger" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + level.rate + '%</button></td><td><button type="button" class="membership-price-action" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + memberPrice.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</button></td></tr>';
+            const rowLabel = ar ? 'عرض شروط خصم ' + level.rate + '% - ' + levelName : 'View ' + level.rate + '% discount terms - ' + levelName;
+            return '<tr class="membership-discount-row" role="button" tabindex="0" aria-label="' + rowLabel + '" onclick="openDiscountRegistrationModalByIndex(' + index + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openDiscountRegistrationModalByIndex(' + index + ')}"><td><strong>' + levelName + '</strong></td><td class="discount-percent"><button type="button" class="membership-discount-trigger" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + level.rate + '%</button></td><td><button type="button" class="membership-price-action" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + memberPrice.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</button></td></tr>';
         }).join('');
         const buyLabel = ar ? 'أضف إلى السلة بالسعر الأساسي' : 'Add to cart at regular price';
         const note = ar ? 'أسعار العضوية المعروضة توضيحية وتحفيزية وليست أسعار شراء متاحة للزائر. السعر الأساسي هو السعر المعتمد للشراء من هذا المتجر.' : 'Membership prices are for display only. The regular price is the only purchase price available in this store.';
@@ -4663,6 +4664,62 @@
   }
   #productDetailPage #productDetailContent .membership-prices-table {
     table-layout: auto !important;
+  }
+}
+
+
+/* Final precision pass: centered product details and accessible discount rows */
+#productDetailPage #productDetailContent {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  text-align: center !important;
+}
+#productDetailPage #productDetailContent > .product-detail-layout {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  max-width: 760px !important;
+  margin: 20px auto 0 !important;
+  text-align: center !important;
+}
+#productDetailPage #productDetailContent > .product-detail-layout > .product-detail-media,
+#productDetailPage #productDetailContent > .product-detail-layout > .product-detail-info {
+  width: 100% !important;
+  max-width: 760px !important;
+  margin-inline: auto !important;
+  text-align: center !important;
+}
+#productDetailPage #productDetailContent > .membership-prices-panel {
+  width: 100% !important;
+  max-width: 760px !important;
+  margin: 22px auto 0 !important;
+  text-align: center !important;
+}
+#productDetailPage #productDetailContent .membership-discount-row {
+  cursor: pointer !important;
+  transition: background-color .18s ease, box-shadow .18s ease !important;
+}
+#productDetailPage #productDetailContent .membership-discount-row:hover,
+#productDetailPage #productDetailContent .membership-discount-row:focus-visible {
+  background: rgba(183, 121, 31, .10) !important;
+  box-shadow: inset 0 0 0 1px rgba(183, 121, 31, .28) !important;
+  outline: none !important;
+}
+#productDetailPage #productDetailContent .membership-discount-row:focus-visible {
+  outline: 2px solid rgba(183, 121, 31, .55) !important;
+  outline-offset: -2px !important;
+}
+@media (max-width: 760px) {
+  #productDetailPage #productDetailContent > .product-detail-layout,
+  #productDetailPage #productDetailContent > .membership-prices-panel {
+    width: 100% !important;
+    max-width: 100% !important;
   }
 }
 </style>
