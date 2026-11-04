@@ -4991,12 +4991,12 @@
                     if (!password) return;
                     const { data, error } = await bmSupabase.auth.signInWithPassword({email:email.trim(), password});
                     if (error) {
-                        if (/invalid login credentials/i.test(error.message || '') && confirm('بيانات الدخول غير صحيحة. هل تريد إرسال رابط استعادة كلمة المرور الآن إلى ' + email.trim() + '؟')) {
+                        if (/invalid login credentials/i.test(error.message || '')) {
                             const { error: resetError } = await bmSupabase.auth.resetPasswordForEmail(email.trim(), {
                                 redirectTo: 'https://bizmindmakers-store-dr.vercel.app/'
                             });
                             if (resetError) throw resetError;
-                            alert('تم إرسال رابط استعادة كلمة المرور. افتح البريد واضغط الرابط، ثم عيّن كلمة مرور جديدة قبل الدخول.');
+                            alert('تم إرسال رابط استعادة كلمة المرور تلقائياً إلى بريد الحساب. لن تتمكن من إكمال الدخول حتى تفتح الرابط وتعيّن كلمة مرور جديدة.');
                             return;
                         }
                         throw error;
