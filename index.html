@@ -3493,7 +3493,7 @@
                 values.notes ? 'Notes: ' + values.notes : '',
                 'Kindly confirm my order and send me the payment details.',
                 'Thank you.'
-            ].filter(Boolean).join('\\n') : [
+            ].filter(Boolean).join('\n') : [
                 'السلام عليكم، أرغب في تأكيد طلبي من متجر BizmindMakers.',
                 'رقم الطلب: ' + order.order_number,
                 'الاسم: ' + values.name,
@@ -3511,7 +3511,7 @@
                 'الإجمالي النهائي: ' + money(order.total),
                 values.notes ? 'ملاحظات: ' + values.notes : '',
                 'يرجى تأكيد الطلب وإرسال تفاصيل الدفع.'
-            ].filter(Boolean).join('\\n');
+            ].filter(Boolean).join('\n');
 
             const waUrl = 'https://wa.me/966546723820?text=' + encodeURIComponent(message);
             if (popup) popup.location.href = waUrl;
