@@ -2392,7 +2392,7 @@
 </div>
 
 <!-- زر الواتساب العائم -->
-<a href="https://wa.me/966546723820?text=السلام%20عليكم،%20أرغب%20بالاستفسار%20عن%20منتجات%20فوريفر" target="_blank"
+<a id="whatsappFloatLink" href="https://wa.me/966546723820?text=السلام%20عليكم،%20أرغب%20بالاستفسار%20عن%20منتجات%20فوريفر" target="_blank"
     class="whatsapp-float" title="تواصل معنا عبر واتساب">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" width="28" height="28" fill="#ffffff">
         <path
@@ -2720,6 +2720,16 @@
         const html = document.getElementById('html-root');
         html.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
         html.setAttribute('lang', currentLang);
+
+        const whatsappFloat = document.getElementById('whatsappFloatLink');
+        if (whatsappFloat) {
+            const whatsappInquiry = currentLang === 'en'
+                ? 'Hello, I would like to inquire about Forever products.'
+                : 'السلام عليكم، أرغب بالاستفسار عن منتجات فوريفر';
+            whatsappFloat.href = 'https://wa.me/966546723820?text=' + encodeURIComponent(whatsappInquiry);
+            whatsappFloat.title = currentLang === 'en' ? 'Contact us on WhatsApp' : 'تواصل معنا عبر واتساب';
+            whatsappFloat.setAttribute('aria-label', whatsappFloat.title);
+        }
 
         document.getElementById('meta-title').textContent = t.metaTitle;
         document.getElementById('topbar-email').innerHTML = `${t.emailText} <a href="mailto:drmuhammed.najeeb2020@gmail.com" class="text-primary dark:text-emerald-400">drmuhammed.najeeb2020@gmail.com</a> ✉️`;
