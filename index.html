@@ -3789,9 +3789,22 @@
                 <input name="city" required maxlength="100" autocomplete="address-level2" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;">
                 <label style="display:block;margin:10px 0 5px;">العنوان بالتفصيل *</label>
                 <textarea name="address" required maxlength="500" rows="2" autocomplete="street-address" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;resize:vertical;"></textarea>
+                <fieldset style="border:1px solid #d8e2dc;border-radius:12px;padding:14px;margin:16px 0;background:#f8fbf8;">
+                  <legend style="font-weight:900;padding:0 6px;">اختر طريقة التسعير</legend>
+                  <label class="bm-pricing-choice" for="bmPricingVisitor" style="display:flex;gap:10px;align-items:flex-start;padding:12px;border:2px solid #176b45;border-radius:10px;background:#eef8f1;margin:8px 0;cursor:pointer;">
+                    <input id="bmPricingVisitor" type="radio" name="pricing_option" value="visitor_5" checked style="margin-top:4px;accent-color:#176b45;">
+                    <span style="display:block;flex:1;"><strong style="display:block;">خصم خاص للزوار 5%</strong><small style="display:block;color:#53645a;margin-top:4px;">خصم تلقائي 5% على المنتجات، دون الحاجة إلى رقم عضوية.</small></span>
+                    <strong style="color:#176b45;white-space:nowrap;">−5%</strong>
+                  </label>
+                  <label class="bm-pricing-choice" for="bmPricingCatalog" style="display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #d8e2dc;border-radius:10px;background:#fff;margin:8px 0;cursor:pointer;">
+                    <input id="bmPricingCatalog" type="radio" name="pricing_option" value="catalog" style="margin-top:4px;accent-color:#176b45;">
+                    <span style="display:block;flex:1;"><strong style="display:block;">سعر الكتالوج الرسمي (Retail Price)</strong><small style="display:block;color:#53645a;margin-top:4px;">السعر الرسمي دون خصم الزائر.</small></span>
+                  </label>
+                  <div id="bmPricingPreview" aria-live="polite" style="border-top:1px solid #d8e2dc;padding-top:10px;margin-top:10px;font-size:13px;line-height:1.9;"></div>
+                </fieldset>
                 <label style="display:block;margin:10px 0 5px;">ملاحظات (اختياري)</label>
                 <textarea name="notes" maxlength="1000" rows="2" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;resize:vertical;"></textarea>
-                <p style="font-size:12px;color:#777;margin:12px 0;">سيتم حفظ طلبك في النظام أولاً، ثم فتح واتساب لإرسال تفاصيل الطلب.</p>
+                <p style="font-size:12px;color:#777;margin:12px 0;">سيتم احتساب الخصم على المنتجات فقط، مع إبقاء الشحن 30 ر.س وضريبة القيمة المضافة 15% وفق السعر المعروض. سيتم حفظ الطلب أولاً ثم فتح واتساب.</p>
                 <button id="bmCheckoutSubmit" type="submit" style="width:100%;padding:14px;border:0;border-radius:9px;background:#176b45;color:white;font-weight:800;cursor:pointer;">تأكيد الطلب والمتابعة إلى واتساب</button>
                 <p id="bmCheckoutError" role="alert" style="color:#c0392b;font-size:13px;margin:10px 0 0;display:none;"></p>
               </form>`;
@@ -3799,6 +3812,7 @@
             modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
             modal.querySelector('#bmCheckoutClose').addEventListener('click', () => modal.remove());
             modal.querySelector('#bmCheckoutForm').addEventListener('submit', window.bmSubmitCentralOrder);
+            modal.querySelectorAll('input[name="pricing_option"]').forEach(input => input.addEventListener('change', window.bmUpdateCheckoutPricePreview));
         }
         const checkoutForm = modal.querySelector('#bmCheckoutForm');
         if (!checkoutForm.dataset.idempotencyKey) {
@@ -3807,6 +3821,21 @@
                 : 'bm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 12);
         }
         modal.style.display = 'flex';
+        window.bmUpdateCheckoutPricePreview();
+    };
+
+    window.bmUpdateCheckoutPricePreview = function () {
+        const modal = document.getElementById('bmCheckoutModal');
+        if (!modal) return;
+        const selected = modal.querySelector('input[name="pricing_option"]:checked')?.value || 'visitor_5';
+        const catalogTotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
+        const discount = selected === 'visitor_5' ? Math.round(catalogTotal * 0.05 * 100) / 100 : 0;
+        const productsTotal = Math.round((catalogTotal - discount) * 100) / 100;
+        const shipping = catalogTotal > 0 ? 30 : 0;
+        const preview = modal.querySelector('#bmPricingPreview');
+        if (preview) preview.innerHTML = selected === 'visitor_5'
+            ? '<div>قيمة المنتجات بسعر الكتالوج: <strong>' + catalogTotal.toFixed(2) + ' ر.س</strong></div><div style="color:#176b45;">خصم الزائر 5%: <strong>−' + discount.toFixed(2) + ' ر.س</strong></div><div>قيمة المنتجات بعد الخصم: <strong>' + productsTotal.toFixed(2) + ' ر.س</strong></div><div>الشحن: <strong>' + shipping.toFixed(2) + ' ر.س</strong></div><div style="font-size:16px;font-weight:900;margin-top:5px;">الإجمالي التقديري شامل الضريبة: ' + (productsTotal + shipping).toFixed(2) + ' ر.س</div>'
+            : '<div>قيمة المنتجات بسعر الكتالوج: <strong>' + catalogTotal.toFixed(2) + ' ر.س</strong></div><div>الخصم: <strong>0.00 ر.س</strong></div><div>الشحن: <strong>' + shipping.toFixed(2) + ' ر.س</strong></div><div style="font-size:16px;font-weight:900;margin-top:5px;">الإجمالي التقديري شامل الضريبة: ' + (catalogTotal + shipping).toFixed(2) + ' ر.س</div>';
     };
 
     window.bmSubmitCentralOrder = async function (event) {
@@ -3850,6 +3879,7 @@
                         notes: values.notes
                     },
                     items: orderItems,
+                    pricing_option: values.pricing_option,
                     idempotency_key: idempotencyKey
                 })
             });
@@ -3871,6 +3901,9 @@
                 'Order Details:',
                 ...result.items.map((item, i) => (i + 1) + '. ' + item.name + ' × ' + item.quantity + ' — ' + money(item.line_total_incl_vat)),
                 '',
+                'Pricing: ' + (order.pricing_option === 'visitor_5' ? 'Visitor discount 5%' : 'Official catalog price'),
+                'Catalog products total: ' + money(order.catalog_products_total),
+                'Discount: ' + money(order.discount_amount),
                 'Products Subtotal (before VAT): ' + money(order.subtotal),
                 'VAT (15%, included): ' + money(order.vat_amount),
                 'Products Total (including VAT): ' + money(order.products_total_incl_vat),
@@ -3890,6 +3923,9 @@
                 'تفاصيل المنتجات:',
                 ...result.items.map((item, i) => (i + 1) + '. ' + item.name + ' × ' + item.quantity + ' — ' + money(item.line_total_incl_vat)),
                 '',
+                'خيار التسعير: ' + (order.pricing_option === 'visitor_5' ? 'خصم خاص للزوار 5%' : 'سعر الكتالوج الرسمي'),
+                'قيمة المنتجات بسعر الكتالوج: ' + money(order.catalog_products_total),
+                'خصم الزائر: ' + money(order.discount_amount),
                 'قيمة المنتجات قبل الضريبة: ' + money(order.subtotal),
                 'ضريبة المنتجات (15% مشمولة): ' + money(order.vat_amount),
                 'قيمة المنتجات بعد الضريبة: ' + money(order.products_total_incl_vat),
@@ -4567,7 +4603,7 @@
                 if (!session?.access_token) throw new Error('سجّل دخول المدير لعرض الطلبات المركزية.');
                 const { data, error } = await bmSupabase
                     .from('store_orders')
-                    .select('id,order_number,customer_name,customer_phone,customer_email,delivery_address,delivery_city,customer_notes,items,subtotal,vat_amount,shipping_fee,total,status,created_at')
+                    .select('id,order_number,customer_name,customer_phone,customer_email,delivery_address,delivery_city,customer_notes,items,subtotal,vat_amount,shipping_fee,total,status,created_at,pricing_option,discount_percent,discount_amount,catalog_products_total')
                     .order('created_at', { ascending: false })
                     .limit(500);
                 if (error) throw error;
@@ -4582,6 +4618,10 @@
                     deliveryAddress: row.delivery_address,
                     deliveryCity: row.delivery_city,
                     customerNotes: row.customer_notes,
+                    pricingOption: row.pricing_option || 'catalog',
+                    discountPercent: Number(row.discount_percent) || 0,
+                    discountAmount: Number(row.discount_amount) || 0,
+                    catalogProductsTotal: Number(row.catalog_products_total) || (Number(row.subtotal) + Number(row.vat_amount)),
                     items: (row.items || []).map(item => ({
                         name: item.name,
                         qty: Number(item.quantity) || 0,
@@ -4674,6 +4714,9 @@
                 text += `${i + 1}. ${item.name} (الكمية: ${item.qty} - السعر: ${(item.price * item.qty).toFixed(2)} ر.س)\n`;
             });
             text += `\n-------------------\n`;
+            text += `🔹 طريقة التسعير: ${order.pricingOption === 'visitor_5' ? 'خصم الزائر 5%' : 'سعر الكتالوج الرسمي'}\n`;
+            text += `🔹 قيمة المنتجات بسعر الكتالوج: ${Number(order.catalogProductsTotal || order.subtotal).toFixed(2)} ر.س\n`;
+            if (order.discountAmount > 0) text += `🔹 خصم الزائر (5%): -${Number(order.discountAmount).toFixed(2)} ر.س\n`;
             text += `🔹 قيمة المنتجات قبل الضريبة: ${Number(order.netSubtotal ?? (order.subtotal - (order.vatAmount || 0))).toFixed(2)} ر.س\n`;
             text += `🔹 ضريبة المنتجات: ${Number(order.vatAmount || 0).toFixed(2)} ر.س\n`;
             text += `🔹 قيمة المنتجات بعد الضريبة: ${Number(order.subtotal).toFixed(2)} ر.س\n`;
@@ -5274,6 +5317,9 @@
                     <tbody>${itemRows}</tbody>
                 </table>
                 <div class="totals">
+                    <p><span>طريقة التسعير:</span> <strong>${order.pricingOption === 'visitor_5' ? 'خصم الزائر 5%' : 'سعر الكتالوج الرسمي'}</strong></p>
+                    <p><span>قيمة المنتجات بسعر الكتالوج:</span> <strong>${bmCurrency(order.catalogProductsTotal || order.subtotal)}</strong></p>
+                    ${order.discountAmount > 0 ? `<p><span>خصم الزائر (5%):</span> <strong>−${bmCurrency(order.discountAmount)}</strong></p>` : ''}
                     <p><span>قيمة المنتجات قبل الضريبة:</span> <strong>${bmCurrency(order.netSubtotal ?? (order.subtotal - (order.vatAmount || 0)))}</strong></p>
                     <p><span>ضريبة المنتجات (15% مشمولة):</span> <strong>${bmCurrency(order.vatAmount)}</strong></p>
                     <p><span>قيمة المنتجات بعد الضريبة:</span> <strong>${bmCurrency(order.subtotal)}</strong></p>
