@@ -1,0 +1,150 @@
+    // إدارة محتوى المنتجات (CMS) في لوحة التحكم
+    function renderAdminProductsTable() {
+        const tbody = document.getElementById('adminProductsTableBody');
+        document.getElementById('adminTotalProducts').textContent = products.length + " منتج";
+        let html = '';
+        products.forEach(p => {
+            html += `
+                    <tr class="border-b dark:border-gray-700">
+                        <td class="p-3"><img src="${p.img}" class="w-10 h-10 object-contain bg-white rounded border"></td>
+                        <td class="p-3 font-bold">${p.arName}</td>
+                        <td class="p-3">${Number(p.price).toFixed(2)} ر.س</td>
+                        <td class="p-3 font-bold">${Number(p.points) || 0}</td>
+                        <td class="p-3">${p.category}</td>
+                        <td class="p-3 flex gap-2">
+                            <button onclick="editProduct(${p.id})" class="bg-blue-100 text-blue-600 px-2.5 py-1 rounded font-bold text-xs">تعديل</button>
+                            <button onclick="deleteProduct(${p.id})" class="bg-red-100 text-red-600 px-2.5 py-1 rounded font-bold text-xs">حذف</button>
+                        </td>
+                    </tr>
+                `;
+        });
+        tbody.innerHTML = html;
+    }
+
+    function openProductModal(id = null) {
+        document.getElementById('productModal').classList.remove('hidden');
+        if (id != null && id !== '') {
+            // استخدام تحويل النصوص لضمان مطابقة ID بدقة بغض النظر عن نوعه
+            const p = products.find(x => String(x.id) === String(id));
+            if (p) {
+                document.getElementById('modalTitle').textContent = "تعديل المنتج";
+                document.getElementById('editProductId').value = p.id;
+                document.getElementById('modalArName').value = p.arName || p.name || '';
+                document.getElementById('modalEnName').value = p.enName || '';
+                document.getElementById('modalPrice').value = p.price || 0;
+                document.getElementById('modalPoints').value = Number(p.points) || 0;
+                document.getElementById('modalCategory').value = p.category || 'care';
+                document.getElementById('modalImg').value = p.img || p.image || '815.webp';
+            }
+        } else {
+            document.getElementById('modalTitle').textContent = "إضافة منتج جديد";
+            document.getElementById('editProductId').value = "";
+            document.getElementById('modalArName').value = "";
+            document.getElementById('modalEnName').value = "";
+            document.getElementById('modalPrice').value = "";
+            document.getElementById('modalPoints').value = "0";
+            document.getElementById('modalCategory').value = "care";
+            document.getElementById('modalImg').value = "815.webp";
+        }
+    }
+
+    function closeProductModal() {
+        document.getElementById('productModal').classList.add('hidden');
+    }
+
+    function saveProductFromModal() {
+        const id = document.getElementById('editProductId').value;
+        const arName = document.getElementById('modalArName').value;
+        const enName = document.getElementById('modalEnName').value;
+        const price = parseFloat(document.getElementById('modalPrice').value);
+        const points = parseFloat(document.getElementById('modalPoints').value || '0');
+        const category = document.getElementById('modalCategory').value;
+        const img = document.getElementById('modalImg').value;
+
+        if (!arName || !Number.isFinite(price) || price < 0 || !Number.isFinite(points) || points < 0) {
+            alert("يرجى إدخال اسم المنتج وسعر ونقاط صحيحة (لا تقل عن صفر).");
+            return;
+        }
+
+        if (id !== "") {
+            const p = products.find(x => String(x.id) === String(id));
+            if (p) {
+                p.arName = arName;
+                p.name = arName;
+                p.enName = enName;
+                p.price = price;
+                p.points = points;
+                p.category = category;
+                p.img = img;
+                p.image = img;
+                showToast("تم تعديل المنتج بنجاح!");
+            }
+        } else {
+            const newId = products.length > 0 ? Math.max(...products.map(p => Number(p.id) || 1)) + 1 : 1;
+            products.push({
+                id: newId,
+                arName,
+                name: arName,
+                enName,
+                price,
+                points,
+                category,
+                img,
+                image: img,
+                keywords: [arName]
+            });
+            showToast("تمت إضافة المنتج الجديد بنجاح!");
+        }
+
+        localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(products));
+        closeProductModal();
+        renderAdminProductsTable();
+        renderProducts(products);
+    }
+
+    function editProduct(id) {
+        openProductModal(id);
+    }
+
+    function deleteProduct(id) {
+        if (confirm("هل أنت متأكد من حذف هذا المنتج؟")) {
+            products = products.filter(p => String(p.id) !== String(id));
+            favorites = favorites.filter(favoriteId => String(favoriteId) !== String(id));
+            localStorage.setItem('forever_favorites', JSON.stringify(favorites));
+            updateFavoritesCount();
+            if (document.getElementById('favoritesPageContainer')?.classList.contains('active')) renderFavoriteProducts();
+            localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(products));
+            renderAdminProductsTable();
+            renderProducts(products);
+            showToast("تم حذف المنتج بنجاح!");
+        }
+    }
+
+
+    // نظام تصدير البيانات (CSV و JSON)
+    function exportData(type) {
+        if (type === 'json') {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(products, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "forever_products.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast("تم تصدير ملف JSON بنجاح!");
+        } else if (type === 'csv') {
+            let csvContent = "data:text/csv;charset=utf-8,ID,Arabic Name,English Name,Price,Category\n";
+            products.forEach(p => {
+                csvContent += `${p.id},"${p.arName}","${p.enName}",${p.price},${p.category}\n`;
+            });
+            const encodedUri = encodeURI(csvContent);
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", encodedUri);
+            dlAnchor.setAttribute("download", "forever_products.csv");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast("تم تصدير ملف CSV بنجاح!");
+        }
+    }
+
