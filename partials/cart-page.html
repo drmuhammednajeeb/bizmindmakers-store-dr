@@ -1,0 +1,17 @@
+<!-- صفحة وقسم السلة المستقلة والتفصيلية -->
+<div class="cart-page-container dark:bg-gray-800 dark:border-gray-700" id="cartPageContainer">
+    <button class="cart-back-btn dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600" onclick="showMainShop()"
+        id="cartBackBtnText">← العودة للتسوق</button>
+    <div class="cart-page-header dark:border-gray-700">
+        <h2 id="cart-page-title" class="dark:text-emerald-400">سلة المشتريات الخاصة بك</h2>
+        <button class="btn-clear-cart" onclick="clearCart()" id="btnClearCartText">تفريغ السلة بالكامل 🗑️</button>
+    </div>
+
+    <div class="cart-table-wrapper dark:border-gray-700" id="cartTableContainer"></div>
+
+    <div class="cart-total dark:text-emerald-400" id="cartTotal">الإجمالي: 0 ر.س</div>
+
+    <a id="whatsappCheckoutBtn" href="#" class="btn-checkout" style="display:none;" onclick="event.preventDefault(); window.bmOpenCheckoutModal();">إتمام الطلب عبر
+        الواتساب 📱</a>
+</div>
+

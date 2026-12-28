@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-root" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title id="meta-title">متجر د. محمد النبهاني | منتجات فوريفر ليفنق الرسمية</title>
+    <meta name="description"
+        content="اكتشف منتجات فوريفر ليفينج للعناية والصحة في متجر د. محمد النبهاني. تصفح المنتجات، أضف للسلة، وأكمل طلبك بسهولة عبر واتساب.">
+    <meta name="theme-color" content="#fbfaf7">
+    <meta name="color-scheme" content="light dark">
+    <link rel="canonical" href="https://bizmindmakers-store-dr.vercel.app/">
+    <script>
+        // Vercel is the single production entry point. GitHub Pages forwards to it.
+        if (location.hostname === 'drmuhammednajeeb.github.io' &&
+            location.pathname.startsWith('/bizmindmakers-store-dr')) {
+            location.replace('https://bizmindmakers-store-dr.vercel.app/' + location.search + location.hash);
+        }
+    </script>
+
+    <!-- وسوم المعاينة لوسائل التواصل الاجتماعي (Open Graph) -->
+    <meta property="og:title" content="متجر د. محمد النبهاني | منتجات فوريفر ليفنق الرسمية">
+    <meta property="og:description"
+        content="تسوق أفضل منتجات فوريفر ليفنق الأصلية في السعودية مع شحن سريع وتواصل مباشر عبر الواتساب.">
+    <meta property="og:image" content="falcon-logo.jpg">
+    <meta property="og:url" content="https://bizmindmakers-store-dr.vercel.app/">
+    <meta property="og:type" content="website">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#252620',
+                        accent: '#b69a68',
+                        highlight: '#9a7944'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js للرسوم البيانية الإدارية -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- خط تجوال المميز للمتاجر العربية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/jpg" href="falcon-logo.jpg">
+
+    <!-- تنسيقات التصميم الفاخر والتجاوبي (تعتمد على المتغيرات الحية) -->
+    <link rel="stylesheet" href="assets/css/store-base.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+    <!-- BizMindMakers Premium Minimalist identity | CSS-only visual layer -->
+    <link rel="stylesheet" href="assets/css/premium-identity.css">
+
+<link rel="stylesheet" href="assets/css/store-enhancements-2027.css">
+</head>
+
+<body>
+<!-- @include: partials/site-header.html --><!-- @include: partials/home-page.html --><!-- @include: partials/admin-dashboard.html --><!-- @include: partials/product-detail.html --><!-- @include: partials/cart-page.html --><!-- @include: partials/favorites-page.html --><!-- @include: partials/modals.html --><!-- @include: partials/site-footer.html --><!-- سكريبت البرمجة المطور والشامل -->
+<script src="assets/js/store-state-preferences.js"></script>
+    <script src="assets/js/store-language.js"></script>
+    <script src="assets/js/store-product-detail.js"></script>
+    <script src="assets/js/store-cart-checkout.js"></script>
+    <script src="assets/js/store-admin-catalog.js"></script>
+    <script src="assets/js/store-home-widgets.js"></script>
+
+<!-- تعديل دالة التشغيل لتبقى نظيفة وخالية من الدوال القديمة -->
+<script>
+    window.addEventListener('load', function () {
+        applyLanguage();
+        renderProducts(products);
+        updateCartUI();
+    });
+    document.addEventListener('DOMContentLoaded', updateFavoritesCount);
+</script>
+
+
+
+<!-- BIZMINDMAKERS_STORE_FINAL_V6: نظام المتجر الكامل (إدارة المنتجات + الفواتير + التخزين المحلي) -->
+<link rel="stylesheet" href="assets/css/store-final-styles.css">
+
+<script id="bizmindmakers-final-script" src="assets/js/store-admin-orders.js"></script>
+<!-- نهاية النظام -->
+
+<script>
+    document.addEventListener('contextmenu', event => event.preventDefault());
+    document.onkeydown = function (e) {
+        if (e.keyCode == 123 ||
+            (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) ||
+            (e.ctrlKey && e.keyCode == 85)) {
+            return false;
+        }
+    };
+</script>
+<!-- نهاية نظام الفواتير المطور -->
+
+<script>
+    document.addEventListener('contextmenu', event => event.preventDefault());
+
+    document.onkeydown = function (e) {
+        if (e.keyCode == 123 ||
+            (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) ||
+            (e.ctrlKey && e.keyCode == 85)) {
+            return false;
+        }
+    };
+</script>
+
+
+
+</body>
+
+</html>
