@@ -5031,26 +5031,88 @@
             bmInitializeStore();
         }
 
+        // Admin sign-in modal with Supabase password recovery.
+        let bmAdminLoginModalReady = false;
+        function bmShowAdminLogin() {
+            return new Promise((resolve) => {
+                if (!bmAdminLoginModalReady) {
+                    const modal = document.createElement("div");
+                    modal.id = "bmAdminLoginModal";
+                    modal.style.cssText = "position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.68);direction:rtl";
+                    modal.innerHTML = `
+                        <section style="width:min(100%,440px);background:#fff;color:#1f2937;border-radius:18px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:Tajawal,sans-serif">
+                            <h2 style="font-size:23px;font-weight:900;color:#163d2b;margin:0 0 8px">دخول إدارة المتجر</h2>
+                            <p style="font-size:14px;color:#64748b;margin:0 0 18px">أدخل كلمة مرور حساب المدير.</p>
+                            <form id="bmAdminLoginForm">
+                                <label for="bmAdminLoginPassword" style="display:block;font-weight:700;margin:0 0 6px">كلمة المرور</label>
+                                <input id="bmAdminLoginPassword" type="password" autocomplete="current-password" required style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:12px">
+                                <p id="bmAdminLoginMessage" role="status" style="font-size:13px;margin:0 0 12px;color:#b45309"></p>
+                                <button id="bmAdminLoginSubmit" type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:#163d2b;color:#fff;font-weight:800;cursor:pointer">تسجيل الدخول</button>
+                                <button id="bmForgotPassword" type="button" style="display:block;width:100%;margin-top:14px;padding:8px;border:0;background:transparent;color:#176b45;font-weight:800;text-decoration:underline;cursor:pointer">نسيت كلمة المرور؟</button>
+                                <button id="bmAdminLoginCancel" type="button" style="display:block;width:100%;margin-top:6px;padding:8px;border:0;background:transparent;color:#64748b;cursor:pointer">إلغاء</button>
+                            </form>
+                        </section>`;
+                    document.body.appendChild(modal);
+                    const form = document.getElementById("bmAdminLoginForm");
+                    const message = document.getElementById("bmAdminLoginMessage");
+                    const submit = document.getElementById("bmAdminLoginSubmit");
+                    const close = (value) => { modal.style.display = "none"; resolve(value); };
+                    form.addEventListener("submit", async (event) => {
+                        event.preventDefault();
+                        submit.disabled = true;
+                        submit.textContent = "جارٍ التحقق...";
+                        message.textContent = "";
+                        try {
+                            const password = document.getElementById("bmAdminLoginPassword").value;
+                            const { data, error } = await bmSupabase.auth.signInWithPassword({ email: "drmuhammed.najeeb2020@gmail.com", password });
+                            if (error) throw error;
+                            if (!data?.session) throw new Error("لم يتم إنشاء جلسة دخول.");
+                            document.getElementById("bmAdminLoginPassword").value = "";
+                            close({session:data.session});
+                        } catch (error) {
+                            message.textContent = /invalid login credentials/i.test(error.message || "")
+                                ? "بيانات الدخول غير صحيحة. تحقق من كلمة المرور أو استخدم استعادة كلمة المرور."
+                                : (error.message || "تعذر تسجيل الدخول حالياً.");
+                        } finally {
+                            submit.disabled = false;
+                            submit.textContent = "تسجيل الدخول";
+                        }
+                    });
+                    document.getElementById("bmForgotPassword").addEventListener("click", async () => {
+                        const button = document.getElementById("bmForgotPassword");
+                        button.disabled = true;
+                        message.style.color = "#b45309";
+                        message.textContent = "جارٍ طلب رابط الاستعادة...";
+                        try {
+                            const redirectTo = window.location.origin + window.location.pathname + "?recovery=1";
+                            const { error } = await bmSupabase.auth.resetPasswordForEmail("drmuhammed.najeeb2020@gmail.com", { redirectTo });
+                            if (error) throw error;
+                            message.style.color = "#15803d";
+                            message.textContent = "إذا كان البريد مسجلاً، فسيصلك رابط استعادة. افحص الوارد والرسائل غير المرغوب فيها.";
+                        } catch (error) {
+                            message.style.color = "#b45309";
+                            message.textContent = error.message || "تعذر إرسال رابط الاستعادة. تحقق من إعدادات Auth وروابط العودة المسموح بها.";
+                        } finally {
+                            button.disabled = false;
+                        }
+                    });
+                    document.getElementById("bmAdminLoginCancel").addEventListener("click", () => close(null));
+                    bmAdminLoginModalReady = true;
+                }
+                document.getElementById("bmAdminLoginMessage").textContent = "";
+                document.getElementById("bmAdminLoginPassword").value = "";
+                document.getElementById("bmAdminLoginModal").style.display = "flex";
+                setTimeout(() => document.getElementById("bmAdminLoginPassword")?.focus(), 50);
+            });
+        }
+
         window.showAdminDashboard = async function () {
             try {
                 let { data: { session } } = await bmSupabase.auth.getSession();
                 if (!session) {
-                    // بريد المدير ثابت داخلياً؛ لا يُطلب من المستخدم إدخاله.
-                    const adminEmail = 'drmuhammed.najeeb2020@gmail.com';
-                    const password = prompt("أدخل كلمة مرور لوحة التحكم:");
-                    if (!password) return;
-                    const { data, error } = await bmSupabase.auth.signInWithPassword({
-                        email: adminEmail,
-                        password
-                    });
-                    if (error) {
-                        if (/invalid login credentials/i.test(error.message || '')) {
-                            alert('كلمة المرور غير صحيحة. تحقق منها وحاول مرة أخرى.');
-                            return;
-                        }
-                        throw error;
-                    }
-                    session = data.session;
+                    const loginResult = await bmShowAdminLogin();
+                    if (!loginResult?.session) return;
+                    session = loginResult.session;
                 }
                 const { data: { user }, error: userError } = await bmSupabase.auth.getUser();
                 if (userError || !user || user.app_metadata?.store_admin !== true) {
