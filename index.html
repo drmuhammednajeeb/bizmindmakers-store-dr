@@ -3896,8 +3896,8 @@
                 const cityKey = String(city || '').trim().toLocaleLowerCase();
                 const seen = new Set();
                 return String(raw || '')
-                    .split(/[\\n\\r،,]+/)
-                    .map(part => part.trim().replace(/\\s+/g, ' '))
+                    .split(/[\n\r،,]+/)
+                    .map(part => part.trim().replace(/\s+/g, ' '))
                     .filter(Boolean)
                     .filter(part => {
                         const key = part.toLocaleLowerCase();
@@ -3906,7 +3906,7 @@
                         return true;
                     });
             };
-            const city = String(values.city || '').trim().replace(/\\s+/g, ' ');
+            const city = String(values.city || '').trim().replace(/\s+/g, ' ');
             const addressParts = normalizeAddressParts(values.address, city);
             const addressBlockAr = [
                 city ? 'المدينة: ' + city : '',
@@ -3926,7 +3926,7 @@
                 'SMARTER CHOICES. BETTER LIVING.',
                 'شكرًا لاختياركم BizMindMakers.',
                 'نسعد بخدمتكم ونتطلع إلى تجربتكم القادمة.'
-            ].join('\\n');
+            ].join('\n');
             const signatureEn = [
                 '',
                 '— — —',
@@ -3934,7 +3934,7 @@
                 'SMARTER CHOICES. BETTER LIVING.',
                 'Thank you for choosing BizMindMakers.',
                 'We look forward to serving you again.'
-            ].join('\\n');
+            ].join('\n');
             const message = isEnglish ? [
                 'Hello, I would like to confirm my order from BizMindMakers.',
                 '',
@@ -3956,7 +3956,7 @@
                 values.notes ? 'Notes: ' + values.notes : '',
                 '',
                 'Please confirm the order and send the payment details.'
-            ].filter(Boolean).join('\\n') + signatureEn : [
+            ].filter(Boolean).join('\n') + signatureEn : [
                 'السلام عليكم ورحمة الله وبركاته،',
                 'أرغب في تأكيد طلبي من متجر BizMindMakers.',
                 '',
@@ -3978,7 +3978,7 @@
                 values.notes ? 'ملاحظات: ' + values.notes : '',
                 '',
                 'يرجى تأكيد الطلب وإرسال تفاصيل الدفع.'
-            ].filter(Boolean).join('\\n') + signatureAr;
+            ].filter(Boolean).join('\n') + signatureAr;
             const waUrl = 'https://wa.me/966546723820?text=' + encodeURIComponent(message);
             if (popup) popup.location.href = waUrl;
             else window.location.href = waUrl;
