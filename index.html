@@ -2125,6 +2125,63 @@
       }
     </style>
 
+<style id="bm-store-enhancements-2027">
+    .product-heading-row { gap: 14px; flex-wrap: wrap; }
+    .product-heading-title-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .product-count-button {
+        display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+        min-height: 38px; padding: 7px 13px; border: 1px solid var(--border-color);
+        border-radius: 999px; background: var(--bg-section); color: var(--primary-color);
+        font-size: 12px; font-weight: 800; cursor: pointer; transition: .2s ease;
+    }
+    .product-count-button strong {
+        padding: 3px 9px; border-radius: 999px; background: var(--primary-color);
+        color: #fff; font-size: 11px; white-space: nowrap;
+    }
+    .product-count-button:hover { transform: translateY(-1px); border-color: var(--accent-color); }
+    .new-slide.logic-promo-slide {
+        min-height: 320px; padding: 28px 7%; display: none; align-items: center;
+        justify-content: space-between; gap: 24px;
+        background: linear-gradient(115deg, #fbfaf7 0%, #f0eadf 100%);
+    }
+    .new-slide.logic-promo-slide.active { display: flex; }
+    .logic-promo-art {
+        flex: 0 0 38%; min-height: 245px; display: flex; align-items: center; justify-content: center;
+    }
+    .logic-promo-art img {
+        width: 100%; max-width: 275px; height: 245px; object-fit: contain !important;
+        display: block; border-radius: 0 !important; cursor: pointer;
+    }
+    .logic-promo-copy { flex: 1; min-width: 0; text-align: right; padding: 12px 0 54px; }
+    .logic-promo-kicker {
+        display: inline-flex; margin-bottom: 13px; padding: 6px 12px;
+        border: 1px solid rgba(182,154,104,.5); border-radius: 999px;
+        color: #8c7041; background: rgba(255,255,255,.72);
+        font-size: 11px; font-weight: 900; letter-spacing: .4px;
+    }
+    .logic-promo-copy h2 { margin: 0 0 10px; color: #252620; font-size: clamp(25px,3.3vw,39px); font-weight: 900; }
+    .logic-promo-copy p { max-width: 490px; margin: 0; color: #626158; font-size: clamp(14px,1.6vw,17px); line-height: 1.9; }
+    html.dark .new-slide.logic-promo-slide { background: linear-gradient(115deg,#1f2522 0%,#30342e 100%); }
+    html.dark .logic-promo-copy h2 { color: #f6f2e9; }
+    html.dark .logic-promo-copy p { color: #d1d5ce; }
+    html.dark .logic-promo-kicker { color: #e4c995; background: rgba(35,38,33,.85); border-color: rgba(182,154,104,.55); }
+    html.dark .product-count-button { background: #202923; color: #f3ead8; border-color: #465147; }
+    html.dark .product-count-button strong { background: #b69a68; color: #20231f; }
+    @media (max-width: 640px) {
+        .product-heading-title-group { align-items: flex-start; flex-direction: column; gap: 8px; }
+        .product-count-button { min-height: 34px; padding: 6px 11px; }
+        .new-slide.logic-promo-slide {
+            min-height: 365px; padding: 18px 14px 70px; flex-direction: column;
+            justify-content: center; gap: 4px;
+        }
+        .logic-promo-art { flex: 0 0 auto; min-height: 170px; width: 100%; }
+        .logic-promo-art img { width: 65%; max-width: 210px; height: 175px; }
+        .logic-promo-copy { width: 100%; text-align: center; padding: 0 4px; }
+        .logic-promo-kicker { margin-bottom: 7px; }
+        .logic-promo-copy h2 { margin-bottom: 4px; font-size: 24px; }
+        .logic-promo-copy p { font-size: 13px; line-height: 1.65; }
+    }
+</style>
 </head>
 
 <div class="site-header-wrapper shadow-md">
@@ -2246,6 +2303,43 @@
             <img src="3.jpg" alt="فوريفر برايت جل الأسنان" onclick="goToProductDetail(17)">
         </div>
 
+        <!-- شرائح LOGIC الترويجية: صور المنتجات الرسمية من كتالوج المتجر -->
+        <div class="new-slide logic-promo-slide" data-product-id="47">
+            <div class="logic-promo-art">
+                <img src="https://cdn.foreverliving.com/content/products/images/logic_by_forever__aloe_gel_cleanser__pd_main_512_X_512_1745955749763.jpg"
+                    alt="Logic by Forever Aloe Gel Cleanser" loading="lazy" onclick="goToProductDetail(47)">
+            </div>
+            <div class="logic-promo-copy">
+                <span class="logic-promo-kicker" data-store-ar="مجموعة LOGIC الجديدة" data-store-en="NEW LOGIC COLLECTION">مجموعة LOGIC الجديدة</span>
+                <h2 data-store-ar="لوجيك من فوريفر" data-store-en="Logic by Forever™">لوجيك من فوريفر</h2>
+                <p data-store-ar="غسول جل الألوة – اكتشف خطوة تنظيف لطيفة ضمن روتين العناية بالبشرة." data-store-en="Aloe Gel Cleanser – discover a gentle cleansing step for your skincare routine.">غسول جل الألوة – اكتشف خطوة تنظيف لطيفة ضمن روتين العناية بالبشرة.</p>
+            </div>
+        </div>
+
+        <div class="new-slide logic-promo-slide" data-product-id="48">
+            <div class="logic-promo-art">
+                <img src="https://cdn.foreverliving.com/content/products/images/logic_soothing_gel_moisturizer___pd_main_512_X_512_1745915176525.png"
+                    alt="Logic by Forever Soothing Gel Moisturizer" loading="lazy" onclick="goToProductDetail(48)">
+            </div>
+            <div class="logic-promo-copy">
+                <span class="logic-promo-kicker" data-store-ar="مجموعة LOGIC الجديدة" data-store-en="NEW LOGIC COLLECTION">مجموعة LOGIC الجديدة</span>
+                <h2 data-store-ar="لوجيك من فوريفر" data-store-en="Logic by Forever™">لوجيك من فوريفر</h2>
+                <p data-store-ar="جل مرطب مهدئ – تعرف على تركيبة الترطيب اليومية من مجموعة LOGIC." data-store-en="Soothing Gel Moisturizer – explore the daily hydration formula from the LOGIC collection.">جل مرطب مهدئ – تعرف على تركيبة الترطيب اليومية من مجموعة LOGIC.</p>
+            </div>
+        </div>
+
+        <div class="new-slide logic-promo-slide" data-product-id="49">
+            <div class="logic-promo-art">
+                <img src="https://cdn.foreverliving.com/content/products/images/LOGIC_BALANCING_ALOE_ESSENCE_pd_main_512_X_512_1770363049867.jpg"
+                    alt="Logic by Forever Balancing Aloe Essence" loading="lazy" onclick="goToProductDetail(49)">
+            </div>
+            <div class="logic-promo-copy">
+                <span class="logic-promo-kicker" data-store-ar="مجموعة LOGIC الجديدة" data-store-en="NEW LOGIC COLLECTION">مجموعة LOGIC الجديدة</span>
+                <h2 data-store-ar="لوجيك من فوريفر" data-store-en="Logic by Forever™">لوجيك من فوريفر</h2>
+                <p data-store-ar="جوهر الألوة المتوازن – اكتشف منتجاً إضافياً ضمن مجموعة العناية الجديدة." data-store-en="Balancing Aloe Essence – discover another product in the new skincare collection.">جوهر الألوة المتوازن – اكتشف منتجاً إضافياً ضمن مجموعة العناية الجديدة.</p>
+            </div>
+        </div>
+
         <button type="button" id="sliderOrderBtn" class="slider-order-btn"
             data-product-id="31" onclick="goToProductDetail(Number(this.dataset.productId))"
             aria-label="اطلب المنتج المعروض الآن">اطلبه الآن</button>
@@ -2255,6 +2349,9 @@
             <span class="new-dot active" onclick="setNewSlide(0)"></span>
             <span class="new-dot" onclick="setNewSlide(1)"></span>
             <span class="new-dot" onclick="setNewSlide(2)"></span>
+            <span class="new-dot" onclick="setNewSlide(3)"></span>
+            <span class="new-dot" onclick="setNewSlide(4)"></span>
+            <span class="new-dot" onclick="setNewSlide(5)"></span>
         </div>
     </div>
 </section>
@@ -2320,7 +2417,7 @@
                 الآن</button>
         </div>
         <div class="promo-img-container">
-            <img src="https://forzpher.com/assets/banner-start-journey-packs-CFUFHUce.jpg" alt="باقة ابدأ رحلتك">
+            <img src="634.webp" alt="بوكس باقة ابدأ رحلتك – Start Your Journey Pack" loading="lazy">
         </div>
     </div>
 </section>
@@ -2328,8 +2425,14 @@
 
 <!-- عرض المنتجات -->
 <main class="container">
-    <div class="flex justify-between items-center mb-6">
-        <h2 class="section-title dark:text-emerald-400 mb-0" id="products-grid">قائمة المنتجات الكاملة</h2>
+    <div class="flex justify-between items-center mb-6 product-heading-row">
+        <div class="product-heading-title-group">
+            <h2 class="section-title dark:text-emerald-400 mb-0" id="products-grid">قائمة المنتجات الكاملة</h2>
+            <button type="button" id="allProductsCountBtn" class="product-count-button" onclick="filterByCategory('all')" aria-label="عرض جميع المنتجات">
+                <span data-store-ar="عرض جميع المنتجات" data-store-en="View all products">عرض جميع المنتجات</span>
+                <strong id="public-product-count">جارٍ تحديث العدد...</strong>
+            </button>
+        </div>
         <button onclick="showAdminDashboard()"
             class="bg-gray-200 dark:bg-gray-700 text-xs px-3.5 py-2 rounded-lg font-bold hover:bg-primary hover:text-white transition shadow-sm">⚙️
             إدارة المنتجات</button>
@@ -2996,6 +3099,10 @@
         document.getElementById('copyBtnText').textContent = t.copyBtn;
         document.getElementById('search-input').placeholder = t.searchPlaceholder;
         document.getElementById('cart-btn-text').textContent = t.cartBtn;
+        document.querySelectorAll('[data-store-ar][data-store-en]').forEach((element) => {
+            element.textContent = currentLang === 'en' ? element.dataset.storeEn : element.dataset.storeAr;
+        });
+        bmUpdatePublicProductCount();
 
         document.getElementById('cat-all').textContent = t.catAll;
         document.getElementById('cat-drinks').textContent = t.catDrinks;
@@ -3266,12 +3373,31 @@
         return item ? item.qty : 0;
     }
 
+    function bmUpdatePublicProductCount() {
+        const total = Array.isArray(window.products)
+            ? window.products.length
+            : (Array.isArray(products) ? products.length : 0);
+        const count = document.getElementById('public-product-count');
+        const button = document.getElementById('allProductsCountBtn');
+        if (count) {
+            count.textContent = currentLang === 'en'
+                ? total + (total === 1 ? ' product available' : ' products available')
+                : total + ' منتج متاح';
+        }
+        if (button) {
+            button.setAttribute('aria-label', currentLang === 'en'
+                ? 'View all ' + total + ' available products'
+                : 'عرض جميع المنتجات وعددها ' + total);
+        }
+    }
+
     function renderProducts(productsArray = products) {
         const grid = document.getElementById('products-container');
         if (!grid) return;
         if (!Array.isArray(productsArray)) productsArray = products;
 
         const t = translations[currentLang];
+        bmUpdatePublicProductCount();
 
         if (productsArray.length === 0) {
             grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: #777; padding: 20px;">${currentLang === 'ar' ? 'عذراً، لم يتم العثور على منتجات مطابقة.' : 'Sorry, no matching products found.'}</p>`;
@@ -5123,7 +5249,10 @@
   }
 }
 </style>
-            </head>
+            
+
+
+</head>
             <body>
                 <header>
                     <div>
