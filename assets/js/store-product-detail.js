@@ -1,0 +1,188 @@
+
+    function calculateMembershipPrice(basePrice, rate) {
+        return Math.round((Number(basePrice) * (1 - Number(rate) / 100) + Number.EPSILON) * 100) / 100;
+    }
+
+    function goToProductDetail(productId) {
+        const product = products.find(p => Number(p.id) === Number(productId));
+        if (!product) return;
+        const shop = document.getElementById('mainShopContent');
+        if (shop) shop.style.display = 'none';
+        const detailPage = document.getElementById('productDetailPage');
+        if (detailPage) detailPage.style.display = 'block';
+        document.getElementById('subNavBar').style.display = 'none';
+        document.getElementById('cartPageContainer').classList.remove('active');
+        document.getElementById('favoritesPageContainer').classList.remove('active');
+        document.getElementById('adminDashboardContainer').classList.add('hidden');
+        window.currentProductDetailId = Number(product.id);
+        renderProductDetailPage(product);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderProductDetailPage(product) {
+        const host = document.getElementById('productDetailContent');
+        if (!host || !product) return;
+        const ar = currentLang === 'ar';
+        const name = ar ? product.arName : product.enName;
+        const safeName = String(name || '').replace(/'/g, "\\'");
+        const safeImage = String(product.img || '').replace(/'/g, "\\'");
+        const price = Number(product.price) || 0;
+        const points = Number(product.points) || 0;
+        const fixedPrice = product.fixedPrice === true || product.fixedPrice === 'true';
+        const image = product.img ? '<img class="product-detail-image" src="' + product.img + '" alt="' + String(name).replace(/"/g, '&quot;') + '">' : '<div class="product-detail-image" style="min-height:220px;display:grid;place-items:center;font-size:64px">📦</div>';
+        const rows = fixedPrice ? '' : membershipDiscountLevels.map((level, index) => {
+            const levelName = ar ? level.ar : level.en;
+            const savedPrice = product.membershipPrices && product.membershipPrices[String(level.rate)];
+            const memberPrice = savedPrice !== undefined && savedPrice !== null
+                ? Number(savedPrice)
+                : calculateMembershipPrice(price, level.rate);
+            const rowLabel = ar ? 'عرض شروط خصم ' + level.rate + '% - ' + levelName : 'View ' + level.rate + '% discount terms - ' + levelName;
+            return '<tr class="membership-discount-row" role="button" tabindex="0" aria-label="' + rowLabel + '" onclick="openDiscountRegistrationModalByIndex(' + index + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \' ){event.preventDefault();openDiscountRegistrationModalByIndex(' + index + ')}"><td><strong>' + levelName + '</strong></td><td class="discount-percent"><button type="button" class="membership-discount-trigger" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + level.rate + '%</button></td><td><button type="button" class="membership-price-action" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + memberPrice.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</button></td></tr>';
+        }).join('');
+        const buyLabel = ar ? 'أضف إلى السلة بالسعر الأساسي' : 'Add to cart at regular price';
+        const note = fixedPrice
+            ? (ar ? 'هذه الباقة بسعر ثابت معتمد، ولا تنطبق عليها مستويات خصومات العضوية.' : 'This pack has a fixed approved price and is not eligible for membership discount levels.')
+            : (ar ? 'أسعار العضوية المعروضة توضيحية وتحفيزية وليست أسعار شراء متاحة للزائر. السعر الأساسي هو السعر المعتمد للشراء من هذا المتجر.' : 'Membership prices are for display only. The regular price is the only purchase price available in this store.');
+        const membershipPanel = fixedPrice ? '' : '<div class="membership-prices-panel"><h2 class="membership-prices-title">' + (ar ? 'جدول أسعار العضوية والخصومات' : 'Membership Discount Price Guide') + '</h2><p class="membership-prices-note">' + (ar ? 'اضغط على أي سعر توضيحي لمعرفة شروط الحصول عليه.' : 'Tap any indicative price to view eligibility and registration details.') + '</p><div style="overflow-x:auto"><table class="membership-prices-table"><thead><tr><th>' + (ar ? 'المستوى' : 'Level') + '</th><th>' + (ar ? 'الخصم' : 'Discount') + '</th><th>' + (ar ? 'السعر التوضيحي' : 'Indicative price') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+        host.innerHTML = '<div class="product-detail-layout"><div class="product-detail-media">' + image + '</div><div class="product-detail-info"><h1 class="product-detail-title">' + name + '</h1><div class="product-detail-base-price">' + (ar ? 'السعر الأساسي للشراء: ' : 'Regular purchase price: ') + price.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</div><div class="product-detail-points">★ ' + (ar ? 'نقاط المنتج: ' : 'Product points: ') + points.toFixed(3) + ' CC</div><button type="button" class="btn-add-cart product-detail-buy" onclick="addToCartDirect(' + JSON.stringify(name).replace(/"/g, '&quot;') + ', ' + price + ', ' + JSON.stringify(product.img || '').replace(/"/g, '&quot;') + ')">' + buyLabel + '</button><p class="membership-prices-note">' + note + '</p></div></div>' + membershipPanel;
+        const back = document.getElementById('productDetailBackBtn');
+        if (back) back.textContent = ar ? '← العودة للتسوق' : '← Back to shopping';
+    }
+
+    function openDiscountRegistrationModalByIndex(levelIndex) {
+        const level = membershipDiscountLevels[Number(levelIndex)];
+        if (!level) return;
+        openDiscountRegistrationModal(currentLang === 'ar' ? level.ar : level.en);
+    }
+
+    function openDiscountRegistrationModal(levelName) {
+        const modal = document.getElementById('discountRegistrationModal');
+        const title = document.getElementById('discountModalTitle');
+        const message = document.getElementById('discountModalMessage');
+        const link = document.getElementById('discountRegisterLink');
+        if (!modal) return;
+        if (title) title.textContent = currentLang === 'ar' ? 'شروط الحصول على سعر الخصم' : 'Discount Price Eligibility';
+        if (message) message.textContent = currentLang === 'ar'
+            ? 'الأسعار المخفضة مخصصة للأعضاء المسجلين رسمياً فقط. للحصول على هذا الخصم، يجب إصدار عضوية جديدة.'
+            : 'Discounted prices are exclusively for officially registered members. To receive this discount, a new membership must be issued.';
+        if (link) {
+            link.textContent = currentLang === 'ar' ? 'تسجيل عضوية جديدة' : 'Register a New Membership';
+            link.href = 'https://foreverliving.com/join/sau/en-us/checkout/personalinfo';
+        }
+        modal.style.display = 'flex';
+    }
+
+    function closeDiscountRegistrationModal() {
+        const modal = document.getElementById('discountRegistrationModal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function showMainShop() {
+        const shop = document.getElementById('mainShopContent');
+        if (shop) shop.style.display = 'block';
+        const detailPage = document.getElementById('productDetailPage');
+        if (detailPage) detailPage.style.display = 'none';
+        document.getElementById('subNavBar').style.display = 'flex';
+        document.getElementById('cartPageContainer').classList.remove('active');
+        document.getElementById('favoritesPageContainer').classList.remove('active');
+        document.getElementById('adminDashboardContainer').classList.add('hidden');
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function updateFavoritesCount() {
+        const count = favorites.length;
+        const badge = document.getElementById('favorites-count');
+        const pageCount = document.getElementById('favorites-page-count');
+        if (badge) badge.textContent = String(count);
+        if (pageCount) pageCount.textContent = currentLang === 'ar' ? `${count} منتج` : `${count} product${count === 1 ? '' : 's'}`;
+    }
+
+    function showFavoritesPage() {
+        const shop = document.getElementById('mainShopContent');
+        if (shop) shop.style.display = 'none';
+        const detailPage = document.getElementById('productDetailPage');
+        if (detailPage) detailPage.style.display = 'none';
+        document.getElementById('subNavBar').style.display = 'none';
+        document.getElementById('cartPageContainer').classList.remove('active');
+        document.getElementById('adminDashboardContainer').classList.add('hidden');
+        document.getElementById('favoritesPageContainer').classList.add('active');
+        renderFavoriteProducts();
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function renderFavoriteProducts() {
+        const grid = document.getElementById('favorites-products-container');
+        if (!grid) return;
+        updateFavoritesCount();
+        const favoriteProducts = products.filter(product => favorites.includes(Number(product.id)));
+        const title = document.getElementById('favorites-page-title');
+        const subtitle = document.getElementById('favorites-page-subtitle');
+        const backButton = document.getElementById('favoritesBackBtn');
+        if (title) title.textContent = currentLang === 'ar' ? '♥ منتجاتي المفضلة' : '♥ My Favorites';
+        if (subtitle) subtitle.textContent = currentLang === 'ar' ? 'المنتجات التي حفظتها لتعود إليها وقتما تشاء' : 'Products you saved to revisit anytime';
+        if (backButton) backButton.textContent = currentLang === 'ar' ? '← العودة للتسوق' : '← Back to shopping';
+
+        if (!favoriteProducts.length) {
+            grid.innerHTML = `<div class="favorites-empty-state" style="grid-column:1/-1"><div class="favorites-empty-icon" aria-hidden="true">♡</div><h3>${currentLang === 'ar' ? 'قائمة المفضلة فارغة حالياً' : 'Your favorites list is empty'}</h3><p>${currentLang === 'ar' ? 'أضف المنتجات التي تعجبك إلى المفضلة لتجدها هنا بسهولة.' : 'Save products you like and they will appear here.'}</p><button type="button" class="favorites-back-btn" onclick="showMainShop()">${currentLang === 'ar' ? 'اكتشف المنتجات' : 'Explore products'}</button></div>`;
+            return;
+        }
+
+        grid.innerHTML = favoriteProducts.map(product => {
+            const name = currentLang === 'ar' ? product.arName : product.enName;
+            const safeName = String(name || '').replace(/'/g, "\\'");
+            const img = product.img ? `<img src="${product.img}" alt="${name}" loading="lazy" onclick="goToProductDetail(${Number(product.id)})" title="${currentLang === 'ar' ? 'عرض تفاصيل المنتج' : 'View product details'}">` : `<div style="height:150px;display:flex;align-items:center;justify-content:center;font-size:35px" onclick="goToProductDetail(${Number(product.id)})">📦</div>`;
+            const qty = getProductQtyInCart(name);
+            const cartAction = qty > 0
+                ? `<button type="button" class="btn-add-cart" onclick="addToCartDirect('${safeName}', ${Number(product.price) || 0}, '${String(product.img || '').replace(/'/g, "\'")}')">${currentLang === 'ar' ? 'إضافة قطعة أخرى للسلة' : 'Add another to cart'}</button>`
+                : `<button type="button" class="btn-add-cart" onclick="addToCartDirect('${safeName}', ${Number(product.price) || 0}, '${String(product.img || '').replace(/'/g, "\'")}')">${translations[currentLang].addCartBtn}</button>`;
+            return `<article class="product-card dark:bg-gray-800 dark:border-gray-700"><div class="product-card-topline"><button type="button" class="favorite-btn is-favorite" aria-label="${currentLang === 'ar' ? 'إزالة من المفضلة' : 'Remove from favorites'}" title="${currentLang === 'ar' ? 'إزالة من المفضلة' : 'Remove from favorites'}" aria-pressed="true" onclick="toggleFavorite(${Number(product.id)})">♥</button></div>${img}<div><h3 class="dark:text-gray-200" onclick="goToProductDetail(${Number(product.id)})">${name}</h3><div class="price dark:text-emerald-400">${(Number(product.price) || 0).toFixed(2)} ${translations[currentLang].sar}</div><div class="product-points">★ ${currentLang === 'ar' ? 'النقاط' : 'Points'}: ${(Number(product.points) || 0).toFixed(3)} CC</div></div><div class="favorites-product-actions">${cartAction}<button type="button" class="favorite-remove-btn" onclick="toggleFavorite(${Number(product.id)})">${currentLang === 'ar' ? 'إزالة من المفضلة ✕' : 'Remove from favorites ✕'}</button></div></article>`;
+        }).join('');
+    }
+
+    function showMainShopProducts() {
+        showMainShop();
+        const target = document.getElementById('products-grid');
+        if (target) {
+            target.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+    }
+
+    function showCartPage() {
+        document.getElementById('mainShopContent').style.display = 'none';
+        const detailPage = document.getElementById('productDetailPage');
+        if (detailPage) detailPage.style.display = 'none';
+        document.getElementById('subNavBar').style.display = 'none';
+        document.getElementById('adminDashboardContainer').classList.add('hidden');
+        document.getElementById('cartPageContainer').classList.add('active');
+        document.getElementById('favoritesPageContainer').classList.remove('active');
+        updateCartUI();
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    // لوحة التحكم الإدارية المحمية بكلمة مرور
+    async function showAdminDashboard() {
+        const adminButton = document.getElementById('nav-admin');
+        if (adminButton) adminButton.disabled = true;
+
+        try {
+            // Legacy client-side password removed. Supabase Auth is enforced by the final admin controller.
+
+            const shop = document.getElementById('mainShopContent');
+            if (shop) shop.style.display = 'none';
+            const detailPage = document.getElementById('productDetailPage');
+            if (detailPage) detailPage.style.display = 'none';
+            document.getElementById('subNavBar').style.display = 'none';
+            document.getElementById('cartPageContainer').classList.remove('active');
+            document.getElementById('favoritesPageContainer').classList.remove('active');
+            document.getElementById('adminDashboardContainer').classList.remove('hidden');
+            renderAdminProductsTable();
+            renderCharts();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        } catch (error) {
+            console.error("خطأ:", error);
+        } finally {
+            if (adminButton) adminButton.disabled = false;
+        }
+    }
+
+
