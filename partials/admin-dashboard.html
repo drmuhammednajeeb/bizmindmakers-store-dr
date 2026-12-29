@@ -1,0 +1,107 @@
+<!-- لوحة التحكم الإدارية المحمية (Admin Dashboard & CMS) -->
+<div id="adminDashboardContainer" class="max-w-[1250px] mx-auto px-[5%] my-8 hidden">
+    <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+        <div>
+            <h2 class="text-2xl font-extrabold text-primary dark:text-emerald-400">لوحة التحكم والرسوم البيانية 📊
+            </h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">متابعة المبيعات، إدارة المحتوى، وتصدير التقارير
+                الإدارية.</p>
+        </div>
+        <button onclick="showMainShop()"
+            class="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 px-4 py-2 rounded-lg font-bold text-sm hover:bg-primary hover:text-white transition shadow-sm">←
+            العودة للمتجر</button>
+    </div>
+
+    <!-- قسم تخصيص ألوان المتجر في لوحة التحكم (الإضافة الجديدة) -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 mb-8">
+        <h3 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-4">🎨 تخصيص ألوان المتجر</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+            <div>
+                <label class="block text-xs font-bold text-gray-600 dark:text-gray-300 mb-2">اللون الرئيسي
+                    (Primary):</label>
+                <input type="color" id="primaryColorPicker" value="#163d2b"
+                    class="w-full h-10 rounded cursor-pointer border border-gray-300 p-1">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-600 dark:text-gray-300 mb-2">لون التمييز (Accent /
+                    الذهبي):</label>
+                <input type="color" id="accentColorPicker" value="#d4a017"
+                    class="w-full h-10 rounded cursor-pointer border border-gray-300 p-1">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-600 dark:text-gray-300 mb-2">لون النصوص (Text
+                    Color):</label>
+                <input type="color" id="textColorPicker" value="#2b2b2b"
+                    class="w-full h-10 rounded cursor-pointer border border-gray-300 p-1">
+            </div>
+        </div>
+        <button onclick="saveCustomColors()"
+            class="bg-primary text-white px-5 py-2 rounded-lg font-bold text-sm hover:opacity-90 transition">حفظ
+            وتطبيق الألوان فوراً</button>
+    </div>
+
+    <!-- إحصائيات سريعة وتصدير البيانات -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div class="text-xs text-gray-500 font-semibold mb-1">إجمالي المبيعات التقديرية</div>
+            <div class="text-2xl font-black text-primary dark:text-emerald-400">14,250 ر.س</div>
+        </div>
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div class="text-xs text-gray-500 font-semibold mb-1">عدد المنتجات المسجلة</div>
+            <div class="text-2xl font-black text-accent" id="adminTotalProducts">31 منتج</div>
+        </div>
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div class="text-xs text-gray-500 font-semibold mb-1">تصدير بيانات التقارير</div>
+            <div class="flex gap-2 mt-2">
+                <button onclick="exportData('csv')"
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded transition">تصدير
+                    CSV 📄</button>
+                <button onclick="exportData('json')"
+                    class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded transition">تصدير
+                    JSON 🗂️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الرسوم البيانية التفاعلية (Chart.js) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <h3 class="font-bold text-sm mb-4 text-primary dark:text-emerald-400">مخطط مبيعات الأقسام (Sales
+                Analytics)</h3>
+            <canvas id="salesChart" height="140"></canvas>
+        </div>
+        <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+            <h3 class="font-bold text-sm mb-4 text-primary dark:text-emerald-400">مخطط نشاط زوار المتجر (Traffic)
+            </h3>
+            <canvas id="trafficChart" height="140"></canvas>
+        </div>
+    </div>
+
+    <!-- نظام إدارة المحتوى (CMS) لتعديل وإضافة وحذف المنتجات -->
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-lg text-primary dark:text-emerald-400">إدارة محتوى المنتجات (CMS)</h3>
+            <button onclick="openProductModal()"
+                class="bg-primary hover:bg-emerald-900 text-white text-xs font-bold px-4 py-2 rounded-lg transition">+
+                إضافة منتج جديد</button>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm dark:text-gray-200">
+                <thead class="bg-gray-100 dark:bg-gray-700 text-primary dark:text-emerald-300">
+                    <tr>
+                        <th class="p-3">الصورة</th>
+                        <th class="p-3">اسم المنتج</th>
+                        <th class="p-3">السعر</th>
+                        <th class="p-3">النقاط</th>
+                        <th class="p-3">التصنيف</th>
+                        <th class="p-3">إجراءات التحكم</th>
+                    </tr>
+                </thead>
+                <tbody id="adminProductsTableBody">
+                    <!-- التعبئة ديناميكية -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,97 @@
+<div class="site-header-wrapper shadow-md">
+    <!-- الشريط العلوي -->
+    <div
+        class="top-bar flex flex-wrap items-center justify-between px-4 py-2 bg-white dark:bg-gray-800 dark:text-gray-200 border-b dark:border-gray-700">
+        <div class="flex items-center gap-3">
+            <span
+                class="brand-badge dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 font-bold px-2 py-0.5 rounded">BizmindMakers</span>
+            <span id="topbar-email">البريد الإلكتروني: <a href="mailto:drmuhammed.najeeb2020@gmail.com"
+                    class="text-primary dark:text-emerald-400">drmuhammed.najeeb2020@gmail.com</a> ✉️</span>
+        </div>
+        <div class="flex items-center gap-3">
+            <span id="topbar-country">🇸🇦 السعودية</span> |
+            <button onclick="toggleDarkMode()"
+                class="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded text-xs font-bold shadow-sm hover:opacity-80">🌙/☀️</button>
+            <button class="lang-toggle-btn dark:border-gray-600 dark:text-emerald-400" id="langToggleBtn"
+                onclick="toggleLanguage()">Eng</button>
+        </div>
+    </div>
+
+    <!-- الهيدر الرئيسي يوضع هنا مباشرة تحت الشريط العلوي ليتحركان كقطعة واحدة -->
+</div>
+
+
+
+<!-- الهيدر الرئيسي: الشعار واسم المتجر في المنتصف تماماً -->
+<header class="dark:bg-gray-800 dark:border-gray-700">
+    <!-- الصف الأول: الأزرار والإجراءات -->
+    <div class="header-top-row">
+        <!-- اليمين: روابط التنقل السريعة (الرئيسية، المنتجات، لوحة التحكم) -->
+        <div class="header-right-links">
+            <button class="nav-btn dark:text-gray-300 dark:hover:bg-gray-700" onclick="showMainShop()"
+                id="nav-home">الرئيسية</button>
+            <button class="nav-btn dark:text-gray-300 dark:hover:bg-gray-700" onclick="showMainShopProducts()"
+                id="nav-products">المنتجات</button>
+            <button class="nav-btn text-accent font-bold" onclick="showAdminDashboard()" id="nav-admin">📊 لوحة
+                التحكم</button>
+        </div>
+
+        <!-- المنتصف: الشعار واسم المتجر البارز -->
+        <a href="#home-section" class="logo-area-center dark:bg-gray-700 dark:border-gray-600" onclick="showMainShop()">
+            <img src="falcon-logo.jpg" alt="شعار صقر فوريفر">
+            <div class="logo-text-center dark:text-gray-100"><span id="store-title-prefix">متجر</span> <span
+                    id="store-owner" class="text-accent">د. محمد النبهاني</span></div>
+        </a>
+
+        <!-- اليسار: زر تسجيل عضو جديد وتحته رقم العضوية والنسخ منفصلين، وسلة المشتريات -->
+        <div class="header-left-actions">
+            <!-- حاوية منفصلة لتكون الأزرار تحت بعضها -->
+            <div class="sponsor-box-container">
+                <!-- زر تسجيل عضو جديد -->
+                <a href="https://foreverliving.com/join/sau/en-us/checkout/personalinfo" target="_blank"
+                    class="btn-register-member" id="nav-register-btn" title="تسجيل عضو جديد في فريقك">
+                    <span>👤+</span> <span id="register-btn-text">تسجيل عضو جديد</span>
+                </a>
+
+                <!-- رقم عضوية الاسبونسر مع زر نسخ رقم العضوية (بلون ذهبي ساطع واضح) -->
+                <div class="sponsor-info-bar">
+                    <span><span id="sponsor-label">رقم الاسبونسر:</span> <b class="sponsor-code-text"
+                            id="sponsorCodeText">971001726361</b></span>
+                    <button class="btn-copy-sponsor" onclick="copySponsorCode()" id="copyBtnText">نسخ</button>
+                </div>
+            </div>
+
+            <!-- أيقونة المفضلة تفتح قسماً متكاملاً داخل المتجر -->
+            <button type="button" class="favorite-page-btn" onclick="showFavoritesPage()"
+                aria-label="عرض المنتجات المفضلة" title="منتجاتي المفضلة">
+                <span aria-hidden="true">♥</span><span class="favorite-page-label"
+                    id="favorites-btn-text">المفضلة</span><span class="favorite-page-count"
+                    id="favorites-count">0</span>
+            </button>
+
+            <!-- زر سلة المشتريات -->
+            <button class="cart-icon-btn" onclick="showCartPage()">
+                🛒 <span id="cart-btn-text">سلة المشتريات</span> <span class="cart-count" id="cart-count">0</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- الصف الثاني: شريط البحث الواسع في المنتصف -->
+    <div class="header-search">
+        <input type="text" id="search-input" placeholder="ابحث في المتجر (عصير، مكملات، صبار...)"
+            oninput="filterProducts()" class="dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600">
+    </div>
+</header>
+
+<!-- شريط التصنيفات الفرعي -->
+<nav class="sub-nav dark:bg-gray-800 dark:border-gray-700" id="subNavBar">
+    <a onclick="filterByCategory('all')" class="active-cat dark:text-emerald-400" id="cat-all">كل المنتجات</a>
+    <a onclick="filterByCategory('drinks')" class="dark:text-gray-300" id="cat-drinks">عصير الصبار</a>
+    <a onclick="filterByCategory('supplements')" class="dark:text-gray-300" id="cat-supplements">المكملات</a>
+    <a onclick="filterByCategory('care')" class="dark:text-gray-300" id="cat-care">العناية بالشعر والبشرة</a>
+    <a onclick="filterByCategory('personal-care')" class="dark:text-gray-300" id="cat-personal-care">العناية
+        الشخصية</a>
+    <a onclick="filterByCategory('weight')" class="dark:text-gray-300" id="cat-weight">التخسيس ونزول الوزن</a>
+    <a onclick="filterByCategory('packs')" class="dark:text-gray-300" id="cat-packs">المجموعات</a>
+</nav>
+

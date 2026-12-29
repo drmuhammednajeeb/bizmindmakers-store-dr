@@ -1,0 +1,56 @@
+<!-- نافذة منبثقة (Modal) لإضافة/تعديل منتج من لوحة التحكم -->
+<div id="productModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+    <div
+        class="bg-white dark:bg-gray-800 p-6 rounded-2xl max-w-md w-full shadow-2xl border border-gray-200 dark:border-gray-700">
+        <h3 class="font-extrabold text-lg text-primary dark:text-emerald-400 mb-4" id="modalTitle">إضافة منتج جديد
+        </h3>
+        <input type="hidden" id="editProductId">
+        <div class="space-y-3 dark:text-gray-200">
+            <div>
+                <label class="text-xs font-bold block mb-1">اسم المنتج بالعربية</label>
+                <input type="text" id="modalArName"
+                    class="w-full p-2 border rounded text-sm dark:bg-gray-700 dark:border-gray-600">
+            </div>
+            <div>
+                <label class="text-xs font-bold block mb-1">اسم المنتج بالإنجليزية</label>
+                <input type="text" id="modalEnName"
+                    class="w-full p-2 border rounded text-sm dark:bg-gray-700 dark:border-gray-600">
+            </div>
+            <div>
+                <label class="text-xs font-bold block mb-1">السعر (ر.س)</label>
+                <input type="number" id="modalPrice"
+                    class="w-full p-2 border rounded text-sm dark:bg-gray-700 dark:border-gray-600">
+            </div>
+            <div>
+                <label class="text-xs font-bold block mb-1">نقاط المنتج</label>
+                <input type="number" id="modalPoints" min="0" step="0.01"
+                    class="w-full p-2 border rounded text-sm dark:bg-gray-700 dark:border-gray-600" value="0">
+                <p class="text-xs text-gray-500 mt-1">تظهر النقاط تلقائياً في بطاقة المنتج بعد الحفظ.</p>
+            </div>
+            <div>
+                <label class="text-xs font-bold block mb-1">التصنيف (drinks, supplements, care, personal-care,
+                    weight, packs)</label>
+                <input type="text" id="modalCategory"
+                    class="w-full p-2 border rounded text-sm dark:bg-gray-700 dark:border-gray-600">
+            </div>
+            <div>
+                <label class="text-xs font-bold block mb-1">صورة المنتج (مثل 815.webp)</label>
+                <input type="text" id="modalImg"
+                    class="w-full p-2 border rounded text-sm dark:bg-gray-700 dark:border-gray-600" value="815.webp">
+            </div>
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button onclick="saveProductFromModal()"
+                class="flex-1 bg-primary hover:bg-emerald-900 text-white py-2 rounded-lg font-bold text-sm transition">حفظ
+                المنتج</button>
+            <button onclick="closeProductModal()"
+                class="bg-gray-300 dark:bg-gray-700 text-gray-700 dark:text-gray-200 px-4 py-2 rounded-lg font-bold text-sm transition">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- إشعار الإضافة العائم -->
+<div id="toastNotification" class="toast-notification">
+    <span>✨</span> <span id="toastText">تمت إضافة المنتج إلى السلة بنجاح!</span>
+</div>
+

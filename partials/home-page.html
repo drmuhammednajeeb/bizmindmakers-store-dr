@@ -1,0 +1,249 @@
+<!-- محتوى المتجر الرئيسي -->
+
+<div id="mainshopcontent" aria-hidden="true" style="display:none;height:0;margin:0;padding:0"></div>
+
+<div id="mainShopContent">
+<section class="new-hero-slider" id="home-section">
+    <div class="new-slider-container">
+        <!-- شريحة 1: عصير الألوفيرا -->
+        <div class="new-slide active" data-product-id="31">
+            <img src="1.jpg" alt="عصير الألوفيرا جل" onclick="goToProductDetail(31)">
+        </div>
+
+        <!-- شريحة 2: مزيل العرق -->
+        <div class="new-slide" data-product-id="25">
+            <img src="2.jpg" alt="مزيل العرق ألو إيفر شيلد" onclick="goToProductDetail(25)">
+        </div>
+
+        <!-- شريحة 3: معجون الأسنان -->
+        <div class="new-slide" data-product-id="17">
+            <img src="3.jpg" alt="فوريفر برايت جل الأسنان" onclick="goToProductDetail(17)">
+        </div>
+
+        <!-- شرائح LOGIC الترويجية: صور المنتجات الرسمية من كتالوج المتجر -->
+        <div class="new-slide logic-promo-slide" data-product-id="47">
+            <div class="logic-promo-art">
+                <img src="https://cdn.foreverliving.com/content/products/images/logic_by_forever__aloe_gel_cleanser__pd_main_512_X_512_1745955749763.jpg"
+                    alt="Logic by Forever Aloe Gel Cleanser" loading="lazy" onclick="goToProductDetail(47)">
+            </div>
+            <div class="logic-promo-copy">
+                <span class="logic-promo-kicker" data-store-ar="مجموعة LOGIC الجديدة" data-store-en="NEW LOGIC COLLECTION">مجموعة LOGIC الجديدة</span>
+                <h2 data-store-ar="لوجيك من فوريفر" data-store-en="Logic by Forever™">لوجيك من فوريفر</h2>
+                <p data-store-ar="غسول جل الألوة – اكتشف خطوة تنظيف لطيفة ضمن روتين العناية بالبشرة." data-store-en="Aloe Gel Cleanser – discover a gentle cleansing step for your skincare routine.">غسول جل الألوة – اكتشف خطوة تنظيف لطيفة ضمن روتين العناية بالبشرة.</p>
+            </div>
+        </div>
+
+        <div class="new-slide logic-promo-slide" data-product-id="48">
+            <div class="logic-promo-art">
+                <img src="https://cdn.foreverliving.com/content/products/images/logic_soothing_gel_moisturizer___pd_main_512_X_512_1745915176525.png"
+                    alt="Logic by Forever Soothing Gel Moisturizer" loading="lazy" onclick="goToProductDetail(48)">
+            </div>
+            <div class="logic-promo-copy">
+                <span class="logic-promo-kicker" data-store-ar="مجموعة LOGIC الجديدة" data-store-en="NEW LOGIC COLLECTION">مجموعة LOGIC الجديدة</span>
+                <h2 data-store-ar="لوجيك من فوريفر" data-store-en="Logic by Forever™">لوجيك من فوريفر</h2>
+                <p data-store-ar="جل مرطب مهدئ – تعرف على تركيبة الترطيب اليومية من مجموعة LOGIC." data-store-en="Soothing Gel Moisturizer – explore the daily hydration formula from the LOGIC collection.">جل مرطب مهدئ – تعرف على تركيبة الترطيب اليومية من مجموعة LOGIC.</p>
+            </div>
+        </div>
+
+        <div class="new-slide logic-promo-slide" data-product-id="49">
+            <div class="logic-promo-art">
+                <img src="https://cdn.foreverliving.com/content/products/images/LOGIC_BALANCING_ALOE_ESSENCE_pd_main_512_X_512_1770363049867.jpg"
+                    alt="Logic by Forever Balancing Aloe Essence" loading="lazy" onclick="goToProductDetail(49)">
+            </div>
+            <div class="logic-promo-copy">
+                <span class="logic-promo-kicker" data-store-ar="مجموعة LOGIC الجديدة" data-store-en="NEW LOGIC COLLECTION">مجموعة LOGIC الجديدة</span>
+                <h2 data-store-ar="لوجيك من فوريفر" data-store-en="Logic by Forever™">لوجيك من فوريفر</h2>
+                <p data-store-ar="جوهر الألوة المتوازن – اكتشف منتجاً إضافياً ضمن مجموعة العناية الجديدة." data-store-en="Balancing Aloe Essence – discover another product in the new skincare collection.">جوهر الألوة المتوازن – اكتشف منتجاً إضافياً ضمن مجموعة العناية الجديدة.</p>
+            </div>
+        </div>
+
+        <button type="button" id="sliderOrderBtn" class="slider-order-btn"
+            data-product-id="31" onclick="goToProductDetail(Number(this.dataset.productId))"
+            aria-label="اطلب المنتج المعروض الآن">اطلبه الآن</button>
+
+        <!-- أزرار التنقل السفلية -->
+        <div class="new-slider-dots">
+            <span class="new-dot active" onclick="setNewSlide(0)"></span>
+            <span class="new-dot" onclick="setNewSlide(1)"></span>
+            <span class="new-dot" onclick="setNewSlide(2)"></span>
+            <span class="new-dot" onclick="setNewSlide(3)"></span>
+            <span class="new-dot" onclick="setNewSlide(4)"></span>
+            <span class="new-dot" onclick="setNewSlide(5)"></span>
+        </div>
+    </div>
+</section>
+
+<!-- قسم تسوق حسب الفئة -->
+<section class="categories-section">
+    <h3 id="cat-section-title" class="dark:text-emerald-400">تسوق حسب الفئة</h3>
+    <div class="categories-grid">
+        <div class="category-item" onclick="filterByCategory('all')">
+            <div class="category-circle dark:bg-gray-800 dark:border-gray-700">🛍️</div>
+            <div class="category-title dark:text-gray-300" id="cat-title-all">كل المنتجات</div>
+        </div>
+        <div class="category-item" onclick="filterByCategory('drinks')">
+            <div class="category-circle dark:bg-gray-800 dark:border-gray-700">🌿</div>
+            <div class="category-title dark:text-gray-300" id="cat-title-drinks">عصير الصبار</div>
+        </div>
+        <div class="category-item" onclick="filterByCategory('supplements')">
+            <div class="category-circle dark:bg-gray-800 dark:border-gray-700">💊</div>
+            <div class="category-title dark:text-gray-300" id="cat-title-supplements">المكملات</div>
+        </div>
+        <div class="category-item" onclick="filterByCategory('care')">
+            <div class="category-circle dark:bg-gray-800 dark:border-gray-700">✨</div>
+            <div class="category-title dark:text-gray-300" id="cat-title-care">العناية بالشعر والبشرة</div>
+        </div>
+        <div class="category-item" onclick="filterByCategory('personal-care')">
+            <div class="category-circle dark:bg-gray-800 dark:border-gray-700">🧴</div>
+            <div class="category-title dark:text-gray-300" id="cat-title-personal-care">العناية الشخصية</div>
+        </div>
+        <div class="category-item" onclick="filterByCategory('weight')">
+            <div class="category-circle dark:bg-gray-800 dark:border-gray-700">⚖️</div>
+            <div class="category-title dark:text-gray-300" id="cat-title-weight">التخسيس ونزول الوزن</div>
+        </div>
+        <div class="category-item" onclick="filterByCategory('packs')">
+            <div class="category-circle dark:bg-gray-800 dark:border-gray-700">🎁</div>
+            <div class="category-title dark:text-gray-300" id="cat-title-packs">المجموعات</div>
+        </div>
+    </div>
+</section>
+
+<!-- بانرات ترويجية فخمة -->
+<section class="promo-section">
+    <!-- البانر الأول -->
+    <div class="promo-card horizontal-banner">
+        <div class="promo-info">
+            <h3 id="promo1-title">لماذا الألوفيرا؟</h3>
+            <p id="promo1-desc">للآلوفيرا فوائد قوية تساعدك على الشعور والظهور بأفضل حال من الداخل والخارج، نصنع
+                منتجاتنا المعتمدة من IASC.</p>
+            <a href="https://foreverliving.com/are/ar-ae/our-aloe" target="_blank" class="promo-btn"
+                id="promo1-btn">اعرف المزيد</a>
+        </div>
+        <div class="promo-img-container">
+            <img src="10.jpg" alt="لماذا الألوفيرا">
+        </div>
+    </div>
+
+    <!-- البانر الثاني -->
+    <div class="promo-card horizontal-banner">
+        <div class="promo-info">
+            <h3 id="promo2-title">ابدأ رحلتك (باقة متكاملة)</h3>
+            <p id="promo2-desc">باقة متكاملة لبداية صحية – العناية بالبشرة + المكملات</p>
+
+            <button class="promo-btn" onclick="filterByProductSearch('Start Your Journey Pack')" id="promo2-btn">اطلبه
+                الآن</button>
+        </div>
+        <div class="promo-img-container">
+            <img src="634.webp" alt="بوكس باقة ابدأ رحلتك – Start Your Journey Pack" loading="lazy">
+        </div>
+    </div>
+</section>
+
+
+<!-- عرض المنتجات -->
+<main class="container">
+    <div class="flex justify-between items-center mb-6 product-heading-row">
+        <div class="product-heading-title-group">
+            <h2 class="section-title dark:text-emerald-400 mb-0" id="products-grid">قائمة المنتجات الكاملة</h2>
+            <button type="button" id="allProductsCountBtn" class="product-count-button" onclick="filterByCategory('all')" aria-label="عرض جميع المنتجات">
+                <span data-store-ar="عرض جميع المنتجات" data-store-en="View all products">عرض جميع المنتجات</span>
+                <strong id="public-product-count">جارٍ تحديث العدد...</strong>
+            </button>
+        </div>
+        <button onclick="showAdminDashboard()"
+            class="bg-gray-200 dark:bg-gray-700 text-xs px-3.5 py-2 rounded-lg font-bold hover:bg-primary hover:text-white transition shadow-sm">⚙️
+            إدارة المنتجات</button>
+    </div>
+    <div class="products-grid" id="products-container">
+        <!-- يتم تعبئة المنتجات تلقائياً عبر الجافاسكريبت -->
+    </div>
+</main>
+
+<!-- قسم لماذا تختارنا (Why Choose Us) -->
+<section class="max-w-[1200px] mx-auto px-5 my-16 text-center">
+    <h2 class="text-3xl font-extrabold text-primary dark:text-emerald-400 mb-2" id="why-title">لماذا تختارنا
+    </h2>
+    <div class="w-16 h-1 bg-accent mx-auto mb-2 rounded-full"></div>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-10" id="why-subtitle">التزام بالجودة منذ أكثر من 45
+        عاماً</p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- العنصر 1: اعتماد IASC -->
+        <div
+            class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex flex-col items-center justify-between text-center">
+            <div
+                class="w-14 h-14 bg-emerald-50 dark:bg-gray-700 text-primary dark:text-emerald-400 rounded-2xl flex items-center justify-center text-2xl mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+            </div>
+            <div>
+                <h4 class="font-extrabold text-base text-gray-800 dark:text-gray-100 mb-1" id="why-card1-title">
+                    اعتماد IASC</h4>
+                <p class="text-xs text-gray-500 dark:text-gray-400" id="why-card1-desc">ختم المجلس الدولي
+                    للألوفيرا</p>
+            </div>
+        </div>
+
+        <!-- العنصر 2: ثقة عالمية -->
+        <div
+            class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex flex-col items-center justify-between text-center">
+            <div
+                class="w-14 h-14 bg-emerald-50 dark:bg-gray-700 text-primary dark:text-emerald-400 rounded-2xl flex items-center justify-center text-2xl mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <div>
+                <h4 class="font-extrabold text-base text-gray-800 dark:text-gray-100 mb-1" id="why-card2-title">
+                    ثقة عالمية</h4>
+                <p class="text-xs text-gray-500 dark:text-gray-400" id="why-card2-desc">أكثر من 160 دولة وملايين
+                    العملاء</p>
+            </div>
+        </div>
+
+        <!-- العنصر 3: مختبر علمياً -->
+        <div
+            class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex flex-col items-center justify-between text-center">
+            <div
+                class="w-14 h-14 bg-emerald-50 dark:bg-gray-700 text-primary dark:text-emerald-400 rounded-2xl flex items-center justify-center text-2xl mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                </svg>
+            </div>
+            <div>
+                <h4 class="font-extrabold text-base text-gray-800 dark:text-gray-100 mb-1" id="why-card3-title">
+                    مختبر علمياً</h4>
+                <p class="text-xs text-gray-500 dark:text-gray-400" id="why-card3-desc">جودة معتمدة في كل دفعة
+                    إنتاج</p>
+            </div>
+        </div>
+
+        <!-- العنصر 4: مكونات طبيعية -->
+        <div
+            class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex flex-col items-center justify-between text-center">
+            <div
+                class="w-14 h-14 bg-emerald-50 dark:bg-gray-700 text-primary dark:text-emerald-400 rounded-2xl flex items-center justify-center text-2xl mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+            </div>
+            <div>
+                <h4 class="font-extrabold text-base text-gray-800 dark:text-gray-100 mb-1" id="why-card4-title">
+                    مكونات طبيعية</h4>
+                <p class="text-xs text-gray-500 dark:text-gray-400" id="why-card4-desc">ألوفيرا وأعشاب نقية
+                    مزروعة بعناية</p>
+            </div>
+        </div>
+    </div>
+</section>
+</div>
+
