@@ -566,7 +566,9 @@
                 'SMARTER CHOICES. BETTER LIVING.'
             ].join('\n');
             const message = isEnglish ? [
-                'Hello, I would like to confirm my order from BizMindMakers.',
+                'New Order 🛒',
+                '',
+                'Order created from BizMindMakers Store.',
                 '',
                 '━━━━━━━━━━━━ ORDER DETAILS ━━━━━━━━━━━━',
                 'Order: ' + order.order_number,
@@ -582,15 +584,15 @@
                 ...(visitorDiscount > 0 ? ['Catalog price: ' + money(order.catalog_products_total), 'Visitor discount (5%): −' + money(visitorDiscount)] : []),
                 'Products total (incl. 15% VAT): ' + money(order.products_total_incl_vat),
                 'Shipping (no VAT): ' + money(order.shipping_fee),
-                'Payment method: Confirm via WhatsApp',
+                'Payment method: To be confirmed via WhatsApp',
                 'TOTAL DUE: ' + money(order.total),
                 values.notes ? 'Notes: ' + values.notes : '',
                 '',
                 'Please confirm the order and send the payment details.'
             ].filter(Boolean).join('\n') + signatureEn : [
-                'السلام عليكم ورحمة الله وبركاته،',
+                'طلب جديد 🛒',
                 '',
-                'أرغب في تأكيد طلبي من متجر BizMindMakers.',
+                'تم إنشاء الطلب من متجر BizMindMakers.',
                 '',
                 '━━━━━━━━━━━━ بيانات الطلب ━━━━━━━━━━━━',
                 'رقم الطلب: ' + order.order_number,
@@ -606,7 +608,7 @@
                 ...(visitorDiscount > 0 ? ['سعر الكتالوج: ' + money(order.catalog_products_total), 'خصم الزائر (5%): ' + money(visitorDiscount)] : []),
                 'قيمة المنتجات (شاملة ضريبة 15%): ' + money(order.products_total_incl_vat),
                 'الشحن (غير خاضع للضريبة): ' + money(order.shipping_fee),
-                'طريقة الدفع: يتم التنسيق عبر واتساب',
+                'طريقة الدفع: يتم تأكيدها عبر واتساب',
                 'الإجمالي المستحق: ' + money(order.total),
                 values.notes ? 'ملاحظات: ' + values.notes : '',
                 '',
