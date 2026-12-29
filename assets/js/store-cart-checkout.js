@@ -556,7 +556,7 @@
                 '',
                 'الخصم: ' + discountPercent + '%',
                 'الشحن: ' + (shippingAmount === 0 ? 'مجاني 🎉' : money(shippingAmount)),
-                'طريقة الدفع: ' + values.payment_method,
+                'طريقة الدفع: ' + (values.payment_method === 'cash' ? 'كاش عند الاستلام' : values.payment_method === 'transfer' ? 'تحويل بنكي' : 'غير محدد'),
                 '💰 الإجمالي: ' + money(order.total)
             ].join('\n');
             const whatsappUrl = 'https://wa.me/966546723820?text=' + encodeURIComponent(whatsappMessage);
