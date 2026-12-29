@@ -540,7 +540,6 @@
             ).join('\\n');
             const discountPercent = Number(order.discount_percent) || 0;
             const shippingAmount = Number(order.shipping_fee) || 0;
-            const paymentLabel = values.payment_method === 'transfer' ? 'تحويل بنكي' : 'كاش عند الاستلام';
             const whatsappMessage = [
                 'طلب جديد 🛒',
                 '',
