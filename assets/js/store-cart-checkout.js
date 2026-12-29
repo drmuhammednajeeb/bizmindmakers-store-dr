@@ -541,6 +541,9 @@
                     });
             };
             const city = String(values.city || '').trim().replace(/\s+/g, ' ');
+            // Display malformed local Saudi numbers as entered, without a leading + before 05.
+            // Keep valid international numbers (for example +9665XXXXXXXX) unchanged.
+            const displayPhone = String(values.phone || '').trim().replace(/^\+(?=0\d{9}$)/, '');
             const addressParts = normalizeAddressParts(values.address, city);
             const addressBlockAr = [
                 city ? 'المدينة: ' + city : '',
@@ -566,14 +569,14 @@
                 'SMARTER CHOICES. BETTER LIVING.'
             ].join('\n');
             const message = isEnglish ? [
-                'New Order 🛒',
+                'New Order',
                 '',
                 'Order created from BizMindMakers Store.',
                 '',
                 '━━━━━━━━━━━━ ORDER DETAILS ━━━━━━━━━━━━',
                 'Order: ' + order.order_number,
                 'Name: ' + values.name,
-                'Mobile: ' + values.phone,
+                'Mobile: ' + displayPhone,
                 ...addressBlockEn,
                 '',
                 '━━━━━━━━━━━━ ORDER ITEMS ━━━━━━━━━━━━',
@@ -590,14 +593,14 @@
                 '',
                 'Please confirm the order and send the payment details.'
             ].filter(Boolean).join('\n') + signatureEn : [
-                'طلب جديد 🛒',
+                'طلب جديد',
                 '',
                 'تم إنشاء الطلب من متجر BizMindMakers.',
                 '',
                 '━━━━━━━━━━━━ بيانات الطلب ━━━━━━━━━━━━',
                 'رقم الطلب: ' + order.order_number,
                 'الاسم: ' + values.name,
-                'الجوال: ' + values.phone,
+                'الجوال: ' + displayPhone,
                 ...addressBlockAr,
                 '',
                 '━━━━━━━━━━━━ المنتجات المطلوبة ━━━━━━━━━━━━',
