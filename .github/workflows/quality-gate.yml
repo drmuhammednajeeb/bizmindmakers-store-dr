@@ -25,3 +25,5 @@ jobs:
         run: node tools/build-html.mjs --check
       - name: Run unit tests
         run: node --test tests/*.test.mjs
+
+# End of quality gate workflow
