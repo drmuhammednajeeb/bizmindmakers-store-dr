@@ -588,7 +588,8 @@
                 'Order number: ' + order.order_number,
                 'Name: ' + values.name,
                 'Mobile: ' + displayPhone,
-                ...addressBlockEn,
+                'City: ' + (values.city || ''),
+                'Address: ' + (values.address || ''),
                 '',
                 '📦 Products:',
                 ...productLines,
@@ -597,13 +598,14 @@
                 'Shipping: ' + money(order.shipping_fee),
                 'Payment method: ' + paymentLabelEn,
                 '💰 Total: ' + money(order.total)
-            ].filter(Boolean).join('\n') : [
+            ].join('\n') : [
                 'طلب جديد 🛒',
                 '',
                 'رقم الطلب: ' + order.order_number,
                 'الاسم: ' + values.name,
                 'الجوال: ' + displayPhone,
-                ...addressBlockAr,
+                'المدينة: ' + (values.city || ''),
+                'العنوان: ' + (values.address || ''),
                 '',
                 '📦 المنتجات:',
                 ...productLines,
@@ -612,7 +614,7 @@
                 'الشحن: ' + money(order.shipping_fee),
                 'طريقة الدفع: ' + paymentLabelAr,
                 '💰 الإجمالي: ' + money(order.total)
-            ].filter(Boolean).join('\n');
+            ].join('\n');
             const waUrl = 'https://wa.me/966546723820?text=' + encodeURIComponent(message);
             const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
