@@ -377,21 +377,7 @@
         `;
         }
 
-        // إعداد رسالة واتساب الاحترافية والمفصلة للطلب
-        let rawMessage = currentLang === 'ar' ? "السلام عليكم، أرغب في طلب المنتجات التالية:\n\n" : "Hello, I would like to order the following products:\n\n";
-
-        cart.forEach((item, index) => {
-            rawMessage += (index + 1) + ". " + item.name + " (الكمية: " + item.qty + " - السعر: " + (item.price * item.qty).toFixed(2) + " " + t.sar + ")\n";
-        });
-
-        rawMessage += "\n-------------------";
-        rawMessage += "\n" + (currentLang === 'ar' ? `المجموع الفرعي: ${subtotalWithVat.toFixed(2)} ${t.sar}` : `Subtotal: ${subtotalWithVat.toFixed(2)} ${t.sar}`);
-        rawMessage += "\n" + (currentLang === 'ar' ? `(مضمنة ضريبة القيمة المضافة 15%: ${vatAmount.toFixed(2)} ${t.sar})` : `(Includes 15% VAT: ${vatAmount.toFixed(2)} ${t.sar})`);
-        rawMessage += "\n" + (currentLang === 'ar' ? `رسوم الشحن: ${shippingFee.toFixed(2)} ${t.sar}` : `Shipping Fee: ${shippingFee.toFixed(2)} ${t.sar}`);
-        rawMessage += "\n" + (currentLang === 'ar' ? `الإجمالي النهائي: ${finalTotal.toFixed(2)} ${t.sar}` : `Final Total: ${finalTotal.toFixed(2)} ${t.sar}`);
-
-        const phone = "966546723820";
-        checkoutBtn.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(rawMessage);
+        // Keep checkout in the central order flow; WhatsApp is generated only after the order is saved.
         checkoutBtn.textContent = t.whatsappCheckout;
         cartCount.textContent = totalCount;
     }
@@ -547,6 +533,31 @@
             renderProducts(getCurrentActiveFilteredProducts());
             const savedOrderNumber = escapeHtml(order.order_number || '');
             const savedTotal = escapeHtml(money(order.total));
+            const orderItemsForMessage = Array.isArray(result.items) ? result.items : [];
+            const productLines = orderItemsForMessage.map(item =>
+                '• ' + String(item.name || 'منتج') + ' × ' + Number(item.quantity || 0) +
+                ' = ' + money(item.line_total_incl_vat ?? item.line_total)
+            ).join('\n');
+            const discountPercent = Number(order.discount_percent) || 0;
+            const shippingAmount = Number(order.shipping_fee) || 0;
+            const whatsappMessage = [
+                'طلب جديد 🛒',
+                '',
+                'رقم الطلب: ' + (order.order_number || ''),
+                'الاسم: ' + values.name,
+                'الجوال: ' + values.phone,
+                'المدينة: ' + values.city,
+                'العنوان: ' + values.address,
+                '',
+                '📦 المنتجات:',
+                productLines,
+                '',
+                'الخصم: ' + discountPercent + '%',
+                'الشحن: ' + (shippingAmount === 0 ? 'مجاني 🎉' : money(shippingAmount)),
+                'طريقة الدفع: ' + values.payment_method,
+                '💰 الإجمالي: ' + money(order.total)
+            ].join('\n');
+            const whatsappUrl = 'https://wa.me/966546723820?text=' + encodeURIComponent(whatsappMessage);
             form.innerHTML = `
                 <div style="text-align:center;padding:12px 4px 8px;">
                     <div style="width:66px;height:66px;margin:0 auto 14px;border-radius:50%;background:#e9f8ef;color:#16834b;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;">✓</div>
@@ -560,8 +571,9 @@
                         <div style="font-size:12px;color:#667085;margin-bottom:5px;">الإجمالي المستحق</div>
                         <div style="font-size:22px;font-weight:900;color:#176b45;">${savedTotal}</div>
                     </div>
+                    <a id="bmSendOrderWhatsApp" href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;padding:13px;margin-top:9px;border-radius:10px;background:#176b45;color:#fff;text-decoration:none;font-weight:900;cursor:pointer;">إرسال تفاصيل الطلب عبر واتساب</a>
                     <button type="button" id="bmCheckoutDone" style="width:100%;padding:12px;margin-top:9px;border:1px solid #cfd5d0;border-radius:10px;background:transparent;color:inherit;font-weight:800;cursor:pointer;">العودة إلى المتجر</button>
-                    <p style="font-size:11px;color:#89918b;line-height:1.7;margin:12px 0 0;">ملاحظة: تم حفظ الطلب بالفعل. إرسال رسالة واتساب خطوة إضافية للتواصل، ولا يؤدي الضغط عليها إلى إنشاء طلب جديد.</p>
+                    <p style="font-size:11px;color:#89918b;line-height:1.7;margin:12px 0 0;">تم حفظ الطلب بالفعل؛ إرسال واتساب لا ينشئ طلباً جديداً.</p>
                 </div>`;
             form.querySelector('#bmCheckoutDone').addEventListener('click', () => {
                 if (modal) modal.remove();
