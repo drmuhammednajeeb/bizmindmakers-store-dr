@@ -377,21 +377,7 @@
         `;
         }
 
-        // إعداد رسالة واتساب الاحترافية والمفصلة للطلب
-        let rawMessage = currentLang === 'ar' ? "السلام عليكم، أرغب في طلب المنتجات التالية:\n\n" : "Hello, I would like to order the following products:\n\n";
-
-        cart.forEach((item, index) => {
-            rawMessage += (index + 1) + ". " + item.name + " (الكمية: " + item.qty + " - السعر: " + (item.price * item.qty).toFixed(2) + " " + t.sar + ")\n";
-        });
-
-        rawMessage += "\n-------------------";
-        rawMessage += "\n" + (currentLang === 'ar' ? `المجموع الفرعي: ${subtotalWithVat.toFixed(2)} ${t.sar}` : `Subtotal: ${subtotalWithVat.toFixed(2)} ${t.sar}`);
-        rawMessage += "\n" + (currentLang === 'ar' ? `(مضمنة ضريبة القيمة المضافة 15%: ${vatAmount.toFixed(2)} ${t.sar})` : `(Includes 15% VAT: ${vatAmount.toFixed(2)} ${t.sar})`);
-        rawMessage += "\n" + (currentLang === 'ar' ? `رسوم الشحن: ${shippingFee.toFixed(2)} ${t.sar}` : `Shipping Fee: ${shippingFee.toFixed(2)} ${t.sar}`);
-        rawMessage += "\n" + (currentLang === 'ar' ? `الإجمالي النهائي: ${finalTotal.toFixed(2)} ${t.sar}` : `Final Total: ${finalTotal.toFixed(2)} ${t.sar}`);
-
-        const phone = "966546723820";
-        checkoutBtn.href = "https://wa.me/" + phone + "?text=" + encodeURIComponent(rawMessage);
+        // Keep checkout in the central order flow; WhatsApp is generated only after the order is saved.
         checkoutBtn.textContent = t.whatsappCheckout;
         cartCount.textContent = totalCount;
     }
@@ -437,10 +423,21 @@
                   </label>
                   <div id="bmPricingPreview" aria-live="polite" style="border-top:1px solid #d8e2dc;padding-top:10px;margin-top:10px;font-size:13px;line-height:1.9;"></div>
                 </fieldset>
+                <fieldset style="border:1px solid #d8e2dc;border-radius:12px;padding:14px;margin:16px 0;background:#f8fbf8;">
+                  <legend style="font-weight:900;padding:0 6px;">اختر طريقة الدفع</legend>
+                  <label style="display:flex;gap:10px;align-items:center;padding:12px;border:2px solid #176b45;border-radius:10px;background:#eef8f1;margin:8px 0;cursor:pointer;">
+                    <input type="radio" name="payment_method" value="cash" checked required style="accent-color:#176b45;">
+                    <span><strong>كاش عند الاستلام</strong></span>
+                  </label>
+                  <label style="display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #d8e2dc;border-radius:10px;background:#fff;margin:8px 0;cursor:pointer;">
+                    <input type="radio" name="payment_method" value="transfer" required style="accent-color:#176b45;">
+                    <span><strong>تحويل بنكي</strong></span>
+                  </label>
+                </fieldset>
                 <label style="display:block;margin:10px 0 5px;">ملاحظات (اختياري)</label>
                 <textarea name="notes" maxlength="1000" rows="2" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;resize:vertical;"></textarea>
-                <p style="font-size:12px;color:#777;margin:12px 0;">سيتم احتساب الخصم على المنتجات فقط، مع إبقاء الشحن 30 ر.س وضريبة القيمة المضافة 15% وفق السعر المعروض. سيتم حفظ الطلب أولاً ثم فتح واتساب.</p>
-                <button id="bmCheckoutSubmit" type="submit" style="width:100%;padding:14px;border:0;border-radius:9px;background:#176b45;color:white;font-weight:800;cursor:pointer;">تأكيد الطلب والمتابعة إلى واتساب</button>
+                <p style="font-size:12px;color:#777;margin:12px 0;">سيتم احتساب الخصم والشحن والضريبة تلقائياً. بعد حفظ الطلب ستظهر لك صفحة تأكيد تحتوي رقم الطلب والإجمالي، ومنها يمكنك إرسال التفاصيل عبر واتساب.</p>
+                <button id="bmCheckoutSubmit" type="submit" style="width:100%;padding:14px;border:0;border-radius:9px;background:#176b45;color:white;font-weight:800;cursor:pointer;">تأكيد الطلب وحفظه</button>
                 <p id="bmCheckoutError" role="alert" style="color:#c0392b;font-size:13px;margin:10px 0 0;display:none;"></p>
               </form>`;
             document.body.appendChild(modal);
@@ -480,7 +477,6 @@
         const errorBox = form.querySelector('#bmCheckoutError');
         if (form.dataset.submitting === 'true') return;
         form.dataset.submitting = 'true';
-        const popup = window.open('about:blank', '_blank');
         const values = Object.fromEntries(new FormData(form).entries());
         submit.disabled = true;
         submit.textContent = 'جارٍ حفظ الطلب...';
@@ -515,6 +511,7 @@
                     },
                     items: orderItems,
                     pricing_option: values.pricing_option,
+                    payment_method: values.payment_method,
                     idempotency_key: idempotencyKey
                 })
             });
@@ -526,99 +523,65 @@
             const isEnglish = currentLang === 'en';
             const money = value => (Number(value) || 0).toFixed(2) + (isEnglish ? ' SAR' : ' ر.س');
             const visitorDiscount = Number(order.discount_amount) || 0;
-            // Normalize customer-entered address to prevent city repetition.
-            const normalizeAddressParts = (raw, city) => {
-                const cityKey = String(city || '').trim().toLocaleLowerCase();
-                const seen = new Set();
-                return String(raw || '')
-                    .split(/[\n\r،,]+/)
-                    .map(part => part.trim().replace(/\s+/g, ' '))
-                    .filter(Boolean)
-                    .filter(part => {
-                        const key = part.toLocaleLowerCase();
-                        if (!key || key === cityKey || seen.has(key)) return false;
-                        seen.add(key);
-                        return true;
-                    });
-            };
-            const city = String(values.city || '').trim().replace(/\s+/g, ' ');
-            const addressParts = normalizeAddressParts(values.address, city);
-            const addressBlockAr = [
-                city ? 'المدينة: ' + city : '',
-                addressParts.length ? 'العنوان التفصيلي: ' + addressParts.join('، ') : ''
-            ].filter(Boolean);
-            const addressBlockEn = [
-                city ? 'City: ' + city : '',
-                addressParts.length ? 'Address: ' + addressParts.join(', ') : ''
-            ].filter(Boolean);
-            const productLines = result.items.map((item, i) =>
-                (i + 1) + '. ' + item.name + ' × ' + item.quantity + ' — ' + money(item.line_total_incl_vat)
-            );
-            const signatureAr = [
+            const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[char]));
+            const modal = document.getElementById('bmCheckoutModal');
+            // The order is now persisted; clear the local cart to prevent accidental resubmission.
+            cart = [];
+            saveCart();
+            renderProducts(getCurrentActiveFilteredProducts());
+            const savedOrderNumber = escapeHtml(order.order_number || '');
+            const savedTotal = escapeHtml(money(order.total));
+            const orderItemsForMessage = Array.isArray(result.items) ? result.items : [];
+            const productLines = orderItemsForMessage.map(item =>
+                '• ' + String(item.name || 'منتج') + ' × ' + Number(item.quantity || 0) +
+                ' = ' + money(item.line_total_incl_vat ?? item.line_total)
+            ).join('\n');
+            const discountPercent = Number(order.discount_percent) || 0;
+            const shippingAmount = Number(order.shipping_fee) || 0;
+            const orderLabelEmoji = String.fromCodePoint(0x1F6D2);
+            const productsLabelEmoji = String.fromCodePoint(0x1F4E6);
+            const whatsappMessage = [
+                orderLabelEmoji + ' طلب جديد',
                 '',
-                '━━━━━━━━━━━━━━━━━━',
-                'BizMindMakers',
-                'متجر ذكي لتجربة تسوق أفضل.'
-            ].join('\n');
-            const signatureEn = [
-                '',
-                '━━━━━━━━━━━━━━━━━━',
-                'BizMindMakers',
-                'SMARTER CHOICES. BETTER LIVING.'
-            ].join('\n');
-            const message = isEnglish ? [
-                'Hello, I would like to confirm my order from BizMindMakers.',
-                '',
-                '━━━━━━━━━━━━ ORDER DETAILS ━━━━━━━━━━━━',
-                'Order: ' + order.order_number,
-                'Name: ' + values.name,
-                'Mobile: ' + values.phone,
-                ...addressBlockEn,
-                '',
-                '━━━━━━━━━━━━ ORDER ITEMS ━━━━━━━━━━━━',
-                ...productLines,
-                '',
-                '━━━━━━━━━━━━ INVOICE SUMMARY ━━━━━━━━━━━━',
-                'Pricing: ' + (order.pricing_option === 'visitor_5' ? 'Visitor discount (5%)' : 'Official catalog price'),
-                ...(visitorDiscount > 0 ? ['Catalog price: ' + money(order.catalog_products_total), 'Visitor discount (5%): −' + money(visitorDiscount)] : []),
-                'Products total (incl. 15% VAT): ' + money(order.products_total_incl_vat),
-                'Shipping (no VAT): ' + money(order.shipping_fee),
-                'TOTAL DUE: ' + money(order.total),
-                values.notes ? 'Notes: ' + values.notes : '',
-                '',
-                'Please confirm the order and send the payment details.'
-            ].filter(Boolean).join('\n') + signatureEn : [
-                'السلام عليكم ورحمة الله وبركاته،',
-                '',
-                'أرغب في تأكيد طلبي من متجر BizMindMakers.',
-                '',
-                '━━━━━━━━━━━━ بيانات الطلب ━━━━━━━━━━━━',
-                'رقم الطلب: ' + order.order_number,
+                'رقم الطلب: ' + (order.order_number || ''),
                 'الاسم: ' + values.name,
                 'الجوال: ' + values.phone,
-                ...addressBlockAr,
+                'المدينة: ' + values.city,
+                'العنوان: ' + values.address,
                 '',
-                '━━━━━━━━━━━━ المنتجات المطلوبة ━━━━━━━━━━━━',
-                ...productLines,
+                productsLabelEmoji + ' المنتجات:',
+                productLines,
                 '',
-                '━━━━━━━━━━━━ ملخص الفاتورة ━━━━━━━━━━━━',
-                'طريقة التسعير: ' + (order.pricing_option === 'visitor_5' ? 'خصم الزوار 5%' : 'سعر الكتالوج الرسمي'),
-                ...(visitorDiscount > 0 ? ['سعر الكتالوج: ' + money(order.catalog_products_total), 'خصم الزائر (5%): ' + money(visitorDiscount)] : []),
-                'قيمة المنتجات (شاملة ضريبة 15%): ' + money(order.products_total_incl_vat),
-                'الشحن (غير خاضع للضريبة): ' + money(order.shipping_fee),
-                'الإجمالي المستحق: ' + money(order.total),
-                values.notes ? 'ملاحظات: ' + values.notes : '',
-                '',
-                'يرجى تأكيد الطلب وإرسال تفاصيل الدفع.'
-            ].filter(Boolean).join('\n') + signatureAr;
-            const waUrl = 'https://wa.me/966546723820?text=' + encodeURIComponent(message);
-            if (popup) popup.location.href = waUrl;
-            else window.location.href = waUrl;
-
-            const modal = document.getElementById('bmCheckoutModal');
-            if (modal) modal.remove();
+                'الخصم: ' + discountPercent + '%',
+                'الشحن: ' + (shippingAmount === 0 ? 'مجاني 🎉' : money(shippingAmount)),
+                'طريقة الدفع: ' + values.payment_method,
+                '💰 الإجمالي: ' + money(order.total)
+            ].join('\n');
+            const whatsappUrl = 'https://wa.me/966546723820?text=' + encodeURIComponent(whatsappMessage);
+            form.innerHTML = `
+                <div style="text-align:center;padding:12px 4px 8px;">
+                    <div style="width:66px;height:66px;margin:0 auto 14px;border-radius:50%;background:#e9f8ef;color:#16834b;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;">✓</div>
+                    <p style="font-size:13px;font-weight:800;color:#16834b;margin:0 0 7px;">تم حفظ طلبك بنجاح</p>
+                    <h3 style="font-size:23px;font-weight:900;margin:0 0 8px;">طلبك أصبح مسجلاً لدينا 🎉</h3>
+                    <p style="font-size:13px;color:#667085;line-height:1.8;margin:0 0 18px;">تم حفظ طلبك بنجاح.</p>
+                    <div style="background:#f7f8f6;border:1px solid #e4e7e2;border-radius:13px;padding:15px;margin:0 0 18px;text-align:right;">
+                        <div style="font-size:12px;color:#667085;margin-bottom:5px;">رقم الطلب</div>
+                        <div style="font-size:21px;font-weight:900;letter-spacing:.4px;direction:ltr;text-align:right;">${savedOrderNumber}</div>
+                        <div style="height:1px;background:#e4e7e2;margin:12px 0;"></div>
+                        <div style="font-size:12px;color:#667085;margin-bottom:5px;">الإجمالي المستحق</div>
+                        <div style="font-size:22px;font-weight:900;color:#176b45;">${savedTotal}</div>
+                    </div>
+                    <a id="bmSendOrderWhatsApp" href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;padding:13px;margin-top:9px;border-radius:10px;background:#176b45;color:#fff;text-decoration:none;font-weight:900;cursor:pointer;">إرسال تفاصيل الطلب عبر واتساب</a>
+                    <button type="button" id="bmCheckoutDone" style="width:100%;padding:12px;margin-top:9px;border:1px solid #cfd5d0;border-radius:10px;background:transparent;color:inherit;font-weight:800;cursor:pointer;">العودة إلى المتجر</button>
+                    <p style="font-size:11px;color:#89918b;line-height:1.7;margin:12px 0 0;">تم حفظ الطلب بالفعل؛ إرسال واتساب لا ينشئ طلباً جديداً.</p>
+                </div>`;
+            form.querySelector('#bmCheckoutDone').addEventListener('click', () => {
+                if (modal) modal.remove();
+                if (typeof showToast === 'function') showToast('تم حفظ الطلب بنجاح');
+            });
         } catch (error) {
-            if (popup) popup.close();
             errorBox.textContent = error.message || 'حدث خطأ أثناء حفظ الطلب.';
             errorBox.style.display = 'block';
             form.dataset.submitting = 'false';
