@@ -617,6 +617,10 @@
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[char]));
             const modal = document.getElementById('bmCheckoutModal');
+            // The order is now persisted; clear the local cart to prevent accidental resubmission.
+            cart = [];
+            saveCart();
+            renderProducts(getCurrentActiveFilteredProducts());
             const savedOrderNumber = escapeHtml(order.order_number || '');
             const savedTotal = escapeHtml(money(order.total));
             form.innerHTML = `
