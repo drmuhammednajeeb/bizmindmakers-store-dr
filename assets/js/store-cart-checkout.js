@@ -655,7 +655,6 @@
                 if (typeof showToast === 'function') showToast('تم حفظ الطلب بنجاح');
             });
         } catch (error) {
-            if (popup) popup.close();
             errorBox.textContent = error.message || 'حدث خطأ أثناء حفظ الطلب.';
             errorBox.style.display = 'block';
             form.dataset.submitting = 'false';
