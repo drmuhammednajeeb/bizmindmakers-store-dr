@@ -439,8 +439,8 @@
                 </fieldset>
                 <label style="display:block;margin:10px 0 5px;">ملاحظات (اختياري)</label>
                 <textarea name="notes" maxlength="1000" rows="2" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;resize:vertical;"></textarea>
-                <p style="font-size:12px;color:#777;margin:12px 0;">سيتم احتساب الخصم على المنتجات فقط، مع إبقاء الشحن 30 ر.س وضريبة القيمة المضافة 15% وفق السعر المعروض. سيتم حفظ الطلب أولاً ثم فتح واتساب.</p>
-                <button id="bmCheckoutSubmit" type="submit" style="width:100%;padding:14px;border:0;border-radius:9px;background:#176b45;color:white;font-weight:800;cursor:pointer;">تأكيد الطلب والمتابعة إلى واتساب</button>
+                <p style="font-size:12px;color:#777;margin:12px 0;">سيتم احتساب الخصم والشحن والضريبة تلقائياً. بعد حفظ الطلب ستظهر لك صفحة تأكيد تحتوي رقم الطلب والإجمالي، ومنها يمكنك إرسال التفاصيل عبر واتساب.</p>
+                <button id="bmCheckoutSubmit" type="submit" style="width:100%;padding:14px;border:0;border-radius:9px;background:#176b45;color:white;font-weight:800;cursor:pointer;">تأكيد الطلب وحفظه</button>
                 <p id="bmCheckoutError" role="alert" style="color:#c0392b;font-size:13px;margin:10px 0 0;display:none;"></p>
               </form>`;
             document.body.appendChild(modal);
@@ -480,7 +480,6 @@
         const errorBox = form.querySelector('#bmCheckoutError');
         if (form.dataset.submitting === 'true') return;
         form.dataset.submitting = 'true';
-        const popup = window.open('about:blank', '_blank');
         const values = Object.fromEntries(new FormData(form).entries());
         submit.disabled = true;
         submit.textContent = 'جارٍ حفظ الطلب...';
@@ -583,6 +582,7 @@
                 ...(visitorDiscount > 0 ? ['Catalog price: ' + money(order.catalog_products_total), 'Visitor discount (5%): −' + money(visitorDiscount)] : []),
                 'Products total (incl. 15% VAT): ' + money(order.products_total_incl_vat),
                 'Shipping (no VAT): ' + money(order.shipping_fee),
+                'Payment method: Confirm via WhatsApp',
                 'TOTAL DUE: ' + money(order.total),
                 values.notes ? 'Notes: ' + values.notes : '',
                 '',
@@ -606,17 +606,50 @@
                 ...(visitorDiscount > 0 ? ['سعر الكتالوج: ' + money(order.catalog_products_total), 'خصم الزائر (5%): ' + money(visitorDiscount)] : []),
                 'قيمة المنتجات (شاملة ضريبة 15%): ' + money(order.products_total_incl_vat),
                 'الشحن (غير خاضع للضريبة): ' + money(order.shipping_fee),
+                'طريقة الدفع: يتم التنسيق عبر واتساب',
                 'الإجمالي المستحق: ' + money(order.total),
                 values.notes ? 'ملاحظات: ' + values.notes : '',
                 '',
                 'يرجى تأكيد الطلب وإرسال تفاصيل الدفع.'
             ].filter(Boolean).join('\n') + signatureAr;
             const waUrl = 'https://wa.me/966546723820?text=' + encodeURIComponent(message);
-            if (popup) popup.location.href = waUrl;
-            else window.location.href = waUrl;
-
+            const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[char]));
             const modal = document.getElementById('bmCheckoutModal');
-            if (modal) modal.remove();
+            const savedOrderNumber = escapeHtml(order.order_number || '');
+            const savedTotal = escapeHtml(money(order.total));
+            form.innerHTML = `
+                <div style="text-align:center;padding:12px 4px 8px;">
+                    <div style="width:66px;height:66px;margin:0 auto 14px;border-radius:50%;background:#e9f8ef;color:#16834b;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;">✓</div>
+                    <p style="font-size:13px;font-weight:800;color:#16834b;margin:0 0 7px;">تم حفظ طلبك بنجاح</p>
+                    <h3 style="font-size:23px;font-weight:900;margin:0 0 8px;">طلبك أصبح مسجلاً لدينا 🎉</h3>
+                    <p style="font-size:13px;color:#667085;line-height:1.8;margin:0 0 18px;">تم تسجيل الطلب في المتجر. أرسل تفاصيله عبر واتساب لاستكمال التواصل وتأكيد الترتيبات.</p>
+                    <div style="background:#f7f8f6;border:1px solid #e4e7e2;border-radius:13px;padding:15px;margin:0 0 18px;text-align:right;">
+                        <div style="font-size:12px;color:#667085;margin-bottom:5px;">رقم الطلب</div>
+                        <div style="font-size:21px;font-weight:900;letter-spacing:.4px;direction:ltr;text-align:right;">${savedOrderNumber}</div>
+                        <div style="height:1px;background:#e4e7e2;margin:12px 0;"></div>
+                        <div style="font-size:12px;color:#667085;margin-bottom:5px;">الإجمالي المستحق</div>
+                        <div style="font-size:22px;font-weight:900;color:#176b45;">${savedTotal}</div>
+                    </div>
+                    <button type="button" id="bmSendWhatsAppNow" style="width:100%;padding:14px;border:0;border-radius:10px;background:#20bd5a;color:#fff;font-weight:900;font-size:15px;cursor:pointer;">إرسال تفاصيل الطلب عبر واتساب</button>
+                    <button type="button" id="bmCheckoutDone" style="width:100%;padding:12px;margin-top:9px;border:1px solid #cfd5d0;border-radius:10px;background:transparent;color:inherit;font-weight:800;cursor:pointer;">العودة إلى المتجر</button>
+                    <p style="font-size:11px;color:#89918b;line-height:1.7;margin:12px 0 0;">ملاحظة: تم حفظ الطلب بالفعل. إرسال رسالة واتساب خطوة إضافية للتواصل، ولا يؤدي الضغط عليها إلى إنشاء طلب جديد.</p>
+                </div>`;
+            const sendWhatsAppButton = form.querySelector('#bmSendWhatsAppNow');
+            sendWhatsAppButton.addEventListener('click', () => {
+                if (sendWhatsAppButton.dataset.opened === 'true') return;
+                sendWhatsAppButton.dataset.opened = 'true';
+                sendWhatsAppButton.disabled = true;
+                sendWhatsAppButton.textContent = 'جارٍ فتح واتساب...';
+                const whatsappWindow = window.open(waUrl, '_blank');
+                if (whatsappWindow) whatsappWindow.opener = null;
+                else window.location.href = waUrl;
+            });
+            form.querySelector('#bmCheckoutDone').addEventListener('click', () => {
+                if (modal) modal.remove();
+                if (typeof showToast === 'function') showToast('تم حفظ الطلب بنجاح');
+            });
         } catch (error) {
             if (popup) popup.close();
             errorBox.textContent = error.message || 'حدث خطأ أثناء حفظ الطلب.';
