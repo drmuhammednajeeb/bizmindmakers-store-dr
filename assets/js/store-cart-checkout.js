@@ -537,7 +537,7 @@
             const productLines = orderItemsForMessage.map(item =>
                 '• ' + String(item.name || 'منتج') + ' × ' + Number(item.quantity || 0) +
                 ' = ' + money(item.line_total_incl_vat ?? item.line_total)
-            ).join('\\n');
+            ).join('\n');
             const discountPercent = Number(order.discount_percent) || 0;
             const shippingAmount = Number(order.shipping_fee) || 0;
             const whatsappMessage = [
@@ -556,7 +556,7 @@
                 'الشحن: ' + (shippingAmount === 0 ? 'مجاني 🎉' : money(shippingAmount)),
                 'طريقة الدفع: ' + values.payment_method,
                 '💰 الإجمالي: ' + money(order.total)
-            ].join('\\n');
+            ].join('\n');
             const whatsappUrl = 'https://wa.me/966546723820?text=' + encodeURIComponent(whatsappMessage);
             form.innerHTML = `
                 <div style="text-align:center;padding:12px 4px 8px;">
