@@ -228,6 +228,7 @@ Deno.serve(async (req: Request) => {
               order_number: priorOrder.order_number,
               subtotal: priorOrder.subtotal,
               vat_amount: priorOrder.vat_amount,
+              payment_method: priorOrder.payment_method,
               products_total_incl_vat: money(Number(priorOrder.subtotal) + Number(priorOrder.vat_amount)),
               shipping_fee: priorOrder.shipping_fee,
               total: priorOrder.total,
