@@ -567,8 +567,8 @@
                 city ? 'City: ' + city : '',
                 addressParts.length ? 'Address: ' + addressParts.join(', ') : ''
             ].filter(Boolean);
-            const productLines = result.items.map((item, i) =>
-                (i + 1) + '. ' + item.name + ' × ' + item.quantity + ' — ' + money(item.line_total_incl_vat)
+            const productLines = result.items.map(item =>
+                '• ' + item.name + ' × ' + item.quantity + ' = ' + money(item.line_total_incl_vat)
             );
             const signatureAr = [
                 '',
