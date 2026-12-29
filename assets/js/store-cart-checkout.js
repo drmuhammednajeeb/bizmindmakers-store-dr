@@ -540,8 +540,10 @@
             ).join('\n');
             const discountPercent = Number(order.discount_percent) || 0;
             const shippingAmount = Number(order.shipping_fee) || 0;
+            const orderLabelEmoji = String.fromCodePoint(0x1F6D2);
+            const productsLabelEmoji = String.fromCodePoint(0x1F4E6);
             const whatsappMessage = [
-                '\u{1F6D2} طلب جديد',
+                orderLabelEmoji + ' طلب جديد',
                 '',
                 'رقم الطلب: ' + (order.order_number || ''),
                 'الاسم: ' + values.name,
@@ -549,7 +551,7 @@
                 'المدينة: ' + values.city,
                 'العنوان: ' + values.address,
                 '',
-                '\u{1F4E6} المنتجات:',
+                productsLabelEmoji + ' المنتجات:',
                 productLines,
                 '',
                 'الخصم: ' + discountPercent + '%',
