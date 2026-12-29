@@ -437,6 +437,17 @@
                   </label>
                   <div id="bmPricingPreview" aria-live="polite" style="border-top:1px solid #d8e2dc;padding-top:10px;margin-top:10px;font-size:13px;line-height:1.9;"></div>
                 </fieldset>
+                <fieldset style="border:1px solid #d8e2dc;border-radius:12px;padding:14px;margin:16px 0;background:#f8fbf8;">
+                  <legend style="font-weight:900;padding:0 6px;">اختر طريقة الدفع</legend>
+                  <label style="display:flex;gap:10px;align-items:center;padding:12px;border:2px solid #176b45;border-radius:10px;background:#eef8f1;margin:8px 0;cursor:pointer;">
+                    <input type="radio" name="payment_method" value="cash" checked required style="accent-color:#176b45;">
+                    <span><strong>كاش عند الاستلام</strong></span>
+                  </label>
+                  <label style="display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #d8e2dc;border-radius:10px;background:#fff;margin:8px 0;cursor:pointer;">
+                    <input type="radio" name="payment_method" value="transfer" required style="accent-color:#176b45;">
+                    <span><strong>تحويل بنكي</strong></span>
+                  </label>
+                </fieldset>
                 <label style="display:block;margin:10px 0 5px;">ملاحظات (اختياري)</label>
                 <textarea name="notes" maxlength="1000" rows="2" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;resize:vertical;"></textarea>
                 <p style="font-size:12px;color:#777;margin:12px 0;">سيتم احتساب الخصم والشحن والضريبة تلقائياً. بعد حفظ الطلب ستظهر لك صفحة تأكيد تحتوي رقم الطلب والإجمالي، ومنها يمكنك إرسال التفاصيل عبر واتساب.</p>
@@ -514,6 +525,7 @@
                     },
                     items: orderItems,
                     pricing_option: values.pricing_option,
+                    payment_method: values.payment_method,
                     idempotency_key: idempotencyKey
                 })
             });
@@ -525,6 +537,8 @@
             const isEnglish = currentLang === 'en';
             const money = value => (Number(value) || 0).toFixed(2) + (isEnglish ? ' SAR' : ' ر.س');
             const visitorDiscount = Number(order.discount_amount) || 0;
+            const paymentLabelAr = order.payment_method === 'cash' ? 'كاش عند الاستلام' : 'تحويل بنكي';
+            const paymentLabelEn = order.payment_method === 'cash' ? 'Cash on delivery' : 'Bank transfer';
             // Normalize customer-entered address to prevent city repetition.
             const normalizeAddressParts = (raw, city) => {
                 const cityKey = String(city || '').trim().toLocaleLowerCase();
@@ -553,8 +567,8 @@
                 city ? 'City: ' + city : '',
                 addressParts.length ? 'Address: ' + addressParts.join(', ') : ''
             ].filter(Boolean);
-            const productLines = result.items.map((item, i) =>
-                (i + 1) + '. ' + item.name + ' × ' + item.quantity + ' — ' + money(item.line_total_incl_vat)
+            const productLines = result.items.map(item =>
+                '• ' + item.name + ' × ' + item.quantity + ' = ' + money(item.line_total_incl_vat)
             );
             const signatureAr = [
                 '',
@@ -569,54 +583,36 @@
                 'SMARTER CHOICES. BETTER LIVING.'
             ].join('\n');
             const message = isEnglish ? [
-                'New Order',
+                'New Order 🛒',
                 '',
-                'Order created from BizMindMakers Store.',
-                '',
-                '━━━━━━━━━━━━ ORDER DETAILS ━━━━━━━━━━━━',
-                'Order: ' + order.order_number,
+                'Order number: ' + order.order_number,
                 'Name: ' + values.name,
                 'Mobile: ' + displayPhone,
                 ...addressBlockEn,
                 '',
-                '━━━━━━━━━━━━ ORDER ITEMS ━━━━━━━━━━━━',
+                '📦 Products:',
                 ...productLines,
                 '',
-                '━━━━━━━━━━━━ INVOICE SUMMARY ━━━━━━━━━━━━',
-                'Pricing: ' + (order.pricing_option === 'visitor_5' ? 'Visitor discount (5%)' : 'Official catalog price'),
-                ...(visitorDiscount > 0 ? ['Catalog price: ' + money(order.catalog_products_total), 'Visitor discount (5%): −' + money(visitorDiscount)] : []),
-                'Products total (incl. 15% VAT): ' + money(order.products_total_incl_vat),
-                'Shipping (no VAT): ' + money(order.shipping_fee),
-                'Payment method: To be confirmed via WhatsApp',
-                'TOTAL DUE: ' + money(order.total),
-                values.notes ? 'Notes: ' + values.notes : '',
+                'Discount: ' + (Number(order.discount_percent) || 0) + '%',
+                'Shipping: ' + money(order.shipping_fee),
+                'Payment method: ' + paymentLabelEn,
+                '💰 Total: ' + money(order.total)
+            ].filter(Boolean).join('\n') : [
+                'طلب جديد 🛒',
                 '',
-                'Please confirm the order and send the payment details.'
-            ].filter(Boolean).join('\n') + signatureEn : [
-                'طلب جديد',
-                '',
-                'تم إنشاء الطلب من متجر BizMindMakers.',
-                '',
-                '━━━━━━━━━━━━ بيانات الطلب ━━━━━━━━━━━━',
                 'رقم الطلب: ' + order.order_number,
                 'الاسم: ' + values.name,
                 'الجوال: ' + displayPhone,
                 ...addressBlockAr,
                 '',
-                '━━━━━━━━━━━━ المنتجات المطلوبة ━━━━━━━━━━━━',
+                '📦 المنتجات:',
                 ...productLines,
                 '',
-                '━━━━━━━━━━━━ ملخص الفاتورة ━━━━━━━━━━━━',
-                'طريقة التسعير: ' + (order.pricing_option === 'visitor_5' ? 'خصم الزوار 5%' : 'سعر الكتالوج الرسمي'),
-                ...(visitorDiscount > 0 ? ['سعر الكتالوج: ' + money(order.catalog_products_total), 'خصم الزائر (5%): ' + money(visitorDiscount)] : []),
-                'قيمة المنتجات (شاملة ضريبة 15%): ' + money(order.products_total_incl_vat),
-                'الشحن (غير خاضع للضريبة): ' + money(order.shipping_fee),
-                'طريقة الدفع: يتم تأكيدها عبر واتساب',
-                'الإجمالي المستحق: ' + money(order.total),
-                values.notes ? 'ملاحظات: ' + values.notes : '',
-                '',
-                'يرجى تأكيد الطلب وإرسال تفاصيل الدفع.'
-            ].filter(Boolean).join('\n') + signatureAr;
+                'الخصم: ' + (Number(order.discount_percent) || 0) + '%',
+                'الشحن: ' + money(order.shipping_fee),
+                'طريقة الدفع: ' + paymentLabelAr,
+                '💰 الإجمالي: ' + money(order.total)
+            ].filter(Boolean).join('\n');
             const waUrl = 'https://wa.me/966546723820?text=' + encodeURIComponent(message);
             const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
