@@ -25,10 +25,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          rm -f "$GITHUB_WORKSPACE"/supabase/migrations/*_create_store_products_table.sql
+          rm -f "$GITHUB_WORKSPACE"/supabase/migrations/*_restore_store_order_numbering_and_rate_limit.sql
+          rm -f "$GITHUB_WORKSPACE"/supabase/migrations/*_restrict_store_order_sequence_access.sql
+
           workdir="$(mktemp -d)"
           cd "$workdir"
           supabase init
           supabase migration new create_store_products_table
+          sleep 2
+          supabase migration new restore_store_order_numbering_and_rate_limit
           sleep 2
           supabase migration new restrict_store_order_sequence_access
 
