@@ -33,13 +33,17 @@ jobs:
           supabase migration new restrict_store_order_sequence_access
 
           product_file="$(find supabase/migrations -maxdepth 1 -type f -name '*_create_store_products_table.sql' -print -quit)"
+          numbering_file="$(find supabase/migrations -maxdepth 1 -type f -name '*_restore_store_order_numbering_and_rate_limit.sql' -print -quit)"
           sequence_file="$(find supabase/migrations -maxdepth 1 -type f -name '*_restrict_store_order_sequence_access.sql' -print -quit)"
           test -n "$product_file"
+          test -n "$numbering_file"
           test -n "$sequence_file"
 
           cp "$GITHUB_WORKSPACE/supabase/migration-drafts/create_store_products_table.sql" "$product_file"
+          cp "$GITHUB_WORKSPACE/supabase/migration-drafts/restore_store_order_numbering_and_rate_limit.sql" "$numbering_file"
           cp "$GITHUB_WORKSPACE/supabase/security/revoke_store_order_sequence_access.sql" "$sequence_file"
           cp "$product_file" "$GITHUB_WORKSPACE/supabase/migrations/"
+          cp "$numbering_file" "$GITHUB_WORKSPACE/supabase/migrations/"
           cp "$sequence_file" "$GITHUB_WORKSPACE/supabase/migrations/"
 
       - name: Commit CLI-generated migration files
