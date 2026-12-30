@@ -47,6 +47,8 @@ test("rejects incomplete names, categories, images, prices, and points", () => {
     p => { p.price = "not-a-price"; },
     p => { p.points = -0.1; },
     p => { p.points = "not-points"; },
+    p => { p.price = "100"; },
+    p => { p.points = "1.25"; },
   ]) {
     const product = validProduct();
     mutate(product);
@@ -57,7 +59,9 @@ test("rejects incomplete names, categories, images, prices, and points", () => {
 test("rejects unsafe ids, sort orders, arrays, and oversized product payloads", () => {
   assert.throws(() => normalizeProductRow([]), /object/);
   assert.throws(() => normalizeProductRow({ ...validProduct(), id: 0 }), /positive integer/);
+  assert.throws(() => normalizeProductRow({ ...validProduct(), id: "1" }), /positive integer/);
   assert.throws(() => normalizeProductRow({ ...validProduct(), sort_order: -1 }), /sort order/);
+  assert.throws(() => normalizeProductRow({ ...validProduct(), sort_order: "2" }), /sort order/);
   assert.throws(() => normalizeProductRow({ ...validProduct(), description: "x".repeat(70_000) }), /64 KB/);
 });
 
@@ -65,6 +69,11 @@ test("bulk validation rejects empty, oversized, duplicate, and over-limit batche
   assert.throws(() => normalizeProductBatch([]), /between 1 and 250/);
   assert.throws(() => normalizeProductBatch(Array.from({ length: MAX_PRODUCT_BATCH_SIZE + 1 }, (_, i) => validProduct(i + 1))), /between 1 and 250/);
   assert.throws(() => normalizeProductBatch([validProduct(1), validProduct(1)]), /duplicate/);
+  const oversizedBatch = Array.from({ length: 17 }, (_, i) => ({
+    ...validProduct(i + 1),
+    description: "x".repeat(60_000),
+  }));
+  assert.throws(() => normalizeProductBatch(oversizedBatch), /1 MB/);
 });
 
 test("bulk validation normalizes all 53 current catalogue ids", () => {

@@ -24,6 +24,8 @@ test("store-products supports both single and bulk upserts", () => {
   assert.match(source, /body\?\.action === "bulk_upsert"/);
   assert.match(source, /on_conflict=id/);
   assert.match(source, /resolution=merge-duplicates/);
+  assert.match(source, /normalizeProductBatch/);
+  assert.match(source, /normalizeProductRow/);
   assert.match(source, /store_products\?select=id,product,sort_order,updated_at/);
 });
 

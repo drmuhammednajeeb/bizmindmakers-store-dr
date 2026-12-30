@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { normalizeProductRow, normalizeProductBatch } from "../_shared/product-validation.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -58,16 +59,12 @@ Deno.serve(async (req: Request) => {
       const body = await req.json();
       if (body?.action === "bulk_upsert") {
         if (!Array.isArray(body.products)) return json({ error: "products must be an array" }, 400);
-        const rows = body.products.map((item: any, index: number) => {
-          const product = item.product ?? item;
-          return {
-            id: Number(item.id ?? product.id),
-            product,
-            sort_order: Number.isFinite(Number(item.sort_order ?? product.sort_order)) ? Number(item.sort_order ?? product.sort_order) : index,
-            updated_at: new Date().toISOString(),
-          };
-        });
-        if (rows.some((row: any) => !Number.isSafeInteger(row.id) || row.id < 1)) return json({ error: "Every product must have a positive integer id" }, 400);
+        let rows;
+        try {
+          rows = normalizeProductBatch(body.products);
+        } catch (error) {
+          return json({ error: error instanceof Error ? error.message : "Invalid product batch" }, 400);
+        }
         const response = await fetch(`${url}/rest/v1/store_products?on_conflict=id`, {
           method: "POST",
           headers: { ...dbHeaders, Prefer: "resolution=merge-duplicates,return=representation" },
@@ -77,15 +74,12 @@ Deno.serve(async (req: Request) => {
         return json(data, response.status);
       }
 
-      const product = body?.product ?? body;
-      const id = Number(product?.id ?? body?.id);
-      if (!Number.isSafeInteger(id) || id < 1) return json({ error: "A valid product id is required" }, 400);
-      const row = {
-        id,
-        product,
-        sort_order: Number.isFinite(Number(product.sort_order)) ? Number(product.sort_order) : 0,
-        updated_at: new Date().toISOString(),
-      };
+      let row;
+      try {
+        row = normalizeProductRow(body?.product ?? body);
+      } catch (error) {
+        return json({ error: error instanceof Error ? error.message : "Invalid product" }, 400);
+      }
       const response = await fetch(`${url}/rest/v1/store_products?on_conflict=id`, {
         method: "POST",
         headers: { ...dbHeaders, Prefer: "resolution=merge-duplicates,return=representation" },

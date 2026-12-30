@@ -6,6 +6,10 @@ function invalid(message) {
   throw new TypeError(message);
 }
 
+function jsonByteLength(value) {
+  return new TextEncoder().encode(JSON.stringify(value)).byteLength;
+}
+
 /**
  * Validates and normalizes one product row before it is written to Postgres.
  * Accepts either a product object or a { id, product, sort_order } wrapper.
@@ -25,33 +29,38 @@ export function normalizeProductRow(input, fallbackSortOrder = 0) {
 
   const product = /** @type {Record<string, any>} */ (candidate);
   const rawId = wrapper.product ? (wrapper.id ?? product.id) : product.id;
-  const id = Number(rawId);
-  if (!Number.isSafeInteger(id) || id < 1) {
+  const id = rawId;
+  if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 1) {
     invalid("Every product must have a positive integer id");
   }
-  if (product.id != null && Number(product.id) !== id) {
+  if (product.id != null && (typeof product.id !== "number" || product.id !== id)) {
     invalid("Product id must match its catalogue row id");
   }
 
-  const arName = String(product.arName ?? product.name ?? "").trim();
-  const enName = String(product.enName ?? "").trim();
-  const category = String(product.category ?? "").trim();
-  const image = String(product.img ?? product.image ?? "").trim();
-  const price = Number(product.price);
-  const points = Number(product.points);
+  const arNameValue = product.arName ?? product.name;
+  const enNameValue = product.enName;
+  const categoryValue = product.category;
+  const imageValue = product.img ?? product.image;
+  const price = product.price;
+  const points = product.points;
 
-  if (!arName || arName.length > 180) invalid("Arabic product name is required and must be at most 180 characters");
-  if (!enName || enName.length > 180) invalid("English product name is required and must be at most 180 characters");
-  if (!category || category.length > 80) invalid("Product category is required and must be at most 80 characters");
-  if (!image || image.length > 2048) invalid("Product image reference is required and must be at most 2048 characters");
-  if (!Number.isFinite(price) || price < 0) invalid("Product price must be a finite non-negative number");
-  if (!Number.isFinite(points) || points < 0) invalid("Product points must be a finite non-negative number");
+  if (typeof arNameValue !== "string" || !arNameValue.trim() || arNameValue.trim().length > 180) invalid("Arabic product name is required and must be at most 180 characters");
+  if (typeof enNameValue !== "string" || !enNameValue.trim() || enNameValue.trim().length > 180) invalid("English product name is required and must be at most 180 characters");
+  if (typeof categoryValue !== "string" || !categoryValue.trim() || categoryValue.trim().length > 80) invalid("Product category is required and must be at most 80 characters");
+  if (typeof imageValue !== "string" || !imageValue.trim() || imageValue.trim().length > 2048) invalid("Product image reference is required and must be at most 2048 characters");
+  if (typeof price !== "number" || !Number.isFinite(price) || price < 0) invalid("Product price must be a finite non-negative number");
+  if (typeof points !== "number" || !Number.isFinite(points) || points < 0) invalid("Product points must be a finite non-negative number");
+
+  const arName = arNameValue.trim();
+  const enName = enNameValue.trim();
+  const category = categoryValue.trim();
+  const image = imageValue.trim();
 
   const sortOrderRaw = wrapper.product
     ? (wrapper.sort_order ?? product.sort_order ?? fallbackSortOrder)
     : (product.sort_order ?? fallbackSortOrder);
-  const sort_order = Number(sortOrderRaw);
-  if (!Number.isSafeInteger(sort_order) || sort_order < 0) {
+  const sort_order = sortOrderRaw;
+  if (typeof sort_order !== "number" || !Number.isSafeInteger(sort_order) || sort_order < 0) {
     invalid("Product sort order must be a non-negative integer");
   }
 
@@ -66,7 +75,7 @@ export function normalizeProductRow(input, fallbackSortOrder = 0) {
     price,
     points,
   };
-  if (JSON.stringify(normalizedProduct).length > MAX_PRODUCT_JSON_LENGTH) {
+  if (jsonByteLength(normalizedProduct) > MAX_PRODUCT_JSON_LENGTH) {
     invalid("Product data exceeds the 64 KB limit");
   }
 
@@ -85,7 +94,7 @@ export function normalizeProductBatch(products) {
   if (!Array.isArray(products) || products.length < 1 || products.length > MAX_PRODUCT_BATCH_SIZE) {
     invalid("Product batch must contain between 1 and 250 products");
   }
-  if (JSON.stringify(products).length > MAX_BATCH_JSON_LENGTH) {
+  if (jsonByteLength(products) > MAX_BATCH_JSON_LENGTH) {
     invalid("Product batch exceeds the 1 MB limit");
   }
 

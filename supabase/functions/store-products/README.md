@@ -34,3 +34,16 @@ The function is configured with JWT gateway verification disabled in Supabase; w
 - Runtime secrets are read from Supabase environment variables; no secret values are stored in this repository.
 - The function uses the Supabase REST API and the project's secret key server-side for privileged writes.
 - Do not deploy this recovered source until it has been reviewed against the live function and tested in a non-production environment.
+
+## Product write validation
+
+The recovered source now validates catalogue writes before sending them to Postgres:
+
+- Positive numeric safe-integer ID, matching the row ID.
+- Non-empty Arabic and English names, category, and image reference.
+- Numeric, finite, non-negative retail price and CC points.
+- Non-negative integer sort order.
+- Maximum 64 KB per product JSON payload.
+- Bulk upsert accepts 1–250 products, rejects duplicate IDs, and caps the full JSON batch at 1 MB.
+
+Invalid admin payloads return HTTP 400. The current 53-product catalogue was checked read-only and satisfies these field/type constraints. This source change is not active in the deployed Edge Function until a separate deployment is performed.
