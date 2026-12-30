@@ -157,20 +157,56 @@
         if (backButton) backButton.textContent = currentLang === 'ar' ? '← العودة للتسوق' : '← Back to shopping';
 
         if (!favoriteProducts.length) {
-            grid.innerHTML = `<div class="favorites-empty-state" style="grid-column:1/-1"><div class="favorites-empty-icon" aria-hidden="true">♡</div><h3>${currentLang === 'ar' ? 'قائمة المفضلة فارغة حالياً' : 'Your favorites list is empty'}</h3><p>${currentLang === 'ar' ? 'أضف المنتجات التي تعجبك إلى المفضلة لتجدها هنا بسهولة.' : 'Save products you like and they will appear here.'}</p><button type="button" class="favorites-back-btn" onclick="showMainShop()">${currentLang === 'ar' ? 'اكتشف المنتجات' : 'Explore products'}</button></div>`;
+            grid.innerHTML = `<div class="favorites-empty-state" style="grid-column:1/-1"><div class="favorites-empty-icon" aria-hidden="true">♡</div><h3>${currentLang === 'ar' ? 'قائمة المفضلة فارغة حالياً' : 'Your favorites list is empty'}</h3><p>${currentLang === 'ar' ? 'أضف المنتجات التي تعجبك إلى المفضلة لتجدها هنا بسهولة.' : 'Save products you like and they will appear here.'}</p><button type="button" class="favorites-back-btn" data-favorites-back>${currentLang === 'ar' ? 'اكتشف المنتجات' : 'Explore products'}</button></div>`;
+            grid.querySelector('[data-favorites-back]')?.addEventListener('click', showMainShop);
             return;
         }
 
         grid.innerHTML = favoriteProducts.map(product => {
-            const name = currentLang === 'ar' ? product.arName : product.enName;
-            const safeName = String(name || '').replace(/'/g, "\\'");
-            const img = product.img ? `<img src="${product.img}" alt="${name}" loading="lazy" onclick="goToProductDetail(${Number(product.id)})" title="${currentLang === 'ar' ? 'عرض تفاصيل المنتج' : 'View product details'}">` : `<div style="height:150px;display:flex;align-items:center;justify-content:center;font-size:35px" onclick="goToProductDetail(${Number(product.id)})">📦</div>`;
-            const qty = getProductQtyInCart(name, product.id);
+            const id = Number(product.id);
+            const name = String((currentLang === 'ar' ? product.arName : product.enName) || '');
+            const safeName = bmEscapeProductHtml(name);
+            const safeImage = bmEscapeProductHtml(bmSafeProductImageUrl(product.img));
+            const priceValue = Number(product.price);
+            const price = Number.isFinite(priceValue) && priceValue >= 0 ? priceValue : 0;
+            const pointsValue = Number(product.points);
+            const points = Number.isFinite(pointsValue) && pointsValue >= 0 ? pointsValue : 0;
+            const img = safeImage
+                ? `<img src="${safeImage}" alt="${safeName}" loading="lazy" data-product-detail="${id}" title="${currentLang === 'ar' ? 'عرض تفاصيل المنتج' : 'View product details'}">`
+                : `<div style="height:150px;display:flex;align-items:center;justify-content:center;font-size:35px" data-product-detail="${id}">📦</div>`;
+            const qty = getProductQtyInCart(name, id);
             const cartAction = qty > 0
-                ? `<button type="button" class="btn-add-cart" onclick="addToCartDirect('${safeName}', ${Number(product.price) || 0}, '${String(product.img || '').replace(/'/g, "\'")}')">${currentLang === 'ar' ? 'إضافة قطعة أخرى للسلة' : 'Add another to cart'}</button>`
-                : `<button type="button" class="btn-add-cart" onclick="addToCartDirect('${safeName}', ${Number(product.price) || 0}, '${String(product.img || '').replace(/'/g, "\'")}')">${translations[currentLang].addCartBtn}</button>`;
-            return `<article class="product-card dark:bg-gray-800 dark:border-gray-700"><div class="product-card-topline"><button type="button" class="favorite-btn is-favorite" aria-label="${currentLang === 'ar' ? 'إزالة من المفضلة' : 'Remove from favorites'}" title="${currentLang === 'ar' ? 'إزالة من المفضلة' : 'Remove from favorites'}" aria-pressed="true" onclick="toggleFavorite(${Number(product.id)})">♥</button></div>${img}<div><h3 class="dark:text-gray-200" onclick="goToProductDetail(${Number(product.id)})">${name}</h3><div class="price dark:text-emerald-400">${(Number(product.price) || 0).toFixed(2)} ${translations[currentLang].sar}</div><div class="product-points">★ ${currentLang === 'ar' ? 'النقاط' : 'Points'}: ${(Number(product.points) || 0).toFixed(3)} CC</div></div><div class="favorites-product-actions">${cartAction}<button type="button" class="favorite-remove-btn" onclick="toggleFavorite(${Number(product.id)})">${currentLang === 'ar' ? 'إزالة من المفضلة ✕' : 'Remove from favorites ✕'}</button></div></article>`;
+                ? `<div class="product-qty-stepper"><button type="button" class="stepper-btn" data-store-action="qty" data-product-id="${id}" data-next-qty="${qty - 1}">-</button><input type="text" class="stepper-input" value="${qty}" readonly aria-label="${currentLang === 'ar' ? 'الكمية في السلة' : 'Quantity in cart'}"><button type="button" class="stepper-btn" data-store-action="qty" data-product-id="${id}" data-next-qty="${qty + 1}">+</button></div>`
+                : `<button type="button" class="btn-add-cart" data-store-action="add" data-product-id="${id}">${translations[currentLang].addCartBtn}</button>`;
+            const removeLabel = currentLang === 'ar' ? 'إزالة من المفضلة' : 'Remove from favorites';
+            return `<article class="product-card dark:bg-gray-800 dark:border-gray-700"><div class="product-card-topline"><button type="button" class="favorite-btn is-favorite" aria-label="${removeLabel}" title="${removeLabel}" aria-pressed="true" data-toggle-favorite="${id}">♥</button></div>${img}<div><h3 class="dark:text-gray-200" data-product-detail="${id}">${safeName}</h3><div class="price dark:text-emerald-400">${price.toFixed(2)} ${translations[currentLang].sar}</div><div class="product-points">★ ${currentLang === 'ar' ? 'النقاط' : 'Points'}: ${points.toFixed(3)} CC</div></div><div class="favorites-product-actions">${cartAction}<button type="button" class="favorite-remove-btn" data-toggle-favorite="${id}">${currentLang === 'ar' ? 'إزالة من المفضلة ✕' : 'Remove from favorites ✕'}</button></div></article>`;
         }).join('');
+
+        grid.querySelectorAll('[data-product-detail]').forEach(element => {
+            element.addEventListener('click', () => goToProductDetail(Number(element.dataset.productDetail)));
+        });
+        grid.querySelectorAll('[data-toggle-favorite]').forEach(button => {
+            button.addEventListener('click', () => toggleFavorite(Number(button.dataset.toggleFavorite)));
+        });
+        grid.querySelectorAll('[data-store-action]').forEach(button => {
+            button.addEventListener('click', () => {
+                const id = Number(button.dataset.productId);
+                const product = favoriteProducts.find(item => Number(item.id) === id);
+                if (!product) return;
+                const name = String((currentLang === 'ar' ? product.arName : product.enName) || '');
+                const priceValue = Number(product.price);
+                const price = Number.isFinite(priceValue) && priceValue >= 0 ? priceValue : 0;
+                const image = bmSafeProductImageUrl(product.img);
+                if (button.dataset.storeAction === 'add') {
+                    addToCartDirect(name, price, image);
+                } else if (button.dataset.storeAction === 'qty') {
+                    const nextQty = Number(button.dataset.nextQty);
+                    if (Number.isSafeInteger(nextQty) && nextQty >= 0 && nextQty <= 99) {
+                        updateItemQty(name, price, image, nextQty, id);
+                    }
+                }
+            });
+        });
     }
 
     function showMainShopProducts() {
