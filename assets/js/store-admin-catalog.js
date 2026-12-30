@@ -138,7 +138,7 @@
                 ['ID', 'Arabic Name', 'English Name', 'Price', 'Category'],
                 ...products.map(p => [p.id, p.arName, p.enName, p.price, p.category])
             ];
-            const csv = '\\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\\r\\n');
+            const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
             blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
             filename = 'forever_products.csv';
         } else {
