@@ -49,7 +49,8 @@ test("sequence hardening revokes public roles and preserves service_role trigger
   const source = await readFile(new URL(oneMigration("_restrict_store_order_sequence_access.sql"), migrationDir), "utf8");
   assert.match(source, /REVOKE ALL PRIVILEGES[\s\S]*FROM anon, authenticated/);
   assert.match(source, /ALTER DEFAULT PRIVILEGES FOR ROLE postgres/);
-  assert.match(source, /ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin/);
+  assert.doesNotMatch(source, /ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin/);
+  assert.match(source, /platform-owned supabase_admin role is a superuser/);
   assert.match(source, /GRANT USAGE ON SEQUENCE public\.store_order_number_seq TO service_role/);
   assert.match(source, /has_sequence_privilege\('service_role',[\s\S]*'USAGE'\)/);
 });
