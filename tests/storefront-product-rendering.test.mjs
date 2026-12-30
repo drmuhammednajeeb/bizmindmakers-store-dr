@@ -123,3 +123,55 @@ test("renders catalogue data safely and routes cart actions through event listen
   addHandler();
   assert.deepEqual(addArgs, [addButton, maliciousName, 33, "", 9]);
 });
+
+test("renders the admin product table without injecting catalogue HTML or image schemes", async () => {
+  const adminSource = await readFile(new URL("../assets/js/store-admin-catalog.js", import.meta.url), "utf8");
+  const extractAdminFunction = name => {
+    const match = adminSource.match(new RegExp("function " + name + "\\([^)]*\\) \\{[\\s\\S]*?\\n    \\}"));
+    assert.ok(match, name + " must exist");
+    return match[0];
+  };
+  const window = {
+    location: { href: "https://store.example/", origin: "https://store.example" },
+  };
+  let html = "";
+  const tbody = { set innerHTML(value) { html = value; } };
+  const total = { textContent: "" };
+  const document = {
+    getElementById(id) {
+      if (id === "adminProductsTableBody") return tbody;
+      if (id === "adminTotalProducts") return total;
+      return null;
+    },
+  };
+  const renderer = new Function(
+    "window",
+    "document",
+    "products",
+    [
+      extractFunction("bmEscapeStoreHtml"),
+      extractFunction("bmSafeStoreImageUrl"),
+      extractAdminFunction("renderAdminProductsTable"),
+      "return renderAdminProductsTable;",
+    ].join("\\n"),
+  )(
+    window,
+    document,
+    [{
+      id: 4,
+      arName: '<svg onload="alert(1)">',
+      name: "fallback",
+      price: 12,
+      points: 0.5,
+      category: '<img src=x onerror="alert(1)">',
+      img: "javascript:alert(1)",
+    }],
+  );
+
+  renderer();
+  assert.equal(total.textContent, "1 منتج");
+  assert.ok(html.includes("&lt;svg onload=&quot;alert(1)&quot;&gt;"));
+  assert.ok(html.includes("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;"));
+  assert.ok(!html.includes("javascript:"));
+  assert.ok(html.includes('onclick="editProduct(4)"'));
+});
