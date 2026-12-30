@@ -111,8 +111,15 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const id = Number(body?.id ?? new URL(req.url).searchParams.get("id"));
     if (!Number.isSafeInteger(id) || id < 1) return json({ error: "A valid product id is required" }, 400);
-    const response = await fetch(`${url}/rest/v1/store_products?id=eq.${id}`, { method: "DELETE", headers: dbHeaders });
+    const response = await fetch(`${url}/rest/v1/store_products?id=eq.${id}`, {
+      method: "DELETE",
+      headers: { ...dbHeaders, Prefer: "return=representation" },
+    });
+    const deletedRows = response.ok ? await response.json() : null;
     if (!response.ok) return json(await response.json(), response.status);
+    if (!Array.isArray(deletedRows) || deletedRows.length === 0) {
+      return json({ error: "Product not found" }, 404);
+    }
     return json({ success: true, id });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Unexpected server error" }, 500);
