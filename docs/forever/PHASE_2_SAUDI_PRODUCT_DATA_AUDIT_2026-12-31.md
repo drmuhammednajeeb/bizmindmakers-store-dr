@@ -51,7 +51,9 @@ The full 53-row price reconciliation is not complete. The current database value
 
 ## Case Credits — critical unresolved source
 - The Saudi company policy PDF updated 20 February 2026 defines CC as product-level sales activity.
-- The same policy text surfaced in the official SAU-hosted PDF states one CC for each AED 958.00 SRP sales activity. This currency denomination is not self-evidently consistent with a Saudi storefront priced in SAR.
+- The current SAU-hosted policy (effective 20 February 2026) states one CC for each AED 958.00 SRP sales activity.
+- The previous SAU-hosted policy (June 2025) stated AED 835.75 per CC. The published threshold therefore changed between policy editions; the 2026 edition is the current source located in this audit.
+- Because the policy expresses the threshold in AED while the Saudi storefront prices are displayed in SAR, Forever Saudi/Regional Support must confirm the operational conversion/rounding basis used to generate Saudi per-item CC. The threshold alone is not a per-product CC list.
 - The official Saudi FAQ defines CC but does not expose a per-product CC table in the retrieved page.
 - Therefore the 23 zero-CC rows must not be filled using a price ratio, foreign-market CC, or a manually derived formula.
 - Required authoritative evidence: current Saudi operating-company product/CC price list or written confirmation from Forever Saudi/Regional Sales Support clarifying the applicable conversion basis and the per-item CC values.
@@ -77,7 +79,8 @@ Saudi storefront and pages:
 - https://foreverliving.com/sau/en-us/business-opportunity-faq
 
 Saudi company policy:
-- https://cdn.foreverliving.com/content/document-library/SAU/Company%20Policy-FEB2026_en.pdf
+- https://cdn.foreverliving.com/content/document-library/SAU/Company%20Policy-FEB2026_en.pdf (current; AED 958.00 per CC)
+- https://cdn.foreverliving.com/content/document-library/SAU/Company%20Policy-JUN2025_en.pdf (previous edition; AED 835.75 per CC)
 
 Cross-market identity pages (USA; not Saudi price/availability authority):
 - https://foreverliving.com/shop/usa/en-US/products/375-Vitolize-For-Women
