@@ -7,7 +7,7 @@ const names = (await readdir(migrationDir)).filter((name) => name.endsWith(".sql
 
 function oneMigration(suffix) {
   const matches = names.filter((name) => name.endsWith(suffix));
-  assert.equal(matches.length, 1, \`expected exactly one migration ending in \${suffix}\`);
+  assert.equal(matches.length, 1, "expected exactly one migration ending in " + suffix);
   return matches[0];
 }
 
