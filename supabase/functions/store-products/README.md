@@ -47,3 +47,7 @@ The recovered source now validates catalogue writes before sending them to Postg
 - Bulk upsert accepts 1–250 products, rejects duplicate IDs, and caps the full JSON batch at 1 MB.
 
 Invalid admin payloads return HTTP 400. The current 53-product catalogue was checked read-only and satisfies these field/type constraints. This source change is not active in the deployed Edge Function until a separate deployment is performed.
+
+### Concurrent product creation
+
+New products use an insert-only request. If two administrators calculate the same next ID at the same time, the first insert succeeds and the second receives HTTP 409 with a refresh-and-retry message. Existing products continue to use the upsert path. This prevents a concurrent create from silently overwriting another newly created product.
