@@ -36,8 +36,17 @@
             });
             const payload = await response.json().catch(() => ({}));
             if (!response.ok) throw new Error(payload.error || "تعذر حفظ التغيير في قاعدة البيانات");
-            await bmLoadCloudProducts();
-            return payload;
+            try {
+                await bmLoadCloudProducts();
+                return { payload, catalogueRefreshed: true, refreshError: null };
+            } catch (refreshError) {
+                console.error("تم حفظ التغيير لكن تعذر تحديث قائمة المنتجات:", refreshError);
+                return {
+                    payload,
+                    catalogueRefreshed: false,
+                    refreshError: refreshError instanceof Error ? refreshError.message : "تعذر تحديث قائمة المنتجات"
+                };
+            }
         }
 
         let bmProductsRealtimeChannel = null;
@@ -142,9 +151,15 @@
             }
 
             try {
-                await bmCloudMutation("POST", id === "" ? {action:"create", product} : {product});
+                const result = await bmCloudMutation("POST", id === "" ? {action:"create", product} : {product});
                 window.closeProductModal();
-                if (typeof showToast === "function") showToast(id !== "" ? "تم حفظ تعديل المنتج على جميع الأجهزة." : "تمت إضافة المنتج إلى قاعدة البيانات المشتركة.");
+                if (typeof showToast === "function") {
+                    if (result.catalogueRefreshed) {
+                        showToast(id !== "" ? "تم حفظ تعديل المنتج على جميع الأجهزة." : "تمت إضافة المنتج إلى قاعدة البيانات المشتركة.");
+                    } else {
+                        showToast("تم حفظ المنتج في قاعدة البيانات، لكن تعذر تحديث القائمة. أعد تحميل الصفحة.");
+                    }
+                }
             } catch (error) {
                 console.error(error);
                 alert(error.message || "فشل حفظ المنتج. لم يتم اعتماد التغيير.");
@@ -158,7 +173,7 @@
         window.deleteProduct = async function (id) {
             if (!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً من المتجر المشترك؟")) return;
             try {
-                await bmCloudMutation("DELETE", {id:Number(id)});
+                const result = await bmCloudMutation("DELETE", {id:Number(id)});
                 if (typeof favorites !== "undefined") {
                     favorites = favorites.filter(favoriteId => String(favoriteId) !== String(id));
                     window.favorites = favorites;
@@ -167,7 +182,11 @@
                 }
                 if (typeof renderAdminProductsTable === "function") renderAdminProductsTable();
                 if (typeof renderProducts === "function") renderProducts(window.products);
-                if (typeof showToast === "function") showToast("تم حذف المنتج من قاعدة البيانات المشتركة.");
+                if (typeof showToast === "function") {
+                    showToast(result.catalogueRefreshed
+                        ? "تم حذف المنتج من قاعدة البيانات المشتركة."
+                        : "تم حذف المنتج من قاعدة البيانات، لكن تعذر تحديث القائمة. أعد تحميل الصفحة.");
+                }
             } catch (error) {
                 console.error(error);
                 alert(error.message || "تعذر حذف المنتج.");
