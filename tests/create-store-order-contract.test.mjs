@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(
-  new URL("../supabase/functions/create-store-order/index.ts", import.meta.url),
+  new URL("../supabase/functions/_shared/create-store-order-handler.mjs", import.meta.url),
   "utf8",
 );
 
