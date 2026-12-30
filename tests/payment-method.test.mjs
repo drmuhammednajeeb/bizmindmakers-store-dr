@@ -1,13 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeStorePaymentMethod } from "../supabase/functions/_shared/payment-method.mjs";
+import { normalizeStorePaymentMethod, STORE_PAYMENT_FEATURES } from "../supabase/functions/_shared/payment-method.mjs";
 
 test("accepts cash on delivery", () => {
   assert.equal(normalizeStorePaymentMethod("cash"), "cash");
-});
-
-test("accepts bank transfer", () => {
-  assert.equal(normalizeStorePaymentMethod("transfer"), "transfer");
 });
 
 test("keeps legacy WhatsApp behavior when older clients omit the field", () => {
@@ -17,6 +13,15 @@ test("keeps legacy WhatsApp behavior when older clients omit the field", () => {
 
 test("normalizes case and surrounding whitespace", () => {
   assert.equal(normalizeStorePaymentMethod(" CASH "), "cash");
+});
+
+test("rejects bank transfer while the licensing feature flag is disabled", () => {
+  assert.equal(STORE_PAYMENT_FEATURES.bankTransferEnabled, false);
+  assert.equal(normalizeStorePaymentMethod("transfer"), null);
+});
+
+test("allows bank transfer only when an explicit future feature configuration enables it", () => {
+  assert.equal(normalizeStorePaymentMethod("transfer", { bankTransferEnabled: true }), "transfer");
 });
 
 test("rejects unsupported payment methods and non-string values", () => {
