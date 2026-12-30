@@ -1,12 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { normalizeStorePaymentMethod } from "../_shared/payment-method.mjs";
+import { calculateOrderLine, money, SHIPPING_FEE } from "../_shared/order-pricing.mjs";
 
 const allowedOrigins = new Set([
   "https://bizmindmakers-store-dr.vercel.app",
   "https://drmuhammednajeeb.github.io",
 ]);
-const VAT_RATE = 0.15;
-const SHIPPING_FEE = 30;
 
 const corsHeaders = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin)
@@ -27,9 +26,6 @@ function keyFromEnv(name: string): string | null {
   } catch {
     return null;
   }
-}
-function money(value: number): number {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
 Deno.serve(async (req: Request) => {
@@ -148,26 +144,22 @@ Deno.serve(async (req: Request) => {
       if (!Number.isFinite(grossUnitPrice) || grossUnitPrice < 0) {
         return out({ error: "Product price is invalid" }, 409, origin);
       }
-      const catalogLineTotal = money(grossUnitPrice * quantity);
-      const discountedUnitPrice = money(grossUnitPrice * (1 - discountPercent / 100));
-      const grossLineTotal = money(discountedUnitPrice * quantity);
-      const netLineTotal = money(grossLineTotal / (1 + VAT_RATE));
-      const lineVat = money(grossLineTotal - netLineTotal);
-      subtotal = money(subtotal + netLineTotal);
-      vatAmount = money(vatAmount + lineVat);
-      productsTotalInclVat = money(productsTotalInclVat + grossLineTotal);
-      catalogProductsTotal = money(catalogProductsTotal + catalogLineTotal);
+      const line = calculateOrderLine(grossUnitPrice, quantity, discountPercent);
+      subtotal = money(subtotal + line.netLineTotal);
+      vatAmount = money(vatAmount + line.lineVat);
+      productsTotalInclVat = money(productsTotalInclVat + line.grossLineTotal);
+      catalogProductsTotal = money(catalogProductsTotal + line.catalogLineTotal);
       items.push({
         product_id: id,
         name: String(product.arName ?? product.name ?? product.enName ?? ("Product " + id)).slice(0, 180),
         quantity,
-        catalog_unit_price_incl_vat: money(grossUnitPrice),
-        unit_price: discountedUnitPrice,
-        unit_price_incl_vat: discountedUnitPrice,
-        line_total: grossLineTotal,
-        line_total_before_vat: netLineTotal,
-        line_vat_amount: lineVat,
-        line_total_incl_vat: grossLineTotal,
+        catalog_unit_price_incl_vat: line.catalogUnitPrice,
+        unit_price: line.discountedUnitPrice,
+        unit_price_incl_vat: line.discountedUnitPrice,
+        line_total: line.grossLineTotal,
+        line_total_before_vat: line.netLineTotal,
+        line_vat_amount: line.lineVat,
+        line_total_incl_vat: line.grossLineTotal,
         points: Number.isFinite(Number(product.points)) ? Number(product.points) : 0,
       });
     }
