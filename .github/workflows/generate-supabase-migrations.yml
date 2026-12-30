@@ -45,6 +45,12 @@ jobs:
           test -n "$numbering_file"
           test -n "$sequence_file"
 
+          # These prerequisites must precede the already-applied 20261230163610 policy migration.
+          mv "$product_file" "supabase/migrations/20261230163605_create_store_products_table.sql"
+          product_file="supabase/migrations/20261230163605_create_store_products_table.sql"
+          mv "$numbering_file" "supabase/migrations/20261230163607_restore_store_order_numbering_and_rate_limit.sql"
+          numbering_file="supabase/migrations/20261230163607_restore_store_order_numbering_and_rate_limit.sql"
+
           cp "$GITHUB_WORKSPACE/supabase/migration-drafts/create_store_products_table.sql" "$product_file"
           cp "$GITHUB_WORKSPACE/supabase/migration-drafts/restore_store_order_numbering_and_rate_limit.sql" "$numbering_file"
           cp "$GITHUB_WORKSPACE/supabase/security/revoke_store_order_sequence_access.sql" "$sequence_file"
