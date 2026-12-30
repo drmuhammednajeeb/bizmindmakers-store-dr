@@ -44,14 +44,45 @@
     // استدعاء دالة التحميل فور فتح الصفحة
     window.addEventListener('DOMContentLoaded', loadCustomColors);
 
-    // وظيفة نسخ رقم العضوية مع إشعار نجاح النسخ
-    function copySponsorCode() {
-        const code = document.getElementById('sponsorCodeText').innerText;
-        navigator.clipboard.writeText(code).then(() => {
+    // Clipboard helper with a fallback for browsers or contexts without Clipboard API access.
+    async function bmCopyText(value) {
+        const text = String(value == null ? '' : value);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (_) {
+                // Continue with the compatibility fallback below.
+            }
+        }
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        field.style.pointerEvents = 'none';
+        document.body.appendChild(field);
+        field.select();
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } finally {
+            field.remove();
+        }
+        if (!copied) throw new Error('نسخ النص غير مدعوم في هذا المتصفح.');
+        return true;
+    }
+
+    // Copy sponsor number and report both success and failure to the user.
+    async function copySponsorCode() {
+        const code = document.getElementById('sponsorCodeText')?.innerText || '';
+        try {
+            await bmCopyText(code);
             showToast(currentLang === 'ar' ? 'تم نسخ رقم العضوية بنجاح!' : 'Sponsor code copied successfully!');
-        }).catch(err => {
-            console.error('Failed to copy text: ', err);
-        });
+        } catch (error) {
+            console.error('Failed to copy sponsor code:', error);
+            showToast(currentLang === 'ar' ? 'تعذر نسخ رقم العضوية. حاول مرة أخرى.' : 'Could not copy the sponsor code. Please try again.');
+        }
     }
 
 
