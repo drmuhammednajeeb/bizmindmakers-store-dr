@@ -29,11 +29,11 @@ export function normalizeProductRow(input, fallbackSortOrder = 0) {
 
   const product = /** @type {Record<string, any>} */ (candidate);
   const rawId = wrapper.product ? (wrapper.id ?? product.id) : product.id;
-  const id = Number(rawId);
-  if (!Number.isSafeInteger(id) || id < 1) {
+  const id = rawId;
+  if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 1) {
     invalid("Every product must have a positive integer id");
   }
-  if (product.id != null && Number(product.id) !== id) {
+  if (product.id != null && (typeof product.id !== "number" || product.id !== id)) {
     invalid("Product id must match its catalogue row id");
   }
 
@@ -59,8 +59,8 @@ export function normalizeProductRow(input, fallbackSortOrder = 0) {
   const sortOrderRaw = wrapper.product
     ? (wrapper.sort_order ?? product.sort_order ?? fallbackSortOrder)
     : (product.sort_order ?? fallbackSortOrder);
-  const sort_order = Number(sortOrderRaw);
-  if (!Number.isSafeInteger(sort_order) || sort_order < 0) {
+  const sort_order = sortOrderRaw;
+  if (typeof sort_order !== "number" || !Number.isSafeInteger(sort_order) || sort_order < 0) {
     invalid("Product sort order must be a non-negative integer");
   }
 
