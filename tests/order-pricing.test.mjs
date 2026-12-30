@@ -38,9 +38,13 @@ test("shipping remains a fixed fee outside product VAT", () => {
   assert.equal(finalTotal, 145);
 });
 
-test("rounding is stable to two decimal places", () => {
+test("rounding is stable and preserves the existing line-level rounding order", () => {
   assert.equal(money(1.005), 1.01);
   assert.equal(money(10.999), 11);
+  const line = calculateOrderLine(1.005, 3, 0);
+  assert.equal(line.catalogUnitPrice, 1.01);
+  assert.equal(line.catalogLineTotal, 3.02);
+  assert.equal(line.discountedUnitPrice, 1.01);
 });
 
 test("rejects invalid price, quantity, and unsupported discount values", () => {
