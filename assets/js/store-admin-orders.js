@@ -287,16 +287,19 @@
                     select.addEventListener('change', async () => {
                         const order = orders[Number(select.dataset.bmStatusIndex)];
                         if (!order) return;
+                        const nextStatus = select.value;
                         select.disabled = true;
-                        const { error } = await bmSupabase.from('store_orders').update({status:select.value}).eq('id',order.centralId);
-                        select.disabled = false;
-                        if (error) {
-                            alert('تعذر تحديث حالة الطلب في قاعدة البيانات: ' + error.message);
-                            bmRenderOrders();
-                            return;
+                        try {
+                            const { error } = await bmSupabase.from('store_orders').update({status:nextStatus}).eq('id',order.centralId);
+                            if (error) throw error;
+                            if (typeof showToast === 'function') showToast('تم تحديث حالة الطلب المركزية.');
+                            await bmRenderOrders();
+                        } catch (error) {
+                            alert('تعذر تحديث حالة الطلب في قاعدة البيانات: ' + (error.message || 'خطأ غير معروف'));
+                            await bmRenderOrders();
+                        } finally {
+                            select.disabled = false;
                         }
-                        if (typeof showToast === 'function') showToast('تم تحديث حالة الطلب المركزية.');
-                        bmRenderOrders();
                     });
                 });
                 host.querySelectorAll('[data-bm-copy-order]').forEach(button => {
@@ -1071,8 +1074,11 @@
 
         // Admin sign-in modal with Supabase password recovery.
         let bmAdminLoginModalReady = false;
+        // Keep the active Promise resolver current when the login modal is reopened.
+        let bmAdminLoginResolve = null;
         function bmShowAdminLogin() {
             return new Promise((resolve) => {
+                bmAdminLoginResolve = resolve;
                 if (!bmAdminLoginModalReady) {
                     const modal = document.createElement("div");
                     modal.id = "bmAdminLoginModal";
@@ -1094,7 +1100,12 @@
                     const form = document.getElementById("bmAdminLoginForm");
                     const message = document.getElementById("bmAdminLoginMessage");
                     const submit = document.getElementById("bmAdminLoginSubmit");
-                    const close = (value) => { modal.style.display = "none"; resolve(value); };
+                    const close = (value) => {
+                        modal.style.display = "none";
+                        const settle = bmAdminLoginResolve;
+                        bmAdminLoginResolve = null;
+                        if (typeof settle === "function") settle(value);
+                    };
                     form.addEventListener("submit", async (event) => {
                         event.preventDefault();
                         submit.disabled = true;
