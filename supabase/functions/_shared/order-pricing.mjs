@@ -27,8 +27,8 @@ export function calculateOrderLine(grossUnitPrice, quantity, discountPercent = 0
   }
 
   const catalogUnitPrice = money(grossUnitPrice);
-  const catalogLineTotal = money(catalogUnitPrice * quantity);
-  const discountedUnitPrice = money(catalogUnitPrice * (1 - discountPercent / 100));
+  const catalogLineTotal = money(grossUnitPrice * quantity);
+  const discountedUnitPrice = money(grossUnitPrice * (1 - discountPercent / 100));
   const grossLineTotal = money(discountedUnitPrice * quantity);
   const netLineTotal = money(grossLineTotal / (1 + VAT_RATE));
   const lineVat = money(grossLineTotal - netLineTotal);
