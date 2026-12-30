@@ -24,5 +24,6 @@ test("sequence remediation verifies the resulting grants and runs transactionall
   assert.match(sql, /\bBEGIN;/);
   assert.match(sql, /RAISE EXCEPTION 'anon still has privileges/);
   assert.match(sql, /RAISE EXCEPTION 'authenticated still has privileges/);
+  assert.match(sql, /postgres default sequence privileges still include anon or authenticated/);
   assert.match(sql, /COMMIT;\s*$/);
 });
