@@ -8,8 +8,8 @@ The trigger function `public.bm_enforce_order_limits_and_number()` is `SECURITY 
 
 The reviewed remediation is in [revoke_store_order_sequence_access.sql](./revoke_store_order_sequence_access.sql). It:
 - Revokes all sequence privileges from `anon` and `authenticated`.
-- Removes those grants from future sequences created by `postgres` in `public`.
+- Removes those grants from future sequences created by `postgres` and `supabase_admin` in `public`.
 - Verifies that both API roles have no remaining sequence privileges.
-- Verifies that `service_role` retains `USAGE`.
+- Explicitly grants and verifies that `service_role` retains `USAGE`.
 
 **This is a reviewed SQL remediation script, not an applied migration.** It has not been executed against the live project. Convert it into a numbered Supabase migration using the Supabase CLI, test it on a disposable database, and only then schedule production application.
