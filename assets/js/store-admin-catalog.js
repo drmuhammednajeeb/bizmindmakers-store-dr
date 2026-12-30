@@ -121,30 +121,37 @@
     }
 
 
-    // نظام تصدير البيانات (CSV و JSON)
+    // Export product catalog with valid CSV quoting and spreadsheet formula protection.
     function exportData(type) {
+        let blob;
+        let filename;
         if (type === 'json') {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(products, null, 2));
-            const dlAnchor = document.createElement('a');
-            dlAnchor.setAttribute("href", dataStr);
-            dlAnchor.setAttribute("download", "forever_products.json");
-            document.body.appendChild(dlAnchor);
-            dlAnchor.click();
-            dlAnchor.remove();
-            showToast("تم تصدير ملف JSON بنجاح!");
+            blob = new Blob([JSON.stringify(products, null, 2)], {type: 'application/json;charset=utf-8'});
+            filename = 'forever_products.json';
         } else if (type === 'csv') {
-            let csvContent = "data:text/csv;charset=utf-8,ID,Arabic Name,English Name,Price,Category\n";
-            products.forEach(p => {
-                csvContent += `${p.id},"${p.arName}","${p.enName}",${p.price},${p.category}\n`;
-            });
-            const encodedUri = encodeURI(csvContent);
-            const dlAnchor = document.createElement('a');
-            dlAnchor.setAttribute("href", encodedUri);
-            dlAnchor.setAttribute("download", "forever_products.csv");
-            document.body.appendChild(dlAnchor);
-            dlAnchor.click();
-            dlAnchor.remove();
-            showToast("تم تصدير ملف CSV بنجاح!");
+            const csvCell = value => {
+                let cell = String(value == null ? '' : value);
+                if (/^\\s*[=+\\-@]/.test(cell)) cell = "'" + cell;
+                return '"' + cell.replace(/"/g, '""') + '"';
+            };
+            const rows = [
+                ['ID', 'Arabic Name', 'English Name', 'Price', 'Category'],
+                ...products.map(p => [p.id, p.arName, p.enName, p.price, p.category])
+            ];
+            const csv = '\\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\\r\\n');
+            blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+            filename = 'forever_products.csv';
+        } else {
+            return;
         }
-    }
 
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(type === 'csv' ? 'تم تصدير ملف CSV بنجاح!' : 'تم تصدير ملف JSON بنجاح!');
+    }
