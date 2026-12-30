@@ -1,23 +1,36 @@
     // إدارة محتوى المنتجات (CMS) في لوحة التحكم
     function renderAdminProductsTable() {
         const tbody = document.getElementById('adminProductsTableBody');
-        document.getElementById('adminTotalProducts').textContent = products.length + " منتج";
-        let html = '';
-        products.forEach(p => {
-            html += `
-                    <tr class="border-b dark:border-gray-700">
-                        <td class="p-3"><img src="${p.img}" class="w-10 h-10 object-contain bg-white rounded border"></td>
-                        <td class="p-3 font-bold">${p.arName}</td>
-                        <td class="p-3">${Number(p.price).toFixed(2)} ر.س</td>
-                        <td class="p-3 font-bold">${Number(p.points) || 0}</td>
-                        <td class="p-3">${p.category}</td>
-                        <td class="p-3 flex gap-2">
-                            <button onclick="editProduct(${p.id})" class="bg-blue-100 text-blue-600 px-2.5 py-1 rounded font-bold text-xs">تعديل</button>
-                            <button onclick="deleteProduct(${p.id})" class="bg-red-100 text-red-600 px-2.5 py-1 rounded font-bold text-xs">حذف</button>
-                        </td>
-                    </tr>
-                `;
-        });
+        const total = document.getElementById('adminTotalProducts');
+        if (!tbody) return;
+        if (total) total.textContent = products.length + " منتج";
+        const html = products.map(p => {
+            const id = Number(p.id);
+            if (!Number.isSafeInteger(id) || id < 1) return '';
+            const name = bmEscapeStoreHtml(p.arName || p.name || '');
+            const imageUrl = bmEscapeStoreHtml(bmSafeStoreImageUrl(p.img || p.image || ''));
+            const priceValue = Number(p.price);
+            const price = Number.isFinite(priceValue) && priceValue >= 0 ? priceValue : 0;
+            const pointsValue = Number(p.points);
+            const points = Number.isFinite(pointsValue) && pointsValue >= 0 ? pointsValue : 0;
+            const category = bmEscapeStoreHtml(p.category || '');
+            const image = imageUrl
+                ? `<img src="${imageUrl}" class="w-10 h-10 object-contain bg-white rounded border" alt="${name}" loading="lazy">`
+                : '<span class="w-10 h-10 inline-flex items-center justify-center bg-white rounded border" aria-label="لا توجد صورة">📦</span>';
+            return `
+                <tr class="border-b dark:border-gray-700">
+                    <td class="p-3">${image}</td>
+                    <td class="p-3 font-bold">${name}</td>
+                    <td class="p-3">${price.toFixed(2)} ر.س</td>
+                    <td class="p-3 font-bold">${points.toFixed(3)}</td>
+                    <td class="p-3">${category}</td>
+                    <td class="p-3 flex gap-2">
+                        <button type="button" onclick="editProduct(${id})" class="bg-blue-100 text-blue-600 px-2.5 py-1 rounded font-bold text-xs">تعديل</button>
+                        <button type="button" onclick="deleteProduct(${id})" class="bg-red-100 text-red-600 px-2.5 py-1 rounded font-bold text-xs">حذف</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
         tbody.innerHTML = html;
     }
 
