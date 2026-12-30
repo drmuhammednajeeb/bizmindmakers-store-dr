@@ -371,13 +371,17 @@
         if (!cartCount || !cartTableContainer || !cartTotal || !checkoutBtn) return;
 
         let totalCount = 0;
-        let subtotalWithVat = 0; // المجموع الشامل للضريبة (كما يظهر للعميل)
+        let subtotalWithVat = 0;
 
-        if (cart.length === 0) {
-            cartTableContainer.innerHTML = `<p style="text-align: center; color: #888; padding: 35px;">${t.cartEmpty}</p>`;
+        if (!Array.isArray(cart) || cart.length === 0) {
+            cartTableContainer.textContent = '';
+            const emptyMessage = document.createElement('p');
+            emptyMessage.style.cssText = 'text-align:center;color:#888;padding:35px;';
+            emptyMessage.textContent = t.cartEmpty;
+            cartTableContainer.appendChild(emptyMessage);
             checkoutBtn.style.display = 'none';
             cartCount.textContent = '0';
-            cartTotal.innerHTML = `${t.total}: 0.00 ${t.sar}`;
+            cartTotal.textContent = t.total + ': 0.00 ' + t.sar;
             return;
         }
 
@@ -385,82 +389,103 @@
         <table class="cart-table dark:text-gray-200">
             <thead>
                 <tr>
-                    <th>${t.thProduct}</th>
-                    <th>${t.thPrice}</th>
-                    <th>${t.thQty}</th>
-                    <th>${t.thTotal}</th>
-                    <th>${t.thAction}</th>
+                    <th>${bmEscapeStoreHtml(t.thProduct)}</th>
+                    <th>${bmEscapeStoreHtml(t.thPrice)}</th>
+                    <th>${bmEscapeStoreHtml(t.thQty)}</th>
+                    <th>${bmEscapeStoreHtml(t.thTotal)}</th>
+                    <th>${bmEscapeStoreHtml(t.thAction)}</th>
                 </tr>
             </thead>
-            <tbody>
-    `;
+            <tbody>`;
 
         cart.forEach((item, index) => {
-            totalCount += item.qty;
-            let itemTotal = item.price * item.qty;
+            const name = String(item?.name == null ? '' : item.name);
+            const safeName = bmEscapeStoreHtml(name);
+            const priceValue = Number(item?.price);
+            const price = Number.isFinite(priceValue) && priceValue >= 0 ? priceValue : 0;
+            const qtyValue = Number(item?.qty);
+            const qty = Number.isSafeInteger(qtyValue) && qtyValue > 0 ? Math.min(qtyValue, 99) : 1;
+            const itemTotal = price * qty;
+            const imageUrl = bmSafeStoreImageUrl(item?.img);
+            const safeImage = bmEscapeStoreHtml(imageUrl);
+            totalCount += qty;
             subtotalWithVat += itemTotal;
 
-            const safeName = item.name.replace(/'/g, "\\'");
-            const imgTag = item.img ? `<img src="${item.img}" class="cart-product-img" alt="${item.name}">` : `<div style="width:45px;height:45px;display:flex;align-items:center;justify-content:center;background:#eee;border-radius:6px;font-size:20px;">📦</div>`;
+            const imgTag = safeImage
+                ? `<img src="${safeImage}" class="cart-product-img" alt="${safeName}" loading="lazy">`
+                : '<div style="width:45px;height:45px;display:flex;align-items:center;justify-content:center;background:#eee;border-radius:6px;font-size:20px;">📦</div>';
 
             tableHtml += `
             <tr>
                 <td>
                     <div class="cart-product-cell">
                         ${imgTag}
-                        <b>${item.name}</b>
+                        <b>${safeName}</b>
                     </div>
                 </td>
-                <td>${item.price} ${t.sar}</td>
+                <td>${price.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</td>
                 <td>
                     <div class="cart-table-stepper dark:bg-gray-700 dark:border-gray-600">
-                        <button onclick="updateItemQty('${safeName}', ${item.price}, '${item.img}', ${item.qty - 1}, ${Number(item.product_id) || 'null'})">-</button>
-                        <span>${item.qty}</span>
-                        <button onclick="updateItemQty('${safeName}', ${item.price}, '${item.img}', ${item.qty + 1}, ${Number(item.product_id) || 'null'})">+</button>
+                        <button type="button" data-cart-action="qty" data-cart-index="${index}" data-next-qty="${Math.max(0, qty - 1)}" aria-label="تقليل الكمية">-</button>
+                        <span>${qty}</span>
+                        <button type="button" data-cart-action="qty" data-cart-index="${index}" data-next-qty="${Math.min(99, qty + 1)}" ${qty >= 99 ? 'disabled' : ''} aria-label="زيادة الكمية">+</button>
                     </div>
                 </td>
-                <td><b>${itemTotal.toFixed(2)} ${t.sar}</b></td>
-                <td><button class="btn-remove" onclick="removeFromCart(${index})">${t.deleteBtn}</button></td>
-            </tr>
-        `;
+                <td><b>${itemTotal.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</b></td>
+                <td><button type="button" class="btn-remove" data-cart-action="remove" data-cart-index="${index}">${bmEscapeStoreHtml(t.deleteBtn)}</button></td>
+            </tr>`;
         });
 
-        tableHtml += `</tbody></table>`;
+        tableHtml += '</tbody></table>';
         cartTableContainer.innerHTML = tableHtml;
         checkoutBtn.style.display = 'block';
 
-        // استخراج قيمة المنتج الصافية وقيمة الضريبة المضمنة (15%)
+        cartTableContainer.querySelectorAll('[data-cart-action]').forEach(button => {
+            button.addEventListener('click', () => {
+                const index = Number(button.dataset.cartIndex);
+                if (!Number.isSafeInteger(index) || index < 0 || index >= cart.length) return;
+                if (button.dataset.cartAction === 'remove') {
+                    removeFromCart(index);
+                    return;
+                }
+                if (button.dataset.cartAction === 'qty') {
+                    const nextQty = Number(button.dataset.nextQty);
+                    if (!Number.isSafeInteger(nextQty) || nextQty < 0 || nextQty > 99) return;
+                    const item = cart[index];
+                    updateItemQty(
+                        String(item.name == null ? '' : item.name),
+                        Number(item.price) || 0,
+                        bmSafeStoreImageUrl(item.img),
+                        nextQty,
+                        Number(item.product_id) || null
+                    );
+                }
+            });
+        });
+
         const netSubtotal = subtotalWithVat / 1.15;
         const vatAmount = subtotalWithVat - netSubtotal;
-
-        // رسوم الشحن الثابتة (30 ريال)
         const shippingFee = subtotalWithVat > 0 ? 30 : 0;
-
-        // المجموع الإجمالي النهائي (المجموع شامل الضريبة + رسوم الشحن)
         const finalTotal = subtotalWithVat + shippingFee;
 
-        // تحديث تفاصيل الأسعار في واجهة السلة بشكل واضح ومفصل
         if (currentLang === 'ar') {
             cartTotal.innerHTML = `
-            <div style="font-size: 13px; color: #;">قيمة المنتجات قبل الضريبة: ${netSubtotal.toFixed(2)} ${t.sar}</div>
-            <div style="font-size: 13px; color: #;">ضريبة القيمة المضافة (15% مشمولة): ${vatAmount.toFixed(2)} ${t.sar}</div>
-            <div style="font-size: 13px; color: #;">قيمة المنتجات بعد الضريبة: ${subtotalWithVat.toFixed(2)} ${t.sar}</div>
-            <div style="font-size: 13px; color: #;">رسوم الشحن الثابتة (غير خاضعة للضريبة): ${shippingFee.toFixed(2)} ${t.sar}</div>
-            <div style="font-size: 16px; font-weight: 800; color: #e74c3c; margin-top: 8px;">الإجمالي النهائي: ${finalTotal.toFixed(2)} ${t.sar}</div>
-        `;
+            <div style="font-size:13px;">قيمة المنتجات قبل الضريبة: ${netSubtotal.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
+            <div style="font-size:13px;">ضريبة القيمة المضافة (15% مشمولة): ${vatAmount.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
+            <div style="font-size:13px;">قيمة المنتجات بعد الضريبة: ${subtotalWithVat.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
+            <div style="font-size:13px;">رسوم الشحن الثابتة (غير خاضعة للضريبة): ${shippingFee.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
+            <div style="font-size:16px;font-weight:800;color:#e74c3c;margin-top:8px;">الإجمالي النهائي: ${finalTotal.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>`;
         } else {
             cartTotal.innerHTML = `
-            <div style="font-size: 13px; color: #;">Products before VAT: ${netSubtotal.toFixed(2)} ${t.sar}</div>
-            <div style="font-size: 13px; color: #;">VAT (15% included): ${vatAmount.toFixed(2)} ${t.sar}</div>
-            <div style="font-size: 13px; color: #;">Products including VAT: ${subtotalWithVat.toFixed(2)} ${t.sar}</div>
-            <div style="font-size: 13px; color: #;">Fixed shipping (not subject to VAT): ${shippingFee.toFixed(2)} ${t.sar}</div>
-            <div style="font-size: 16px; font-weight: 800; color: #e74c3c; margin-top: 8px;">Final Total: ${finalTotal.toFixed(2)} ${t.sar}</div>
-        `;
+            <div style="font-size:13px;">Products before VAT: ${netSubtotal.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
+            <div style="font-size:13px;">VAT (15% included): ${vatAmount.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
+            <div style="font-size:13px;">Products including VAT: ${subtotalWithVat.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
+            <div style="font-size:13px;">Fixed shipping (not subject to VAT): ${shippingFee.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
+            <div style="font-size:16px;font-weight:800;color:#e74c3c;margin-top:8px;">Final Total: ${finalTotal.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>`;
         }
 
-        // Keep checkout in the central order flow; WhatsApp is generated only after the order is saved.
         checkoutBtn.textContent = t.whatsappCheckout;
-        cartCount.textContent = totalCount;
+        cartCount.textContent = String(totalCount);
     }
 
 
