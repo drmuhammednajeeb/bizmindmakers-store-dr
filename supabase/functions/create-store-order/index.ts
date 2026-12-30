@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { normalizeStorePaymentMethod } from "../_shared/payment-method.mjs";
 import { calculateOrderLine, money, SHIPPING_FEE } from "../_shared/order-pricing.mjs";
 import { normalizeIdempotencyKey, serializeDuplicateOrder } from "../_shared/order-idempotency.mjs";
+import { normalizeOrderCart } from "../_shared/order-cart.mjs";
 
 const allowedOrigins = new Set([
   "https://bizmindmakers-store-dr.vercel.app",
@@ -65,19 +66,11 @@ Deno.serve(async (req: Request) => {
     const paymentMethod = normalizeStorePaymentMethod(body?.payment_method);
     if (!paymentMethod) return out({ error: "Please select a valid payment method" }, 400, origin);
 
-    const rawItems = body?.items;
-    if (!Array.isArray(rawItems) || rawItems.length < 1 || rawItems.length > 50) {
-      return out({ error: "Invalid cart items" }, 400, origin);
-    }
-    const cart = new Map<number, number>();
-    for (const item of rawItems) {
-      const id = Number(item.product_id ?? item.productId ?? item.id);
-      const qty = Number(item.quantity ?? item.qty);
-      if (!Number.isSafeInteger(id) || id < 1 || !Number.isSafeInteger(qty) || qty < 1 || qty > 99) {
-        return out({ error: "Invalid product id or quantity" }, 400, origin);
-      }
-      cart.set(id, (cart.get(id) ?? 0) + qty);
-      if (cart.get(id)! > 99) return out({ error: "Quantity limit exceeded" }, 400, origin);
+    let cart: Map<number, number>;
+    try {
+      cart = normalizeOrderCart(body?.items);
+    } catch (error) {
+      return out({ error: error instanceof Error ? error.message : "Invalid cart items" }, 400, origin);
     }
 
     const dbHeaders = {
