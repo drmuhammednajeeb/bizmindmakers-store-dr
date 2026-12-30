@@ -29,6 +29,7 @@ jobs:
           cd "$workdir"
           supabase init
           supabase migration new create_store_products_table
+          sleep 2
           supabase migration new restrict_store_order_sequence_access
 
           product_file="$(find supabase/migrations -maxdepth 1 -type f -name '*_create_store_products_table.sql' -print -quit)"
