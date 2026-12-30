@@ -20,7 +20,7 @@ const corsHeaders = (origin) => ({
 const out = (data, status = 200, origin = null) =>
   new Response(JSON.stringify(data), { status, headers: corsHeaders(origin) });
 
-function keyFromEnv(name) {
+function keyFromEnv(name, env) {
   try {
     const value = JSON.parse(env(name) ?? "{}").default;
     return typeof value === "string" ? value : null;
@@ -42,8 +42,8 @@ export function createStoreOrderHandler({ env, fetchImpl = fetch, logger = conso
   if (origin && !allowedOrigins.has(origin)) return out({ error: "Origin not allowed" }, 403, origin);
 
   const url = env("SUPABASE_URL");
-  const publicKey = keyFromEnv("SUPABASE_PUBLISHABLE_KEYS");
-  const secretKey = keyFromEnv("SUPABASE_SECRET_KEYS");
+  const publicKey = keyFromEnv("SUPABASE_PUBLISHABLE_KEYS", env);
+  const secretKey = keyFromEnv("SUPABASE_SECRET_KEYS", env);
   if (!url || !publicKey || !secretKey) return out({ error: "Server configuration error" }, 500, origin);
   if (req.headers.get("apikey") !== publicKey) return out({ error: "Invalid API key" }, 401, origin);
 
