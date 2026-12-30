@@ -30,3 +30,7 @@ Do not infer that the absence of a create-table migration means the live table i
 ## Safe next step
 
 Before creating a new baseline migration for `store_products`, generate and review it using the Supabase CLI against a clean development project. Confirm the exact grants, RLS policies, and data bootstrap strategy first. No database schema or data was changed during this inspection.
+
+## Edge Function deployment state
+
+See [functions/DEPLOYMENT_STATUS.md](./functions/DEPLOYMENT_STATUS.md) for the read-only live version inventory and source-drift checklist recorded on 2026-12-30.
