@@ -35,6 +35,9 @@ test("store-products supports both single and bulk upserts", () => {
 test("store-products deletes only a validated positive product id", () => {
   assert.match(source, /Number\.isSafeInteger\(id\) \|\| id < 1/);
   assert.match(source, /method: "DELETE"/);
+  assert.match(source, /Prefer: "return=representation"/);
+  assert.match(source, /Product not found/);
+  assert.match(source, /deletedRows\.length === 0/);
 });
 
 
