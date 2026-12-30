@@ -25,6 +25,13 @@ jobs:
         run: node tools/build-html.mjs --check
       - name: Validate JavaScript syntax
         run: for file in assets/js/*.js; do node --check "$file"; done
+      - name: Set up Deno for Supabase Edge Function checks
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.10
+          cache: true
+      - name: Type-check Supabase Edge Functions
+        run: deno check --no-lock supabase/functions/store-products/index.ts supabase/functions/create-store-order/index.ts
       - name: Run unit tests
         run: node --test tests/*.test.mjs
 
