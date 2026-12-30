@@ -9,7 +9,7 @@ import { money } from "./order-pricing.mjs";
 export function normalizeIdempotencyKey(headerValue, bodyValue) {
   const value = headerValue ?? bodyValue ?? "";
   if (value === "") return "";
-  if (typeof value !== "string" || !/^[\\w.:-]{8,120}$/.test(value)) {
+  if (typeof value !== "string" || !/^[\w.:-]{8,120}$/.test(value)) {
     throw new TypeError("Invalid idempotency key");
   }
   return value;
