@@ -1,0 +1,99 @@
+export const MAX_PRODUCT_BATCH_SIZE = 250;
+export const MAX_PRODUCT_JSON_LENGTH = 65_536;
+export const MAX_BATCH_JSON_LENGTH = 1_000_000;
+
+function invalid(message) {
+  throw new TypeError(message);
+}
+
+/**
+ * Validates and normalizes one product row before it is written to Postgres.
+ * Accepts either a product object or a { id, product, sort_order } wrapper.
+ * @param {unknown} input
+ * @param {number} fallbackSortOrder
+ */
+export function normalizeProductRow(input, fallbackSortOrder = 0) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    invalid("Product must be an object");
+  }
+
+  const wrapper = /** @type {Record<string, any>} */ (input);
+  const candidate = wrapper.product ?? wrapper;
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+    invalid("Product payload must be an object");
+  }
+
+  const product = /** @type {Record<string, any>} */ (candidate);
+  const rawId = wrapper.product ? (wrapper.id ?? product.id) : product.id;
+  const id = Number(rawId);
+  if (!Number.isSafeInteger(id) || id < 1) {
+    invalid("Every product must have a positive integer id");
+  }
+  if (product.id != null && Number(product.id) !== id) {
+    invalid("Product id must match its catalogue row id");
+  }
+
+  const arName = String(product.arName ?? product.name ?? "").trim();
+  const enName = String(product.enName ?? "").trim();
+  const category = String(product.category ?? "").trim();
+  const image = String(product.img ?? product.image ?? "").trim();
+  const price = Number(product.price);
+  const points = Number(product.points);
+
+  if (!arName || arName.length > 180) invalid("Arabic product name is required and must be at most 180 characters");
+  if (!enName || enName.length > 180) invalid("English product name is required and must be at most 180 characters");
+  if (!category || category.length > 80) invalid("Product category is required and must be at most 80 characters");
+  if (!image || image.length > 2048) invalid("Product image reference is required and must be at most 2048 characters");
+  if (!Number.isFinite(price) || price < 0) invalid("Product price must be a finite non-negative number");
+  if (!Number.isFinite(points) || points < 0) invalid("Product points must be a finite non-negative number");
+
+  const sortOrderRaw = wrapper.product
+    ? (wrapper.sort_order ?? product.sort_order ?? fallbackSortOrder)
+    : (product.sort_order ?? fallbackSortOrder);
+  const sort_order = Number(sortOrderRaw);
+  if (!Number.isSafeInteger(sort_order) || sort_order < 0) {
+    invalid("Product sort order must be a non-negative integer");
+  }
+
+  const normalizedProduct = {
+    ...product,
+    id,
+    arName,
+    name: String(product.name ?? arName),
+    enName,
+    category,
+    img: image,
+    price,
+    points,
+  };
+  if (JSON.stringify(normalizedProduct).length > MAX_PRODUCT_JSON_LENGTH) {
+    invalid("Product data exceeds the 64 KB limit");
+  }
+
+  return {
+    id,
+    product: normalizedProduct,
+    sort_order,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+/**
+ * @param {unknown} products
+ */
+export function normalizeProductBatch(products) {
+  if (!Array.isArray(products) || products.length < 1 || products.length > MAX_PRODUCT_BATCH_SIZE) {
+    invalid("Product batch must contain between 1 and 250 products");
+  }
+  if (JSON.stringify(products).length > MAX_BATCH_JSON_LENGTH) {
+    invalid("Product batch exceeds the 1 MB limit");
+  }
+
+  const rows = products.map((item, index) => normalizeProductRow(item, index));
+  const ids = new Set();
+  for (const row of rows) {
+    if (ids.has(row.id)) invalid("Product batch contains duplicate product ids");
+    ids.add(row.id);
+  }
+  return rows;
+}
