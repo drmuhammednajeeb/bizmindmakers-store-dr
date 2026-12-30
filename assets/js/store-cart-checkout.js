@@ -1,10 +1,21 @@
 
-    function getProductInCart(productName) {
-        return cart.find(i => i.name === productName);
+    function getProductInCart(productName, productId = null) {
+        const id = Number(productId);
+        if (Number.isSafeInteger(id) && id > 0) {
+            const byId = cart.find(item => Number(item.product_id) === id);
+            if (byId) return byId;
+            const legacy = cart.find(item => !item.product_id && item.name === productName);
+            if (legacy) {
+                legacy.product_id = id;
+                return legacy;
+            }
+            return undefined;
+        }
+        return cart.find(item => item.name === productName);
     }
 
-    function getProductQtyInCart(productName) {
-        const item = getProductInCart(productName);
+    function getProductQtyInCart(productName, productId = null) {
+        const item = getProductInCart(productName, productId);
         return item ? item.qty : 0;
     }
 
@@ -45,17 +56,17 @@
             const safeName = name.replace(/'/g, "\\'");
             const imgTag = p.img ? `<img src="${p.img}" alt="${name}" loading="lazy" onclick="goToProductDetail(${p.id})" title="عرض تفاصيل المنتج">` : `<div style="height:150px; display:flex; align-items:center; justify-content:center; background:#f0f4f8; border-radius:8px; font-size:35px; margin-bottom:12px; cursor:pointer;" onclick="goToProductDetail(${p.id})">📦</div>`;
 
-            const qtyInCart = getProductQtyInCart(name);
+            const qtyInCart = getProductQtyInCart(name, p.id);
 
             let actionArea = '';
             if (qtyInCart === 0) {
-                actionArea = `<button class="btn-add-cart" id="btn-add-${p.id}" onclick="addToCartDirectWithFlash(this, '${safeName}', ${p.price}, '${p.img}')">${t.addCartBtn}</button>`;
+                actionArea = `<button class="btn-add-cart" id="btn-add-${p.id}" onclick="addToCartDirectWithFlash(this, '${safeName}', ${p.price}, '${p.img}', ${Number(p.id)})">${t.addCartBtn}</button>`;
             } else {
                 actionArea = `
                         <div class="product-qty-stepper">
-                            <button class="stepper-btn" onclick="updateItemQty('${safeName}', ${p.price}, '${p.img}', ${qtyInCart - 1})">-</button>
+                            <button class="stepper-btn" onclick="updateItemQty('${safeName}', ${p.price}, '${p.img}', ${qtyInCart - 1}, ${Number(p.id)})">-</button>
                             <input type="text" class="stepper-input" value="${qtyInCart}" readonly>
-                            <button class="stepper-btn" onclick="updateItemQty('${safeName}', ${p.price}, '${p.img}', ${qtyInCart + 1})">+</button>
+                            <button class="stepper-btn" onclick="updateItemQty('${safeName}', ${p.price}, '${p.img}', ${qtyInCart + 1}, ${Number(p.id)})">+</button>
                         </div>
                     `;
             }
@@ -103,41 +114,47 @@
         if (favoritesPage && favoritesPage.classList.contains('active')) renderFavoriteProducts();
     }
 
-    function addToCartDirectWithFlash(buttonElem, productName, price, img) {
-        if (buttonElem) {
-            buttonElem.classList.add('white-active');
-        }
-
-        setTimeout(() => {
-            addToCartDirect(productName, price, img);
-        }, 180);
+    function addToCartDirectWithFlash(buttonElem, productName, price, img, productId = null) {
+        if (buttonElem) buttonElem.classList.add('white-active');
+        setTimeout(() => addToCartDirect(productName, price, img, productId), 180);
     }
 
-    function addToCartDirect(productName, price, img) {
-        const existingItem = cart.find(item => item.name === productName);
+    function addToCartDirect(productName, price, img, productId = null) {
+        const id = Number(productId);
+        const existingItem = Number.isSafeInteger(id) && id > 0
+            ? getProductInCart(productName, id)
+            : cart.find(item => item.name === productName);
         if (existingItem) {
             existingItem.qty += 1;
+            if (Number.isSafeInteger(id) && id > 0) existingItem.product_id = id;
         } else {
-            cart.push({name: productName, price: price, img: img, qty: 1});
+            cart.push({
+                ...(Number.isSafeInteger(id) && id > 0 ? {product_id: id} : {}),
+                name: productName, price: Number(price), img: img, qty: 1
+            });
         }
-
         saveCart();
         renderProducts(getCurrentActiveFilteredProducts());
         showToast(translations[currentLang].toastAdded);
     }
 
-    function updateItemQty(productName, price, img, newQty) {
-        const index = cart.findIndex(item => item.name === productName);
+    function updateItemQty(productName, price, img, newQty, productId = null) {
+        const id = Number(productId);
+        const index = Number.isSafeInteger(id) && id > 0
+            ? cart.findIndex(item => Number(item.product_id) === id)
+            : cart.findIndex(item => item.name === productName);
         if (index !== -1) {
-            if (newQty <= 0) {
-                cart.splice(index, 1);
-            } else {
+            if (newQty <= 0) cart.splice(index, 1);
+            else {
                 cart[index].qty = newQty;
+                if (Number.isSafeInteger(id) && id > 0) cart[index].product_id = id;
             }
         } else if (newQty > 0) {
-            cart.push({name: productName, price: price, img: img, qty: newQty});
+            cart.push({
+                ...(Number.isSafeInteger(id) && id > 0 ? {product_id: id} : {}),
+                name: productName, price: Number(price), img: img, qty: newQty
+            });
         }
-
         saveCart();
         renderProducts(getCurrentActiveFilteredProducts());
     }
@@ -333,9 +350,9 @@
                 <td>${item.price} ${t.sar}</td>
                 <td>
                     <div class="cart-table-stepper dark:bg-gray-700 dark:border-gray-600">
-                        <button onclick="updateItemQty('${safeName}', ${item.price}, '${item.img}', ${item.qty - 1})">-</button>
+                        <button onclick="updateItemQty('${safeName}', ${item.price}, '${item.img}', ${item.qty - 1}, ${Number(item.product_id) || 'null'})">-</button>
                         <span>${item.qty}</span>
-                        <button onclick="updateItemQty('${safeName}', ${item.price}, '${item.img}', ${item.qty + 1})">+</button>
+                        <button onclick="updateItemQty('${safeName}', ${item.price}, '${item.img}', ${item.qty + 1}, ${Number(item.product_id) || 'null'})">+</button>
                     </div>
                 </td>
                 <td><b>${itemTotal.toFixed(2)} ${t.sar}</b></td>
@@ -479,7 +496,7 @@
         errorBox.style.display = 'none';
         try {
             const orderItems = cart.map(item => {
-                const product = products.find(p =>
+                const product = products.find(p => Number(p.id) === Number(item.product_id)) || products.find(p =>
                     String(p.arName || p.name || '') === String(item.name) ||
                     String(p.enName || '') === String(item.name)
                 ) || products.find(p => String(p.img || '') === String(item.img || '') && Number(p.price) === Number(item.price));
