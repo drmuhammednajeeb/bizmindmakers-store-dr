@@ -1,7 +1,7 @@
-import { normalizeStorePaymentMethod } from "../_shared/payment-method.mjs";
-import { calculateOrderLine, money, SHIPPING_FEE } from "../_shared/order-pricing.mjs";
-import { normalizeIdempotencyKey, serializeDuplicateOrder } from "../_shared/order-idempotency.mjs";
-import { normalizeOrderCart } from "../_shared/order-cart.mjs";
+import { normalizeStorePaymentMethod } from "./payment-method.mjs";
+import { calculateOrderLine, money, SHIPPING_FEE } from "./order-pricing.mjs";
+import { normalizeIdempotencyKey, serializeDuplicateOrder } from "./order-idempotency.mjs";
+import { normalizeOrderCart } from "./order-cart.mjs";
 
 const allowedOrigins = new Set([
   "https://bizmindmakers-store-dr.vercel.app",
