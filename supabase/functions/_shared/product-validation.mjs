@@ -33,19 +33,24 @@ export function normalizeProductRow(input, fallbackSortOrder = 0) {
     invalid("Product id must match its catalogue row id");
   }
 
-  const arName = String(product.arName ?? product.name ?? "").trim();
-  const enName = String(product.enName ?? "").trim();
-  const category = String(product.category ?? "").trim();
-  const image = String(product.img ?? product.image ?? "").trim();
-  const price = Number(product.price);
-  const points = Number(product.points);
+  const arNameValue = product.arName ?? product.name;
+  const enNameValue = product.enName;
+  const categoryValue = product.category;
+  const imageValue = product.img ?? product.image;
+  const price = product.price;
+  const points = product.points;
 
-  if (!arName || arName.length > 180) invalid("Arabic product name is required and must be at most 180 characters");
-  if (!enName || enName.length > 180) invalid("English product name is required and must be at most 180 characters");
-  if (!category || category.length > 80) invalid("Product category is required and must be at most 80 characters");
-  if (!image || image.length > 2048) invalid("Product image reference is required and must be at most 2048 characters");
-  if (!Number.isFinite(price) || price < 0) invalid("Product price must be a finite non-negative number");
-  if (!Number.isFinite(points) || points < 0) invalid("Product points must be a finite non-negative number");
+  if (typeof arNameValue !== "string" || !arNameValue.trim() || arNameValue.trim().length > 180) invalid("Arabic product name is required and must be at most 180 characters");
+  if (typeof enNameValue !== "string" || !enNameValue.trim() || enNameValue.trim().length > 180) invalid("English product name is required and must be at most 180 characters");
+  if (typeof categoryValue !== "string" || !categoryValue.trim() || categoryValue.trim().length > 80) invalid("Product category is required and must be at most 80 characters");
+  if (typeof imageValue !== "string" || !imageValue.trim() || imageValue.trim().length > 2048) invalid("Product image reference is required and must be at most 2048 characters");
+  if (typeof price !== "number" || !Number.isFinite(price) || price < 0) invalid("Product price must be a finite non-negative number");
+  if (typeof points !== "number" || !Number.isFinite(points) || points < 0) invalid("Product points must be a finite non-negative number");
+
+  const arName = arNameValue.trim();
+  const enName = enNameValue.trim();
+  const category = categoryValue.trim();
+  const image = imageValue.trim();
 
   const sortOrderRaw = wrapper.product
     ? (wrapper.sort_order ?? product.sort_order ?? fallbackSortOrder)
