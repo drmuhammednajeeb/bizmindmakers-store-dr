@@ -17,7 +17,7 @@ test("create-store-order entrypoint serves the shared tested handler", () => {
 });
 
 test("shared handler delegates cart validation to the tested parser", () => {
-  assert.match(handler, /import \{ normalizeOrderCart \} from "\.\.\/\_shared\/order-cart\.mjs"/);
+  assert.match(handler, /import \\{ normalizeOrderCart \\} from "\\.\\/order-cart\\.mjs"/);
   assert.match(handler, /cart = normalizeOrderCart\(body\?\.items\)/);
   assert.match(handler, /}, 400, origin\)/);
 });
