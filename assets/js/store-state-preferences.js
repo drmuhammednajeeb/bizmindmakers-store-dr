@@ -301,7 +301,43 @@
     };
 
     let currentLang = localStorage.getItem('store_lang') || 'ar';
-    let cart = JSON.parse(localStorage.getItem('forever_cart')) || [];
+
+    // Load persisted cart defensively: corrupted or stale browser data must not
+    // prevent the storefront scripts from initializing.
+    function bmLoadPersistedCart() {
+        try {
+            const raw = localStorage.getItem('forever_cart');
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) {
+                console.warn('Ignored invalid persisted cart: expected an array.');
+                return [];
+            }
+            return parsed.reduce((items, item) => {
+                if (!item || typeof item !== 'object' || Array.isArray(item)) return items;
+                const name = typeof item.name === 'string' ? item.name.trim().slice(0, 180) : '';
+                const qty = Number(item.qty);
+                const price = Number(item.price);
+                if (!name || !Number.isSafeInteger(qty) || qty < 1 || qty > 99 ||
+                    !Number.isFinite(price) || price < 0) return items;
+                const productId = Number(item.product_id ?? item.productId ?? item.id);
+                const normalized = {
+                    name,
+                    price,
+                    img: typeof item.img === 'string' ? item.img.slice(0, 2048) : '',
+                    qty
+                };
+                if (Number.isSafeInteger(productId) && productId > 0) normalized.product_id = productId;
+                items.push(normalized);
+                return items;
+            }, []);
+        } catch (error) {
+            console.warn('Could not restore persisted cart; keeping stored data untouched.', error);
+            return [];
+        }
+    }
+
+    let cart = bmLoadPersistedCart();
     let salesChartInstance = null;
     let trafficChartInstance = null;
 
