@@ -429,10 +429,6 @@
                     <input type="radio" name="payment_method" value="cash" checked required style="accent-color:#176b45;">
                     <span><strong>كاش عند الاستلام</strong></span>
                   </label>
-                  <label style="display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #d8e2dc;border-radius:10px;background:#fff;margin:8px 0;cursor:pointer;">
-                    <input type="radio" name="payment_method" value="transfer" required style="accent-color:#176b45;">
-                    <span><strong>تحويل بنكي</strong></span>
-                  </label>
                 </fieldset>
                 <label style="display:block;margin:10px 0 5px;">ملاحظات (اختياري)</label>
                 <textarea name="notes" maxlength="1000" rows="2" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;resize:vertical;"></textarea>
