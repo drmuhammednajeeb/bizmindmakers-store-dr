@@ -28,19 +28,19 @@ CREATE POLICY "Only store admins can insert products"
 ON public.store_products
 FOR INSERT
 TO authenticated
-WITH CHECK ((SELECT auth.jwt() -> 'app_metadata' ->> 'store_admin') = 'true');
+WITH CHECK ((((SELECT auth.jwt()) -> 'app_metadata'::text) ->> 'store_admin'::text) = 'true'::text);
 
 DROP POLICY IF EXISTS "Only store admins can update products" ON public.store_products;
 CREATE POLICY "Only store admins can update products"
 ON public.store_products
 FOR UPDATE
 TO authenticated
-USING ((SELECT auth.jwt() -> 'app_metadata' ->> 'store_admin') = 'true')
-WITH CHECK ((SELECT auth.jwt() -> 'app_metadata' ->> 'store_admin') = 'true');
+USING ((((SELECT auth.jwt()) -> 'app_metadata'::text) ->> 'store_admin'::text) = 'true'::text)
+WITH CHECK ((((SELECT auth.jwt()) -> 'app_metadata'::text) ->> 'store_admin'::text) = 'true'::text);
 
 DROP POLICY IF EXISTS "Only store admins can delete products" ON public.store_products;
 CREATE POLICY "Only store admins can delete products"
 ON public.store_products
 FOR DELETE
 TO authenticated
-USING ((SELECT auth.jwt() -> 'app_metadata' ->> 'store_admin') = 'true');
+USING ((((SELECT auth.jwt()) -> 'app_metadata'::text) ->> 'store_admin'::text) = 'true'::text);
