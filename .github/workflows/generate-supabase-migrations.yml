@@ -52,6 +52,13 @@ jobs:
           cp "$numbering_file" "$GITHUB_WORKSPACE/supabase/migrations/"
           cp "$sequence_file" "$GITHUB_WORKSPACE/supabase/migrations/"
 
+          # Apply the complete migration chain to an isolated local Supabase stack.
+          rm -f "$workdir"/supabase/migrations/*.sql
+          cp "$GITHUB_WORKSPACE"/supabase/migrations/*.sql "$workdir/supabase/migrations/"
+          supabase start
+          trap 'supabase stop || true' EXIT
+          supabase db reset --local
+
       - name: Commit CLI-generated migration files
         run: |
           git config user.name "github-actions[bot]"
