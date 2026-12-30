@@ -64,7 +64,7 @@ jobs:
           supabase db start
           trap 'supabase stop || true' EXIT
           # Simulate the live project: this later policy migration is already recorded as applied.
-          supabase migration repair 20261230163610 --status applied
+          supabase migration repair 20261230163610 --status applied --yes
           supabase migration up
 
       - name: Commit CLI-generated migration files
