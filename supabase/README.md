@@ -35,7 +35,7 @@ Three migrations were generated with the pinned Supabase CLI and reviewed agains
 - `20261230163607_restore_store_order_numbering_and_rate_limit.sql` — restores the order-number sequence, phone normalization/rate-limit functions, and the INSERT trigger.
 - `20261230204416_restrict_store_order_sequence_access.sql` — revokes sequence privileges from `anon` and `authenticated`, preserves `service_role` usage, and removes future default grants for sequences created by `postgres`.
 
-The first two files are timestamped before the existing `20261230163610_optimize_store_admin_rls_jwt_initplan.sql` migration because that migration depends on `store_products` and `bm_normalize_order_phone`. CI replayed the migration chain on an isolated local Supabase database. It also simulated the live migration history by marking `20261230163610` as already applied, then applying the missing earlier migrations; the local database reported that it was up to date.
+The first two files are timestamped before the existing `20261230163610_optimize_store_admin_rls_jwt_initplan.sql` migration because that migration depends on `store_products` and `bm_normalize_order_phone`. CI replayed the complete migration chain on an isolated local Supabase database in timestamp order, and the local database reported that it was up to date. The remote migration history was checked separately: the four pre-existing migrations remain recorded in production, while these three new migrations remain pending. A production CLI dry-run is still required before applying them.
 
 The 53 live product records were not copied into the migration. A fresh environment still needs a separately reviewed product-data bootstrap strategy.
 
