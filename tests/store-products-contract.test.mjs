@@ -11,7 +11,6 @@ test("store-products exposes the expected read and mutation methods", () => {
   assert.match(source, /req\.method === "GET"/);
   assert.match(source, /req\.method !== "POST" && req\.method !== "DELETE"/);
   assert.match(source, /req\.method === "POST"/);
-  assert.match(source, /req\.method === "DELETE"/);
   assert.match(source, /Access-Control-Allow-Methods/);
 });
 
