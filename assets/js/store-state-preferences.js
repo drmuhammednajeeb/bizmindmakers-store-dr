@@ -88,58 +88,1162 @@
 
 
     let products = [
-        {id: 1, arName: "ابدأ رحلتك مع فوريفر (Start Your Journey Pack)", enName: "Start Your Journey Pack", price: 1652, points: 2, img: "634.webp", category: "packs", keywords: ["باقة", "مجموعة", "رحلتك", "pack", "journey"]},
-        {id: 2, arName: "فوريفر رويال جيلي (Forever Royal Jelly)", enName: "Forever Royal Jelly", price: 168, points: 0, img: "036.webp", category: "supplements", keywords: ["رويال", "جيلي", "عكبر", "مكمل", "royal", "jelly"]},
-        {id: 3, arName: "سيروم المرطب (Hydrating Serum)", enName: "Hydrating Serum", price: 163, points: 0, img: "618.webp", category: "care", keywords: ["سيروم", "مرطب", "بشرة", "serum", "hydrating"]},
-        {id: 4, arName: "فيتولايز للنساء (Vitolize Women)", enName: "Vitolize Women", price: 159, points: 0, img: "https://cdn.foreverliving.com/content/products/images/vit_lize__for_women_pd_category_256_X_256_1611595566378.jpg", category: "supplements", keywords: ["فيتولايز", "نساء", "مكمل", "vitolize"]},
-        {id: 5, arName: "فوريفر أكتيك سي (Forever Arctic Sea)", enName: "Forever Arctic Sea", price: 168, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_arctic_sea__pd_category_256_X_256_1698782636568.jpg", category: "supplements", keywords: ["أكتيك", "أوميغا", "سمك", "arctic", "sea", "omega"]},
-        {id: 6, arName: "فوريفر فايبر (Forever Fiber)", enName: "Forever Fiber", price: 153, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_fiber__pd_category_256_X_256_1611596538261.jpg", category: "weight", keywords: ["فايبر", "ألياف", "تخسيس", "fiber", "weight"]},
-        {id: 7, arName: "كريم المرطب العميق (Deep Moisturizing Cream)", enName: "Deep Moisturizing Cream", price: 153, points: 0, img: "651.webp", category: "care", keywords: ["كريم", "مرطب", "عميق", "cream", "moisturizing"]},
-        {id: 8, arName: "فوريفر غارسينيا بلس (Forever Garcinia Plus)", enName: "Forever Garcinia Plus", price: 146, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_garcinia_plus__pd_main_512_X_512_1611596473456.jpg", category: "weight", keywords: ["غارسينيا", "تخسيس", "حرق", "garcinia"]},
-        {id: 9, arName: "ألو بيو-سللوز ماسك (Aloe Bio-cellulose Mask)", enName: "Aloe Bio-cellulose Mask", price: 144, points: 0, img: "664.webp", category: "care", keywords: ["ماسك", "قناع", "بشرة", "mask", "cellulose"]},
-        {id: 10, arName: "ألو إم إس إم جل (Aloe MSM Gel)", enName: "Aloe MSM Gel", price: 123, points: 0, img: "https://cdn.foreverliving.com/content/products/images/ALOE_MSM_GEL_pd_category_256_X_256_1607847868172.png", category: "care", keywords: ["إم إس إم", "مفاصل", "جل", "msm", "gel"]},
-        {id: 11, arName: "زيت الشعر المغذي (Nourishing Hair Oil)", enName: "Nourishing Hair Oil", price: 126, points: 0, img: "642.webp", category: "care", keywords: ["زيت", "شعر", "مغذي", "oil", "hair"]},
-        {id: 12, arName: "شامبو ألو جوجوبا (Aloe Jojoba Shampoo)", enName: "Aloe Jojoba Shampoo", price: 102, points: 0, img: "640.webp", category: "care", keywords: ["شامبو", "جوجوبا", "شعر", "shampoo", "jojoba"]},
-        {id: 13, arName: "فوريفر دايلي (Forever Daily)", enName: "Forever Daily", price: 93, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_daily__pd_category_256_X_256_1611596663001.jpg", category: "supplements", keywords: ["دايلي", "فيتامينات", "daily", "vitamins"]},
-        {id: 14, arName: "ألو فيرا جيلي (Aloe Vera Gelly)", enName: "Aloe Vera Gelly", price: 76, points: 0, img: "https://cdn.foreverliving.com/content/products/images/aloe_vera_gelly__tube__pd_category_256_X_256_1786709177238.png", category: "care", keywords: ["جيلي", "صبار", "ألوفيرا", "gelly", "aloe"]},
-        {id: 15, arName: "ألو هيت لوشن (Aloe Heat Lotion)", enName: "Aloe Heat Lotion", price: 76, points: 0, img: "064.jpg", category: "care", keywords: ["هيت", "لوشن", "مساج", "heat", "lotion"]},
-        {id: 16, arName: "ألو بروبوليس كريم (Aloe Propolis Creme)", enName: "Aloe Propolis Creme", price: 101, points: 0, img: "051.webp", category: "care", keywords: ["بروبوليس", "عكبر", "كريم", "propolis", "creme"]},
-        {id: 17, arName: "فوريفر برايت جل الأسنان (Forever Bright Toothgel)", enName: "Forever Bright Toothgel", price: 39, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_bright__toothgel_pd_category_256_X_256_1682957414744.jpg", category: "personal-care", keywords: ["أسنان", "برايت", "معجون", "toothgel", "bright"]},
-        {id: 18, arName: "ألو لبس مع جوجوبا (Aloe Lips with Jojoba)", enName: "Aloe Lips with Jojoba", price: 18, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_aloe_lips__pd_category_256_X_256_1689274779742.jpg", category: "personal-care", keywords: ["لبس", "شفاه", "مرطب", "lips", "jojoba"]},
-        {id: 19, arName: "فوريفر جارليك-ثايم (Forever Garlic-Thyme)", enName: "Forever Garlic-Thyme", price: 93, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_garlic-thyme__pd_category_256_X_256_1611596255282.jpg", category: "supplements", keywords: ["ثوم", "زعتر", "جارليك", "garlic", "thyme"]},
-        {id: 20, arName: "فوريفر ثيرم (Forever Therm)", enName: "Forever Therm", price: 146, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_therm__pd_category_256_X_256_1698074353163.png", category: "weight", keywords: ["ثيرم", "حرق", "طاقة", "therm", "energy"]},
-        {id: 21, arName: "ألو أكتيفيتور (Aloe Activator)", enName: "Aloe Activator", price: 77, points: 0, img: "612.webp", category: "care", keywords: ["أكتيفيتور", "منشط", "activator"]},
-        {id: 22, arName: "فوريفر ألو سكراب (Forever Aloe Scrub)", enName: "Forever Aloe Scrub", price: 80, points: 0, img: "238.webp", category: "care", keywords: ["سكراب", "مقشر", "scrub"]},
-        {id: 23, arName: "ألو فيرست (Aloe First)", enName: "Aloe First", price: 101, points: 0, img: "040.webp", category: "care", keywords: ["فيرست", "بخاخ", "first"]},
-        {id: 24, arName: "ألو موسترايزينغ لوشن (Aloe Moisturizing Lotion)", enName: "Aloe Moisturizing Lotion", price: 76, points: 0, img: "063.webp", category: "care", keywords: ["لوشن", "مرطب", "moisturizing"]},
-        {id: 25, arName: "ألو إيفر شيلد (Aloe Ever-Shield Deodorant)", enName: "Aloe Ever-Shield Deodorant", price: 38, points: 0, img: "https://cdn.foreverliving.com/content/products/images/aloe_ever-shield__pd_category_256_X_256_1698782781896.jpg", category: "personal-care", keywords: ["مزيل", "عرق", "إيفرشيلد", "deodorant", "shield"]},
-        {id: 26, arName: "ألو أفوكادو فايس آند بودي صوب (Aloe Avocado Face & Body Soap)", enName: "Aloe Avocado Face & Body Soap", price: 39, points: 0, img: "https://cdn.foreverliving.com/content/products/images/aloe_avocado_face___body_soap_pd_category_256_X_256_1724968771489.png", category: "personal-care", keywords: ["صابون", "أفوكادو", "soap", "avocado"]},
-        {id: 27, arName: "فوريفر ألُوفا (Forever Alofa)", enName: "Forever Alofa", price: 152, points: 0, img: "643.webp", category: "care", keywords: ["ألُوفا", "عطر", "parfum", "alofa"]},
-        {id: 28, arName: "فوريفر مالوسي (Forever Malosi)", enName: "Forever Malosi", price: 152, points: 0, img: "644.webp", category: "care", keywords: ["مالوسي", "عطر", "parfum", "malosi"]},
-        {id: 29, arName: "ألو بودي واش (Aloe Body Wash)", enName: "Aloe Body Wash", price: 122, points: 0, img: "646.webp", category: "care", keywords: ["بودي", "واش", "استحمام", "body", "wash"]},
-        {id: 30, arName: "ألو بودي لوشن (Aloe Body Lotion)", enName: "Aloe Body Lotion", price: 122, points: 0, img: "647.webp", category: "care", keywords: ["بودي", "لوشن", "مرطب", "body", "lotion"]},
-        {id: 31, arName: "فوريفر ألو فيرا جل (Forever Aloe Vera Gel)", enName: "Forever Aloe Vera Gel", price: 133, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_aloe_vera_gel__pd_category_256_X_256_1730754836654.jpg", category: "drinks", keywords: ["عصير", "صبار", "ألوفيرا", "جل", "aloe", "vera", "gel", "drink"]},
-        {id: 32, arName: "ألو بيري نيكتار (Aloe Berry Nectar)", enName: "Aloe Berry Nectar", price: 133, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_aloe_berry_nectar__pd_category_256_X_256_1724256695085.jpg", category: "drinks", keywords: ["ألو", "بيري", "نيكتار", "عصير", "berry", "nectar"]},
-        {id: 33, arName: "ألو بيتشز (Aloe Peaches)", enName: "Aloe Peaches", price: 133, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_aloe_peaches__pet__pd_category_256_X_256_1722888616079.jpg", category: "drinks", keywords: ["ألو", "بيتشز", "خوخ", "عصير", "peaches"]},
-        {id: 34, arName: "فوريفر فريدوم (Forever Freedom)", enName: "Forever Freedom", price: 168, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_freedom___pd_category_256_X_256_1769623667369.jpg", category: "drinks", keywords: ["فريدوم", "مفاصل", "ألوفيرا", "freedom"]},
-        {id: 35, arName: "أرجي بلس (ARGI+)", enName: "ARGI+", price: 387, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_argi___pd_main_512_X_512_1697839336499.png", category: "supplements", keywords: ["أرجي", "بلس", "أرجينين", "argi", "arginine"]},
-        {id: 36, arName: "فوريفر أكتيف برو-بي (Forever Active Pro-B)", enName: "Forever Active Pro-B", price: 153, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_active_pro-b__pd_category_256_X_256_1611596588043.jpg", category: "supplements", keywords: ["بروبيوتيك", "أكتيف", "probiotic", "active", "pro-b"]},
-        {id: 37, arName: "فوريفر كالسيوم (Forever Calcium)", enName: "Forever Calcium", price: 104, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_calcium__pd_category_256_X_256_1699909892861.png", category: "supplements", keywords: ["كالسيوم", "عظام", "calcium"]},
-        {id: 38, arName: "فوريفر مالتي ماكا (Forever Multi-Maca)", enName: "Forever Multi-Maca", price: 129, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_multi-maca__pd_category_256_X_256_1611595808376.jpg", category: "supplements", keywords: ["ماكا", "طاقة", "multi", "maca"]},
-        {id: 39, arName: "فوريفر كيدز (Forever Kids)", enName: "Forever Kids", price: 47, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_kids__pd_category_256_X_256_1668030591609.png", category: "supplements", keywords: ["أطفال", "فيتامينات", "kids"]},
-        {id: 40, arName: "فوريفر فيلدز أوف غرينز (Forever Fields of Greens)", enName: "Forever Fields of Greens", price: 59, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_fields_of_greens__pd_category_256_X_256_1611596372969.png", category: "supplements", keywords: ["أعشاب", "غرينز", "greens", "fields"]},
-        {id: 41, arName: "فوريفر أبزوربنت سي (Absorbent-C)", enName: "Absorbent-C", price: 88, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_absorbent-c__pd_category_256_X_256_1611596732223.jpg", category: "supplements", keywords: ["فيتامين", "سي", "vitamin", "c", "absorbent"]},
-        {id: 42, arName: "فوريفر نيتشر-مين (Forever Nature-Min)", enName: "Forever Nature-Min", price: 88, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_nature-min__pd_category_256_X_256_1611595654282.jpg", category: "supplements", keywords: ["معادن", "نيتشر", "مين", "minerals", "nature-min"]},
-        {id: 43, arName: "ألو مانجو (Aloe Mango)", enName: "Aloe Mango", price: 133, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_aloe_mango__pd_category_256_X_256_1724258010565.jpg", category: "drinks", keywords: ["ألو", "مانجو", "عصير", "aloe", "mango"]},
-        {id: 44, arName: "كولاجين فوريفر البحري (Forever Marine Collagen)", enName: "Forever Marine Collagen", price: 386, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_marine_collagen__pd_main_512_X_512_1715790922795.png", category: "supplements", keywords: ["كولاجين", "بشرة", "بحري", "collagen", "marine"]},
-        {id: 45, arName: "فوريفر موف (Forever Move)", enName: "Forever Move", price: 236, points: 0, img: "https://cdn.foreverliving.com/content/products/images/forever_move__pd_category_256_X_256_1611596074370.jpg", category: "supplements", keywords: ["موف", "مفاصل", "حركة", "move", "joints"]},
-        {id: 46, arName: "فيتولايز للرجال (Vitolize for Men)", enName: "Vitolize for Men", price: 159, points: 0, img: "https://cdn.foreverliving.com/content/products/images/vit_lize__for_men_pd_category_256_X_256_1611595617630.jpg", category: "supplements", keywords: ["فيتولايز", "رجال", "مكمل", "vitolize", "men"]}
+        {
+            "id": 1,
+            "img": "634.webp",
+            "name": "ابدأ رحلتك مع فوريفر (Start Your Journey Pack)",
+            "image": "634.webp",
+            "price": 1652,
+            "arName": "ابدأ رحلتك مع فوريفر (Start Your Journey Pack)",
+            "enName": "Start Your Journey Pack",
+            "points": 2,
+            "category": "packs",
+            "keywords": [
+                "باقة",
+                "مجموعة",
+                "رحلتك",
+                "pack",
+                "journey"
+            ],
+            "fixedPrice": true,
+            "productCode": 634
+        },
+        {
+            "id": 2,
+            "img": "036.webp",
+            "name": "فوريفر رويال جيلي (Forever Royal Jelly)",
+            "image": "036.webp",
+            "price": 168.44,
+            "arName": "فوريفر رويال جيلي (Forever Royal Jelly)",
+            "enName": "Forever Royal Jelly",
+            "points": 0.148,
+            "category": "supplements",
+            "keywords": [
+                "رويال",
+                "جيلي",
+                "عكبر",
+                "مكمل",
+                "royal",
+                "jelly"
+            ],
+            "productCode": 36,
+            "membershipPrices": {
+                "5": 160.02,
+                "30": 117.91,
+                "38": 104.43,
+                "43": 96.01,
+                "48": 87.59
+            }
+        },
+        {
+            "id": 3,
+            "img": "618.webp",
+            "price": 163.17,
+            "arName": "سيروم المرطب (Hydrating Serum)",
+            "enName": "Hydrating Serum",
+            "points": 0.144,
+            "category": "care",
+            "keywords": [
+                "سيروم",
+                "مرطب",
+                "بشرة",
+                "serum",
+                "hydrating"
+            ],
+            "productCode": 618,
+            "membershipPrices": {
+                "5": 155.01,
+                "30": 114.22,
+                "38": 101.17,
+                "43": 93.01,
+                "48": 84.85
+            }
+        },
+        {
+            "id": 4,
+            "img": "https://cdn.foreverliving.com/content/products/images/vit_lize__for_women_pd_category_256_X_256_1611595566378.jpg",
+            "price": 159,
+            "arName": "فيتولايز للنساء (Vitolize Women)",
+            "enName": "Vitolize Women",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "فيتولايز",
+                "نساء",
+                "مكمل",
+                "vitolize"
+            ]
+        },
+        {
+            "id": 5,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_arctic_sea__pd_category_256_X_256_1698782636568.jpg",
+            "price": 168.27,
+            "arName": "فوريفر أكتيك سي (Forever Arctic Sea)",
+            "enName": "Forever Arctic Sea",
+            "points": 0.095,
+            "category": "supplements",
+            "keywords": [
+                "أكتيك",
+                "أوميغا",
+                "سمك",
+                "arctic",
+                "sea",
+                "omega"
+            ],
+            "productCode": 376,
+            "membershipPrices": {
+                "5": 159.86,
+                "30": 117.79,
+                "38": 104.33,
+                "43": 95.91,
+                "48": 87.5
+            }
+        },
+        {
+            "id": 6,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_fiber__pd_category_256_X_256_1611596538261.jpg",
+            "price": 152.81,
+            "arName": "فوريفر فايبر (Forever Fiber)",
+            "enName": "Forever Fiber",
+            "points": 0.13,
+            "category": "weight",
+            "keywords": [
+                "فايبر",
+                "ألياف",
+                "تخسيس",
+                "fiber",
+                "weight"
+            ],
+            "productCode": 464,
+            "membershipPrices": {
+                "5": 145.17,
+                "30": 106.97,
+                "38": 94.74,
+                "43": 87.1,
+                "48": 79.46
+            }
+        },
+        {
+            "id": 7,
+            "img": "651.webp",
+            "price": 153.13,
+            "arName": "كريم المرطب العميق (Deep Moisturizing Cream)",
+            "enName": "Deep Moisturizing Cream",
+            "points": 0.133,
+            "category": "care",
+            "keywords": [
+                "كريم",
+                "مرطب",
+                "عميق",
+                "cream",
+                "moisturizing"
+            ],
+            "productCode": 651,
+            "membershipPrices": {
+                "5": 153.13,
+                "30": 153.13,
+                "38": 153.13,
+                "43": 153.13,
+                "48": 153.13
+            }
+        },
+        {
+            "id": 8,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_garcinia_plus__pd_main_512_X_512_1611596473456.jpg",
+            "price": 168.28,
+            "arName": "فوريفر غارسينيا بلس (Forever Garcinia Plus)",
+            "enName": "Forever Garcinia Plus",
+            "points": 0.148,
+            "category": "weight",
+            "keywords": [
+                "غارسينيا",
+                "تخسيس",
+                "حرق",
+                "garcinia"
+            ],
+            "productCode": 71,
+            "membershipPrices": {
+                "5": 159.87,
+                "30": 117.8,
+                "38": 104.33,
+                "43": 95.92,
+                "48": 87.51
+            }
+        },
+        {
+            "id": 9,
+            "img": "664.webp",
+            "price": 144.27,
+            "arName": "ألو بيو-سللوز ماسك (Aloe Bio-cellulose Mask)",
+            "enName": "Aloe Bio-cellulose Mask",
+            "points": 0.127,
+            "category": "care",
+            "keywords": [
+                "ماسك",
+                "قناع",
+                "بشرة",
+                "mask",
+                "cellulose"
+            ],
+            "productCode": 664,
+            "membershipPrices": {
+                "5": 144.27,
+                "30": 144.27,
+                "38": 144.27,
+                "43": 144.27,
+                "48": 144.27
+            }
+        },
+        {
+            "id": 10,
+            "img": "https://cdn.foreverliving.com/content/products/images/ALOE_MSM_GEL_pd_category_256_X_256_1607847868172.png",
+            "price": 123.28,
+            "arName": "ألو إم إس إم جل (Aloe MSM Gel)",
+            "enName": "Aloe MSM Gel",
+            "points": 0.109,
+            "category": "care",
+            "keywords": [
+                "إم إس إم",
+                "مفاصل",
+                "جل",
+                "msm",
+                "gel"
+            ],
+            "productCode": 205,
+            "membershipPrices": {
+                "5": 117.12,
+                "30": 86.3,
+                "38": 76.43,
+                "43": 70.27,
+                "48": 64.11
+            }
+        },
+        {
+            "id": 11,
+            "img": "642.webp",
+            "price": 126.1,
+            "arName": "زيت الشعر المغذي (Nourishing Hair Oil)",
+            "enName": "Nourishing Hair Oil",
+            "points": 0.111,
+            "category": "care",
+            "keywords": [
+                "زيت",
+                "شعر",
+                "مغذي",
+                "oil",
+                "hair"
+            ],
+            "productCode": 642,
+            "membershipPrices": {
+                "5": 119.8,
+                "30": 88.27,
+                "38": 78.18,
+                "43": 71.88,
+                "48": 65.57
+            }
+        },
+        {
+            "id": 12,
+            "img": "640.webp",
+            "price": 102.35,
+            "arName": "شامبو ألو جوجوبا (Aloe Jojoba Shampoo)",
+            "enName": "Aloe Jojoba Shampoo",
+            "points": 0.09,
+            "category": "care",
+            "keywords": [
+                "شامبو",
+                "جوجوبا",
+                "شعر",
+                "shampoo",
+                "jojoba"
+            ],
+            "productCode": 640,
+            "membershipPrices": {
+                "5": 97.23,
+                "30": 71.65,
+                "38": 63.46,
+                "43": 58.34,
+                "48": 53.22
+            }
+        },
+        {
+            "id": 13,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_daily__pd_category_256_X_256_1611596663001.jpg",
+            "price": 93,
+            "arName": "فوريفر دايلي (Forever Daily)",
+            "enName": "Forever Daily",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "دايلي",
+                "فيتامينات",
+                "daily",
+                "vitamins"
+            ]
+        },
+        {
+            "id": 14,
+            "img": "https://cdn.foreverliving.com/content/products/images/aloe_vera_gelly__tube__pd_category_256_X_256_1786709177238.png",
+            "price": 76.46,
+            "arName": "ألو فيرا جيلي (Aloe Vera Gelly)",
+            "enName": "Aloe Vera Gelly",
+            "points": 0.067,
+            "category": "care",
+            "keywords": [
+                "جيلي",
+                "صبار",
+                "ألوفيرا",
+                "gelly",
+                "aloe"
+            ],
+            "productCode": 61,
+            "membershipPrices": {
+                "5": 72.64,
+                "30": 53.52,
+                "38": 47.41,
+                "43": 43.58,
+                "48": 39.76
+            }
+        },
+        {
+            "id": 15,
+            "img": "064.jpg",
+            "price": 76.46,
+            "arName": "ألو هيت لوشن (Aloe Heat Lotion)",
+            "enName": "Aloe Heat Lotion",
+            "points": 0.067,
+            "category": "care",
+            "keywords": [
+                "هيت",
+                "لوشن",
+                "مساج",
+                "heat",
+                "lotion"
+            ],
+            "productCode": 64,
+            "membershipPrices": {
+                "5": 72.64,
+                "30": 53.52,
+                "38": 47.41,
+                "43": 43.58,
+                "48": 39.76
+            }
+        },
+        {
+            "id": 16,
+            "img": "051.webp",
+            "price": 101.19,
+            "arName": "ألو بروبوليس كريم (Aloe Propolis Creme)",
+            "enName": "Aloe Propolis Creme",
+            "points": 0.089,
+            "category": "care",
+            "keywords": [
+                "بروبوليس",
+                "عكبر",
+                "كريم",
+                "propolis",
+                "creme"
+            ],
+            "productCode": 51,
+            "membershipPrices": {
+                "5": 96.13,
+                "30": 70.83,
+                "38": 62.74,
+                "43": 57.68,
+                "48": 52.62
+            }
+        },
+        {
+            "id": 17,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_bright__toothgel_pd_category_256_X_256_1682957414744.jpg",
+            "price": 39.2,
+            "arName": "فوريفر برايت جل الأسنان (Forever Bright Toothgel)",
+            "enName": "Forever Bright Toothgel",
+            "points": 0.035,
+            "category": "personal-care",
+            "keywords": [
+                "أسنان",
+                "برايت",
+                "معجون",
+                "toothgel",
+                "bright"
+            ],
+            "productCode": 28,
+            "membershipPrices": {
+                "5": 37.24,
+                "30": 27.44,
+                "38": 24.3,
+                "43": 22.34,
+                "48": 20.38
+            }
+        },
+        {
+            "id": 18,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_aloe_lips__pd_category_256_X_256_1689274779742.jpg",
+            "price": 18.42,
+            "arName": "ألو لبس مع جوجوبا (Aloe Lips with Jojoba)",
+            "enName": "Aloe Lips with Jojoba",
+            "points": 0.016,
+            "category": "personal-care",
+            "keywords": [
+                "لبس",
+                "شفاه",
+                "مرطب",
+                "lips",
+                "jojoba"
+            ],
+            "productCode": 22,
+            "membershipPrices": {
+                "5": 17.5,
+                "30": 12.89,
+                "38": 11.42,
+                "43": 10.5,
+                "48": 9.58
+            }
+        },
+        {
+            "id": 19,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_garlic-thyme__pd_category_256_X_256_1611596255282.jpg",
+            "price": 92.62,
+            "arName": "فوريفر جارليك-ثايم (Forever Garlic-Thyme)",
+            "enName": "Forever Garlic-Thyme",
+            "points": 0.081,
+            "category": "supplements",
+            "keywords": [
+                "ثوم",
+                "زعتر",
+                "جارليك",
+                "garlic",
+                "thyme"
+            ],
+            "productCode": 65,
+            "membershipPrices": {
+                "5": 87.99,
+                "30": 64.83,
+                "38": 57.42,
+                "43": 52.79,
+                "48": 48.16
+            }
+        },
+        {
+            "id": 20,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_therm__pd_category_256_X_256_1698074353163.png",
+            "price": 146.36,
+            "arName": "فوريفر ثيرم (Forever Therm)",
+            "enName": "Forever Therm",
+            "points": 0.129,
+            "category": "weight",
+            "keywords": [
+                "ثيرم",
+                "حرق",
+                "طاقة",
+                "therm",
+                "energy"
+            ],
+            "productCode": 463,
+            "membershipPrices": {
+                "5": 139.04,
+                "30": 102.45,
+                "38": 90.74,
+                "43": 83.43,
+                "48": 76.11
+            }
+        },
+        {
+            "id": 21,
+            "img": "612.webp",
+            "price": 77.29,
+            "arName": "ألو أكتيفيتور (Aloe Activator)",
+            "enName": "Aloe Activator",
+            "points": 0.066,
+            "category": "care",
+            "keywords": [
+                "أكتيفيتور",
+                "منشط",
+                "activator"
+            ],
+            "productCode": 612,
+            "membershipPrices": {
+                "5": 73.43,
+                "30": 54.1,
+                "38": 47.92,
+                "43": 44.06,
+                "48": 40.19
+            }
+        },
+        {
+            "id": 22,
+            "img": "238.webp",
+            "price": 80.1,
+            "arName": "فوريفر ألو سكراب (Forever Aloe Scrub)",
+            "enName": "Forever Aloe Scrub",
+            "points": 0.07,
+            "category": "care",
+            "keywords": [
+                "سكراب",
+                "مقشر",
+                "scrub"
+            ],
+            "productCode": 238,
+            "membershipPrices": {
+                "5": 76.1,
+                "30": 56.07,
+                "38": 49.66,
+                "43": 45.66,
+                "48": 41.65
+            }
+        },
+        {
+            "id": 23,
+            "img": "040.webp",
+            "price": 101.19,
+            "arName": "ألو فيرست (Aloe First)",
+            "enName": "Aloe First",
+            "points": 0.089,
+            "category": "care",
+            "keywords": [
+                "فيرست",
+                "بخاخ",
+                "first"
+            ],
+            "productCode": 40,
+            "membershipPrices": {
+                "5": 96.13,
+                "30": 70.83,
+                "38": 62.74,
+                "43": 57.68,
+                "48": 52.62
+            }
+        },
+        {
+            "id": 24,
+            "img": "063.webp",
+            "price": 76.46,
+            "arName": "ألو موسترايزينغ لوشن (Aloe Moisturizing Lotion)",
+            "enName": "Aloe Moisturizing Lotion",
+            "points": 0.067,
+            "category": "care",
+            "keywords": [
+                "لوشن",
+                "مرطب",
+                "moisturizing"
+            ],
+            "productCode": 63,
+            "membershipPrices": {
+                "5": 72.64,
+                "30": 53.52,
+                "38": 47.41,
+                "43": 43.58,
+                "48": 39.76
+            }
+        },
+        {
+            "id": 25,
+            "img": "https://cdn.foreverliving.com/content/products/images/aloe_ever-shield__pd_category_256_X_256_1698782781896.jpg",
+            "price": 39,
+            "arName": "ألو إيفر شيلد (Aloe Ever-Shield Deodorant)",
+            "enName": "Aloe Ever-Shield Deodorant",
+            "points": 0.032,
+            "category": "personal-care",
+            "keywords": [
+                "مزيل",
+                "عرق",
+                "إيفرشيلد",
+                "deodorant",
+                "shield"
+            ],
+            "productCode": 67,
+            "membershipPrices": {
+                "5": 37.05,
+                "30": 27.3,
+                "38": 24.18,
+                "43": 22.23,
+                "48": 20.28
+            }
+        },
+        {
+            "id": 26,
+            "img": "https://cdn.foreverliving.com/content/products/images/aloe_avocado_face___body_soap_pd_category_256_X_256_1724968771489.png",
+            "price": 38.64,
+            "arName": "ألو أفوكادو فايس آند بودي صوب (Aloe Avocado Face & Body Soap)",
+            "enName": "Aloe Avocado Face & Body Soap",
+            "points": 0.034,
+            "category": "personal-care",
+            "keywords": [
+                "صابون",
+                "أفوكادو",
+                "soap",
+                "avocado"
+            ],
+            "productCode": 284,
+            "membershipPrices": {
+                "5": 36.71,
+                "30": 27.05,
+                "38": 23.96,
+                "43": 22.02,
+                "48": 20.09
+            }
+        },
+        {
+            "id": 27,
+            "img": "643.webp",
+            "price": 152.23,
+            "arName": "فوريفر ألُوفا (Forever Alofa)",
+            "enName": "Forever Alofa",
+            "points": 0.134,
+            "category": "care",
+            "keywords": [
+                "ألُوفا",
+                "عطر",
+                "parfum",
+                "alofa"
+            ],
+            "productCode": 643,
+            "membershipPrices": {
+                "5": 144.62,
+                "30": 106.56,
+                "38": 94.38,
+                "43": 86.77,
+                "48": 79.16
+            }
+        },
+        {
+            "id": 28,
+            "img": "644.webp",
+            "price": 152.23,
+            "arName": "فوريفر مالوسي (Forever Malosi)",
+            "enName": "Forever Malosi",
+            "points": 0.134,
+            "category": "care",
+            "keywords": [
+                "مالوسي",
+                "عطر",
+                "parfum",
+                "malosi"
+            ],
+            "productCode": 644,
+            "membershipPrices": {
+                "5": 144.62,
+                "30": 106.56,
+                "38": 94.38,
+                "43": 86.77,
+                "48": 79.16
+            }
+        },
+        {
+            "id": 29,
+            "img": "646.webp",
+            "price": 121.81,
+            "arName": "ألو بودي واش (Aloe Body Wash)",
+            "enName": "Aloe Body Wash",
+            "points": 0.107,
+            "category": "care",
+            "keywords": [
+                "بودي",
+                "واش",
+                "استحمام",
+                "body",
+                "wash"
+            ],
+            "productCode": 646,
+            "membershipPrices": {
+                "5": 115.72,
+                "30": 85.27,
+                "38": 75.52,
+                "43": 69.43,
+                "48": 63.34
+            }
+        },
+        {
+            "id": 30,
+            "img": "647.webp",
+            "price": 121.81,
+            "arName": "ألو بودي لوشن (Aloe Body Lotion)",
+            "enName": "Aloe Body Lotion",
+            "points": 0.107,
+            "category": "care",
+            "keywords": [
+                "بودي",
+                "لوشن",
+                "مرطب",
+                "body",
+                "lotion"
+            ],
+            "productCode": 647,
+            "membershipPrices": {
+                "5": 115.72,
+                "30": 85.27,
+                "38": 75.52,
+                "43": 69.43,
+                "48": 63.34
+            }
+        },
+        {
+            "id": 31,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_aloe_vera_gel__pd_category_256_X_256_1730754836654.jpg",
+            "price": 129.21,
+            "arName": "فوريفر ألو فيرا جل (Forever Aloe Vera Gel)",
+            "enName": "Forever Aloe Vera Gel",
+            "points": 0.113,
+            "category": "drinks",
+            "keywords": [
+                "عصير",
+                "صبار",
+                "ألوفيرا",
+                "جل",
+                "aloe",
+                "vera",
+                "gel",
+                "drink"
+            ],
+            "productCode": 15,
+            "membershipPrices": {
+                "5": 122.75,
+                "30": 90.45,
+                "38": 80.11,
+                "43": 73.65,
+                "48": 67.19
+            }
+        },
+        {
+            "id": 32,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_aloe_berry_nectar__pd_category_256_X_256_1724256695085.jpg",
+            "price": 133,
+            "arName": "ألو بيري نيكتار (Aloe Berry Nectar)",
+            "enName": "Aloe Berry Nectar",
+            "points": 0,
+            "category": "drinks",
+            "keywords": [
+                "ألو",
+                "بيري",
+                "نيكتار",
+                "عصير",
+                "berry",
+                "nectar"
+            ]
+        },
+        {
+            "id": 33,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_aloe_peaches__pet__pd_category_256_X_256_1722888616079.jpg",
+            "price": 133,
+            "arName": "ألو بيتشز (Aloe Peaches)",
+            "enName": "Aloe Peaches",
+            "points": 0,
+            "category": "drinks",
+            "keywords": [
+                "ألو",
+                "بيتشز",
+                "خوخ",
+                "عصير",
+                "peaches"
+            ]
+        },
+        {
+            "id": 34,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_freedom___pd_category_256_X_256_1769623667369.jpg",
+            "price": 168,
+            "arName": "فوريفر فريدوم (Forever Freedom)",
+            "enName": "Forever Freedom",
+            "points": 0,
+            "category": "drinks",
+            "keywords": [
+                "فريدوم",
+                "مفاصل",
+                "ألوفيرا",
+                "freedom"
+            ]
+        },
+        {
+            "id": 35,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_argi___pd_main_512_X_512_1697839336499.png",
+            "price": 387,
+            "arName": "أرجي بلس (ARGI+)",
+            "enName": "ARGI+",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "أرجي",
+                "بلس",
+                "أرجينين",
+                "argi",
+                "arginine"
+            ]
+        },
+        {
+            "id": 36,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_active_pro-b__pd_category_256_X_256_1611596588043.jpg",
+            "price": 153,
+            "arName": "فوريفر أكتيف برو-بي (Forever Active Pro-B)",
+            "enName": "Forever Active Pro-B",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "بروبيوتيك",
+                "أكتيف",
+                "probiotic",
+                "active",
+                "pro-b"
+            ]
+        },
+        {
+            "id": 37,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_calcium__pd_category_256_X_256_1699909892861.png",
+            "price": 104,
+            "arName": "فوريفر كالسيوم (Forever Calcium)",
+            "enName": "Forever Calcium",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "كالسيوم",
+                "عظام",
+                "calcium"
+            ]
+        },
+        {
+            "id": 38,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_multi-maca__pd_category_256_X_256_1611595808376.jpg",
+            "price": 129,
+            "arName": "فوريفر مالتي ماكا (Forever Multi-Maca)",
+            "enName": "Forever Multi-Maca",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "ماكا",
+                "طاقة",
+                "multi",
+                "maca"
+            ]
+        },
+        {
+            "id": 39,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_kids__pd_category_256_X_256_1668030591609.png",
+            "price": 47,
+            "arName": "فوريفر كيدز (Forever Kids)",
+            "enName": "Forever Kids",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "أطفال",
+                "فيتامينات",
+                "kids"
+            ]
+        },
+        {
+            "id": 40,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_fields_of_greens__pd_category_256_X_256_1611596372969.png",
+            "price": 59,
+            "arName": "فوريفر فيلدز أوف غرينز (Forever Fields of Greens)",
+            "enName": "Forever Fields of Greens",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "أعشاب",
+                "غرينز",
+                "greens",
+                "fields"
+            ]
+        },
+        {
+            "id": 41,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_absorbent-c__pd_category_256_X_256_1611596732223.jpg",
+            "price": 88,
+            "arName": "فوريفر أبزوربنت سي (Absorbent-C)",
+            "enName": "Absorbent-C",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "فيتامين",
+                "سي",
+                "vitamin",
+                "c",
+                "absorbent"
+            ]
+        },
+        {
+            "id": 42,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_nature-min__pd_category_256_X_256_1611595654282.jpg",
+            "price": 88,
+            "arName": "فوريفر نيتشر-مين (Forever Nature-Min)",
+            "enName": "Forever Nature-Min",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "معادن",
+                "نيتشر",
+                "مين",
+                "minerals",
+                "nature-min"
+            ]
+        },
+        {
+            "id": 43,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_aloe_mango__pd_category_256_X_256_1724258010565.jpg",
+            "price": 133,
+            "arName": "ألو مانجو (Aloe Mango)",
+            "enName": "Aloe Mango",
+            "points": 0,
+            "category": "drinks",
+            "keywords": [
+                "ألو",
+                "مانجو",
+                "عصير",
+                "aloe",
+                "mango"
+            ]
+        },
+        {
+            "id": 44,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_marine_collagen__pd_main_512_X_512_1715790922795.png",
+            "price": 386,
+            "arName": "كولاجين فوريفر البحري (Forever Marine Collagen)",
+            "enName": "Forever Marine Collagen",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "كولاجين",
+                "بشرة",
+                "بحري",
+                "collagen",
+                "marine"
+            ]
+        },
+        {
+            "id": 45,
+            "img": "https://cdn.foreverliving.com/content/products/images/forever_move__pd_category_256_X_256_1611596074370.jpg",
+            "price": 236,
+            "arName": "فوريفر موف (Forever Move)",
+            "enName": "Forever Move",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "موف",
+                "مفاصل",
+                "حركة",
+                "move",
+                "joints"
+            ]
+        },
+        {
+            "id": 46,
+            "img": "https://cdn.foreverliving.com/content/products/images/vit_lize__for_men_pd_category_256_X_256_1611595617630.jpg",
+            "price": 159.49,
+            "arName": "فيتولايز للرجال (Vitolize for Men)",
+            "enName": "Vitolize for Men",
+            "points": 0.109,
+            "category": "supplements",
+            "keywords": [
+                "فيتولايز",
+                "رجال",
+                "مكمل",
+                "vitolize",
+                "men"
+            ],
+            "productCode": 374,
+            "membershipPrices": {
+                "5": 151.52,
+                "30": 111.64,
+                "38": 98.88,
+                "43": 90.91,
+                "48": 82.93
+            }
+        },
+        {
+            "id": 47,
+            "img": "https://cdn.foreverliving.com/content/products/images/logic_by_forever__aloe_gel_cleanser__pd_main_512_X_512_1745955749763.jpg",
+            "name": "لوجيك من فوريفر - غسول جل الألوة (Logic by Forever Aloe Gel Cleanser)",
+            "image": "https://cdn.foreverliving.com/content/products/images/logic_by_forever__aloe_gel_cleanser__pd_main_512_X_512_1745955749763.jpg",
+            "price": 117.27,
+            "arName": "لوجيك من فوريفر - غسول جل الألوة",
+            "enName": "Logic by Forever™ Aloe Gel Cleanser",
+            "points": 0,
+            "category": "care",
+            "keywords": [
+                "لوجيك",
+                "غسول",
+                "جل الألوة",
+                "تنظيف البشرة",
+                "logic",
+                "aloe gel cleanser"
+            ],
+            "description": "نظّف بشرتك برغوة لطيفة خالية من الكبريتات تحتوي على أكثر من 96% من المكونات الطبيعية، بما في ذلك تمر الصحراء والجوجوبا. الحجم: 88 مل.",
+            "productCode": 667,
+            "membershipPrices": {
+                "5": 111.41,
+                "30": 82.09,
+                "38": 72.91,
+                "43": 66.04,
+                "48": 61.18
+            }
+        },
+        {
+            "id": 48,
+            "img": "https://cdn.foreverliving.com/content/products/images/logic_soothing_gel_moisturizer___pd_main_512_X_512_1745915176525.png",
+            "name": "لوجيك من فوريفر - جل مرطب مهدئ (Logic by Forever Soothing Gel Moisturizer)",
+            "image": "https://cdn.foreverliving.com/content/products/images/logic_soothing_gel_moisturizer___pd_main_512_X_512_1745915176525.png",
+            "price": 124.06,
+            "arName": "لوجيك من فوريفر - جل مرطب مهدئ",
+            "enName": "Logic by Forever™ Soothing Gel Moisturizer",
+            "points": 0,
+            "category": "care",
+            "keywords": [
+                "لوجيك",
+                "جل مرطب",
+                "مرطب مهدئ",
+                "ترطيب البشرة",
+                "logic",
+                "soothing gel moisturizer"
+            ],
+            "description": "رطّب بشرتك بأكثر من 94% من المكونات الطبيعية، بما في ذلك مستخلص بذور الباوباب ومستخلص فاكهة الرمان. الحجم: 59 مل.",
+            "productCode": 669,
+            "membershipPrices": {
+                "5": 117.86,
+                "30": 86.84,
+                "38": 76.92,
+                "43": 70.71,
+                "48": 64.51
+            }
+        },
+        {
+            "id": 49,
+            "img": "https://cdn.foreverliving.com/content/products/images/LOGIC_BALANCING_ALOE_ESSENCE_pd_main_512_X_512_1770363049867.jpg",
+            "name": "لوجيك من فوريفر - جوهر الألوة المتوازن (Logic by Forever Balancing Aloe Essence)",
+            "image": "https://cdn.foreverliving.com/content/products/images/LOGIC_BALANCING_ALOE_ESSENCE_pd_main_512_X_512_1770363049867.jpg",
+            "price": 112.64,
+            "arName": "لوجيك من فوريفر - جوهر الألوة المتوازن",
+            "enName": "Logic by Forever™ Balancing Aloe Essence",
+            "points": 0,
+            "category": "care",
+            "keywords": [
+                "لوجيك",
+                "جوهر الألوة",
+                "توازن البشرة",
+                "ترطيب",
+                "logic",
+                "balancing aloe essence"
+            ],
+            "description": "وازن ورطّب بشرتك بأكثر من 98% من المكونات الطبيعية، بما في ذلك هيالورونات الصوديوم والخيار. الحجم: 73 مل.",
+            "productCode": 668,
+            "membershipPrices": {
+                "5": 107.01,
+                "30": 78.85,
+                "38": 69.84,
+                "43": 64.2,
+                "48": 58.57
+            }
+        },
+        {
+            "id": 50,
+            "img": "https://cdn.foreverliving.com/content/products/images/ALOE_LIQUID_SOAP_pd_main_512_X_512_1658908257699.jpg",
+            "name": "صابون ألو السائل (Aloe Liquid Soap)",
+            "image": "https://cdn.foreverliving.com/content/products/images/ALOE_LIQUID_SOAP_pd_main_512_X_512_1658908257699.jpg",
+            "price": 100.15,
+            "arName": "صابون ألو السائل",
+            "enName": "Aloe Liquid Soap",
+            "points": 0,
+            "category": "care",
+            "keywords": [
+                "صابون",
+                "صابون سائل",
+                "ألو",
+                "ألوفيرا",
+                "aloe liquid soap"
+            ],
+            "description": "تعمل المنظفات المستخلصة بشكل طبيعي على غسل الأوساخ والشوائب من الجسم بالكامل وتغذي البشرة بالألوفيرا النقية ومزيج من زيوت الجوجوبا والأرغان للاستمتاع بإحساس منعش ومتجدد.",
+            "productCode": 633,
+            "membershipPrices": {
+                "5": 95.14,
+                "30": 70.11,
+                "38": 62.09,
+                "43": 57.09,
+                "48": 52.08
+            }
+        },
+        {
+            "id": 51,
+            "img": "https://foreverliving.gr/media/CACHE/images/product/photo/5c/5cdd/5cdd7128/5cdd712807144ca6/3acc9e6ea5357ecf8f1270db60013211.jpg",
+            "name": "بلسم ألو جوجوبا (Aloe-Jojoba Conditioner)",
+            "image": "https://foreverliving.gr/media/CACHE/images/product/photo/5c/5cdd/5cdd7128/5cdd712807144ca6/3acc9e6ea5357ecf8f1270db60013211.jpg",
+            "price": 110.2,
+            "arName": "بلسم ألو جوجوبا",
+            "enName": "Aloe-Jojoba Conditioner",
+            "points": 0,
+            "category": "care",
+            "keywords": [
+                "بلسم",
+                "ألو جوجوبا",
+                "العناية بالشعر",
+                "aloe jojoba conditioner"
+            ],
+            "description": "حافظي على نعومة شعرك ولمعانه وسهولة تصفيفه باستخدام تركيبة البلسم الخفيفة والمتوازنة والمعززة بفيتامين ب5 وزيت الجوجوبا لتقوية الشعر.",
+            "productCode": 641,
+            "membershipPrices": {
+                "5": 104.69,
+                "30": 77.14,
+                "38": 68.32,
+                "43": 62.81,
+                "48": 57.3
+            }
+        },
+        {
+            "id": 52,
+            "img": "https://cdn.foreverliving.com/content/products/images/FOREVER_BEE_HONEY_pd_main_512_X_512_1610449874717.png",
+            "name": "عسل نحل فوريفر (Forever Bee Honey)",
+            "image": "https://cdn.foreverliving.com/content/products/images/FOREVER_BEE_HONEY_pd_main_512_X_512_1610449874717.png",
+            "price": 86.35,
+            "arName": "عسل نحل فوريفر",
+            "enName": "Forever Bee Honey",
+            "points": 0,
+            "category": "supplements",
+            "keywords": [
+                "عسل",
+                "عسل فوريفر",
+                "عسل نحل",
+                "bee honey",
+                "forever bee honey"
+            ],
+            "description": "استمتع بحلاوة وطعم ونكهة عسل النحل الطبيعي 100% المقطوف في الجبال.",
+            "productCode": 207,
+            "membershipPrices": {
+                "5": 82.03,
+                "30": 60.45,
+                "38": 53.54,
+                "43": 49.22,
+                "48": 44.9
+            }
+        },
+        {
+            "id": 53,
+            "img": "https://cdn.foreverliving.com/content/products/images/replenishing_skin_oil_pd_main_512_X_512_1721379923674.jpg",
+            "name": "زيت تجديد الجلد (Replenishing Skin Oil)",
+            "image": "https://cdn.foreverliving.com/content/products/images/replenishing_skin_oil_pd_main_512_X_512_1721379923674.jpg",
+            "price": 137.47,
+            "arName": "زيت تجديد الجلد",
+            "enName": "Replenishing Skin Oil",
+            "points": 0,
+            "category": "care",
+            "keywords": [
+                "زيت",
+                "زيت تجديد الجلد",
+                "ريتينول",
+                "العناية بالبشرة",
+                "replenishing skin oil"
+            ],
+            "description": "احصلي على بشرة أكثر نعومة وترطيباً مع هذا السائل الخفيف الخالي من السيليكون والذي يحتوي على الريتينول ومزيج من فيتامين هـ والألوفيرا وزيت بذور لسان الثور.",
+            "productCode": 653,
+            "membershipPrices": {
+                "5": 130.6,
+                "30": 96.23,
+                "38": 85.23,
+                "43": 78.36,
+                "48": 71.48
+            }
+        }
     ];
 
 
     // القائمة الرسمية المعتمدة للمتجر: عند نشر إصدار كتالوج جديد تُستبدل
     // أي نسخة محلية قديمة مرة واحدة، ثم تستمر تعديلات لوحة الإدارة بالحفظ بشكل طبيعي.
-    const PRODUCT_CATALOG_VERSION = '2026-11-03-v1';
+    const PRODUCT_CATALOG_VERSION = '2026-12-30-v2';
     try {
         const savedCatalogVersion = localStorage.getItem('store_product_catalog_version');
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
