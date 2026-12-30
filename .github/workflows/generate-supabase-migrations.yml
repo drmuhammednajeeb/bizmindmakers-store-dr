@@ -63,7 +63,6 @@ jobs:
           cp "$GITHUB_WORKSPACE"/supabase/migrations/*.sql "$workdir/supabase/migrations/"
           supabase start
           trap 'supabase stop || true' EXIT
-          supabase db reset --local
 
       - name: Commit CLI-generated migration files
         run: |
