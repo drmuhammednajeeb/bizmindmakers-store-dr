@@ -7,10 +7,11 @@ const sql = await readFile(
   "utf8",
 );
 
-test("sequence remediation revokes direct API-role sequence privileges and future defaults", () => {
+test("sequence remediation revokes direct API-role access and postgres-owned defaults", () => {
   assert.match(sql, /REVOKE ALL PRIVILEGES[\s\S]*?FROM anon, authenticated/);
   assert.match(sql, /ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public[\s\S]*?REVOKE ALL ON SEQUENCES FROM anon, authenticated/);
-  assert.match(sql, /ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public[\s\S]*?REVOKE ALL ON SEQUENCES FROM anon, authenticated/);
+  assert.doesNotMatch(sql, /ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin/);
+  assert.match(sql, /platform-owned supabase_admin role is a superuser/);
 });
 
 test("sequence remediation explicitly preserves service-role trigger access", () => {
@@ -24,5 +25,6 @@ test("sequence remediation verifies the resulting grants and runs transactionall
   assert.match(sql, /\bBEGIN;/);
   assert.match(sql, /RAISE EXCEPTION 'anon still has privileges/);
   assert.match(sql, /RAISE EXCEPTION 'authenticated still has privileges/);
+  assert.match(sql, /postgres default sequence privileges still include anon or authenticated/);
   assert.match(sql, /COMMIT;\s*$/);
 });

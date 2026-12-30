@@ -27,9 +27,25 @@ Read-only inspection of the connected project on 2026-12-30 found:
 
 Do not infer that the absence of a create-table migration means the live table is absent. It is present and actively used by the storefront and the `store-products` Edge Function.
 
-## Safe next step
+## Recovered migration chain
 
-Before creating a new baseline migration for `store_products`, generate and review it using the Supabase CLI against a clean development project. Confirm the exact grants, RLS policies, and data bootstrap strategy first. No database schema or data was changed during this inspection.
+Three migrations were generated with the pinned Supabase CLI and reviewed against the live schema:
+
+- `20261230163605_create_store_products_table.sql` — recreates the table, grants, and RLS policies. It intentionally does not seed product rows.
+- `20261230163607_restore_store_order_numbering_and_rate_limit.sql` — restores the order-number sequence, phone normalization/rate-limit functions, and the INSERT trigger.
+- `20261230204416_restrict_store_order_sequence_access.sql` — revokes sequence privileges from `anon` and `authenticated`, preserves `service_role` usage, and removes future default grants for sequences created by `postgres`.
+
+The first two files are timestamped before the existing `20261230163610_optimize_store_admin_rls_jwt_initplan.sql` migration because that migration depends on `store_products` and `bm_normalize_order_phone`. CI replayed the migration chain on an isolated local Supabase database. It also simulated the live migration history by marking `20261230163610` as already applied, then applying the missing earlier migrations; the local database reported that it was up to date.
+
+The 53 live product records were not copied into the migration. A fresh environment still needs a separately reviewed product-data bootstrap strategy.
+
+## Security limitation
+
+The project migration role cannot change default sequence privileges owned by the platform's `supabase_admin` superuser. The migration secures the current application sequence and future `postgres`-owned sequences, but the `supabase_admin` default ACL remains a provider-level residual. See [sequence privilege remediation](./security/SEQUENCE_PRIVILEGE_REMEDIATION.md).
+
+## Production status
+
+No migration has been applied to the live database, and no Edge Function has been deployed as part of this recovery. The production schema, product records, and order records remain untouched by these source changes. Before applying the migrations, inspect the remote migration list and a CLI dry-run; handle the `supabase_admin` default-ACL residual with Supabase platform support.
 
 ## Edge Function deployment state
 
