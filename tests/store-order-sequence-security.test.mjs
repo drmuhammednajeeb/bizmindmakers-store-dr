@@ -7,12 +7,14 @@ const sql = await readFile(
   "utf8",
 );
 
-test("sequence remediation revokes all direct API-role sequence privileges", () => {
+test("sequence remediation revokes direct API-role sequence privileges and future defaults", () => {
   assert.match(sql, /REVOKE ALL PRIVILEGES[\s\S]*?FROM anon, authenticated/);
   assert.match(sql, /ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public[\s\S]*?REVOKE ALL ON SEQUENCES FROM anon, authenticated/);
+  assert.match(sql, /ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public[\s\S]*?REVOKE ALL ON SEQUENCES FROM anon, authenticated/);
 });
 
-test("sequence remediation retains the permission required by the service-role insert trigger", () => {
+test("sequence remediation explicitly preserves service-role trigger access", () => {
+  assert.match(sql, /GRANT USAGE ON SEQUENCE public\.store_order_number_seq TO service_role/);
   assert.match(sql, /has_sequence_privilege\('service_role',[\s\S]*?'USAGE'\)/);
   assert.doesNotMatch(sql, /REVOKE ALL PRIVILEGES[\s\S]*?FROM[^;]*service_role/i);
   assert.match(sql, /SECURITY INVOKER/);

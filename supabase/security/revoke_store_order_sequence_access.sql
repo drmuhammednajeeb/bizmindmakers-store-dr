@@ -12,6 +12,12 @@ FROM anon, authenticated;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 REVOKE ALL ON SEQUENCES FROM anon, authenticated;
 
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
+REVOKE ALL ON SEQUENCES FROM anon, authenticated;
+
+-- The trigger runs as service_role through the order Edge Function.
+GRANT USAGE ON SEQUENCE public.store_order_number_seq TO service_role;
+
 DO $$
 BEGIN
   IF has_sequence_privilege('anon', 'public.store_order_number_seq', 'USAGE')
