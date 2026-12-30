@@ -245,10 +245,12 @@
                 }));
                 window.bmCentralOrders = orders;
                 const totalOrdersCount = orders.length;
+                const billableOrdersCount = orders.filter(ord => ord.dbStatus !== 'cancelled').length;
                 const totalRevenue = orders.filter(ord => ord.dbStatus !== 'cancelled').reduce((sum, ord) => sum + (Number(ord.total) || 0), 0);
                 const salesMetric = document.getElementById('adminTotalSales');
                 if (salesMetric) salesMetric.textContent = bmCurrency(totalRevenue);
-                const avgCartValue = totalOrdersCount ? totalRevenue / totalOrdersCount : 0;
+                // Cancelled orders remain in the order count, but must not dilute average order value.
+                const avgCartValue = billableOrdersCount ? totalRevenue / billableOrdersCount : 0;
                 statsHost.innerHTML = `
                     <div class="bm-stats-grid">
                         <div class="bm-stat-card"><div class="bm-stat-title">إجمالي الطلبات المركزية</div><div class="bm-stat-value">${totalOrdersCount} طلب</div></div>
