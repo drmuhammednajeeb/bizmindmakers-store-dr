@@ -23,6 +23,8 @@ jobs:
           persist-credentials: false
       - name: Verify generated HTML
         run: node tools/build-html.mjs --check
+      - name: Validate JavaScript syntax
+        run: for file in assets/js/*.js; do node --check "$file"; done
       - name: Run unit tests
         run: node --test tests/*.test.mjs
 
