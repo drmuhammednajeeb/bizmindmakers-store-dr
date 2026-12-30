@@ -1,12 +1,23 @@
-export const STORE_PAYMENT_METHODS = Object.freeze(["cash", "transfer", "whatsapp"]);
+export const STORE_PAYMENT_FEATURES = Object.freeze({
+  bankTransferEnabled: false,
+});
+
+const ACTIVE_PAYMENT_METHODS = Object.freeze(["cash", "whatsapp"]);
+const FUTURE_PAYMENT_METHODS = Object.freeze(["transfer"]);
 
 /**
- * Backward-compatible normalization for order submissions.
- * Older clients that omit the field continue to use the legacy WhatsApp method.
+ * Validate an order payment method.
+ * Bank transfer is deliberately disabled until the store is licensed.
+ * Pass an explicit enabled feature configuration only in a future approved release.
+ * Older clients that omit the field retain the legacy WhatsApp fallback.
  */
-export function normalizeStorePaymentMethod(value) {
+export function normalizeStorePaymentMethod(value, features = STORE_PAYMENT_FEATURES) {
   if (value === undefined || value === null || value === "") return "whatsapp";
   if (typeof value !== "string") return null;
   const normalized = value.trim().toLowerCase();
-  return STORE_PAYMENT_METHODS.includes(normalized) ? normalized : null;
+  if (ACTIVE_PAYMENT_METHODS.includes(normalized)) return normalized;
+  if (FUTURE_PAYMENT_METHODS.includes(normalized) && features?.bankTransferEnabled === true) {
+    return normalized;
+  }
+  return null;
 }
