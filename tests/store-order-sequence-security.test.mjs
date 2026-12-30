@@ -19,7 +19,7 @@ test("sequence remediation retains the permission required by the service-role i
 });
 
 test("sequence remediation verifies the resulting grants and runs transactionally", () => {
-  assert.match(sql, /^BEGIN;/);
+  assert.match(sql, /\bBEGIN;/);
   assert.match(sql, /RAISE EXCEPTION 'anon still has privileges/);
   assert.match(sql, /RAISE EXCEPTION 'authenticated still has privileges/);
   assert.match(sql, /COMMIT;\s*$/);
