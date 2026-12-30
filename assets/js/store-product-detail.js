@@ -19,32 +19,66 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Treat product fields from the shared catalogue as untrusted display data.
+    function bmEscapeProductHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[character]);
+    }
+
+    function bmSafeProductImageUrl(value) {
+        const raw = String(value == null ? '' : value).trim();
+        if (!raw) return '';
+        try {
+            const parsed = new URL(raw, window.location.href);
+            if (parsed.protocol !== 'https:' && parsed.origin !== window.location.origin) return '';
+            if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+            return parsed.href;
+        } catch (_) {
+            return '';
+        }
+    }
+
     function renderProductDetailPage(product) {
         const host = document.getElementById('productDetailContent');
         if (!host || !product) return;
         const ar = currentLang === 'ar';
-        const name = ar ? product.arName : product.enName;
-        const safeName = String(name || '').replace(/'/g, "\\'");
-        const safeImage = String(product.img || '').replace(/'/g, "\\'");
-        const price = Number(product.price) || 0;
-        const points = Number(product.points) || 0;
+        const name = String((ar ? product.arName : product.enName) || '');
+        const safeName = bmEscapeProductHtml(name);
+        const safeImage = bmEscapeProductHtml(bmSafeProductImageUrl(product.img));
+        const priceValue = Number(product.price);
+        const pointsValue = Number(product.points);
+        const price = Number.isFinite(priceValue) && priceValue >= 0 ? priceValue : 0;
+        const points = Number.isFinite(pointsValue) && pointsValue >= 0 ? pointsValue : 0;
         const fixedPrice = product.fixedPrice === true || product.fixedPrice === 'true';
-        const image = product.img ? '<img class="product-detail-image" src="' + product.img + '" alt="' + String(name).replace(/"/g, '&quot;') + '">' : '<div class="product-detail-image" style="min-height:220px;display:grid;place-items:center;font-size:64px">📦</div>';
+        const image = safeImage
+            ? '<img class="product-detail-image" src="' + safeImage + '" alt="' + safeName + '">'
+            : '<div class="product-detail-image" style="min-height:220px;display:grid;place-items:center;font-size:64px">📦</div>';
         const rows = fixedPrice ? '' : membershipDiscountLevels.map((level, index) => {
-            const levelName = ar ? level.ar : level.en;
+            const levelName = bmEscapeProductHtml(ar ? level.ar : level.en);
             const savedPrice = product.membershipPrices && product.membershipPrices[String(level.rate)];
-            const memberPrice = savedPrice !== undefined && savedPrice !== null
-                ? Number(savedPrice)
+            const savedPriceValue = Number(savedPrice);
+            const memberPrice = savedPrice !== undefined && savedPrice !== null && Number.isFinite(savedPriceValue) && savedPriceValue >= 0
+                ? savedPriceValue
                 : calculateMembershipPrice(price, level.rate);
-            const rowLabel = ar ? 'عرض شروط خصم ' + level.rate + '% - ' + levelName : 'View ' + level.rate + '% discount terms - ' + levelName;
-            return '<tr class="membership-discount-row" role="button" tabindex="0" aria-label="' + rowLabel + '" onclick="openDiscountRegistrationModalByIndex(' + index + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \' ){event.preventDefault();openDiscountRegistrationModalByIndex(' + index + ')}"><td><strong>' + levelName + '</strong></td><td class="discount-percent"><button type="button" class="membership-discount-trigger" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + level.rate + '%</button></td><td><button type="button" class="membership-price-action" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + memberPrice.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</button></td></tr>';
+            const rate = Number(level.rate) || 0;
+            const rowLabel = bmEscapeProductHtml(ar
+                ? 'عرض شروط خصم ' + rate + '% - ' + (level.ar || '')
+                : 'View ' + rate + '% discount terms - ' + (level.en || ''));
+            return '<tr class="membership-discount-row" role="button" tabindex="0" aria-label="' + rowLabel + '" onclick="openDiscountRegistrationModalByIndex(' + index + ')><td><strong>' + levelName + '</strong></td><td class="discount-percent"><button type="button" class="membership-discount-trigger" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + rate + '%</button></td><td><button type="button" class="membership-price-action" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + memberPrice.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</button></td></tr>';
         }).join('');
-        const buyLabel = ar ? 'أضف إلى السلة بالسعر الأساسي' : 'Add to cart at regular price';
-        const note = fixedPrice
+        const buyLabel = bmEscapeProductHtml(ar ? 'أضف إلى السلة بالسعر الأساسي' : 'Add to cart at regular price');
+        const note = bmEscapeProductHtml(fixedPrice
             ? (ar ? 'هذه الباقة بسعر ثابت معتمد، ولا تنطبق عليها مستويات خصومات العضوية.' : 'This pack has a fixed approved price and is not eligible for membership discount levels.')
-            : (ar ? 'أسعار العضوية المعروضة توضيحية وتحفيزية وليست أسعار شراء متاحة للزائر. السعر الأساسي هو السعر المعتمد للشراء من هذا المتجر.' : 'Membership prices are for display only. The regular price is the only purchase price available in this store.');
+            : (ar ? 'أسعار العضوية المعروضة توضيحية وتحفيزية وليست أسعار شراء متاحة للزائر. السعر الأساسي هو السعر المعتمد للشراء من هذا المتجر.' : 'Membership prices are for display only. The regular price is the only purchase price available in this store.'));
         const membershipPanel = fixedPrice ? '' : '<div class="membership-prices-panel"><h2 class="membership-prices-title">' + (ar ? 'جدول أسعار العضوية والخصومات' : 'Membership Discount Price Guide') + '</h2><p class="membership-prices-note">' + (ar ? 'اضغط على أي سعر توضيحي لمعرفة شروط الحصول عليه.' : 'Tap any indicative price to view eligibility and registration details.') + '</p><div style="overflow-x:auto"><table class="membership-prices-table"><thead><tr><th>' + (ar ? 'المستوى' : 'Level') + '</th><th>' + (ar ? 'الخصم' : 'Discount') + '</th><th>' + (ar ? 'السعر التوضيحي' : 'Indicative price') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
-        host.innerHTML = '<div class="product-detail-layout"><div class="product-detail-media">' + image + '</div><div class="product-detail-info"><h1 class="product-detail-title">' + name + '</h1><div class="product-detail-base-price">' + (ar ? 'السعر الأساسي للشراء: ' : 'Regular purchase price: ') + price.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</div><div class="product-detail-points">★ ' + (ar ? 'نقاط المنتج: ' : 'Product points: ') + points.toFixed(3) + ' CC</div><button type="button" class="btn-add-cart product-detail-buy" onclick="addToCartDirect(' + JSON.stringify(name).replace(/"/g, '&quot;') + ', ' + price + ', ' + JSON.stringify(product.img || '').replace(/"/g, '&quot;') + ')">' + buyLabel + '</button><p class="membership-prices-note">' + note + '</p></div></div>' + membershipPanel;
+        host.innerHTML = '<div class="product-detail-layout"><div class="product-detail-media">' + image + '</div><div class="product-detail-info"><h1 class="product-detail-title">' + safeName + '</h1><div class="product-detail-base-price">' + (ar ? 'السعر الأساسي للشراء: ' : 'Regular purchase price: ') + price.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</div><div class="product-detail-points">★ ' + (ar ? 'نقاط المنتج: ' : 'Product points: ') + points.toFixed(3) + ' CC</div><button type="button" class="btn-add-cart product-detail-buy">' + buyLabel + '</button><p class="membership-prices-note">' + note + '</p></div></div>' + membershipPanel;
+        const buyButton = host.querySelector('.product-detail-buy');
+        if (buyButton) buyButton.addEventListener('click', () => addToCartDirect(name, price, bmSafeProductImageUrl(product.img)));
         const back = document.getElementById('productDetailBackBtn');
         if (back) back.textContent = ar ? '← العودة للتسوق' : '← Back to shopping';
     }
@@ -123,20 +157,56 @@
         if (backButton) backButton.textContent = currentLang === 'ar' ? '← العودة للتسوق' : '← Back to shopping';
 
         if (!favoriteProducts.length) {
-            grid.innerHTML = `<div class="favorites-empty-state" style="grid-column:1/-1"><div class="favorites-empty-icon" aria-hidden="true">♡</div><h3>${currentLang === 'ar' ? 'قائمة المفضلة فارغة حالياً' : 'Your favorites list is empty'}</h3><p>${currentLang === 'ar' ? 'أضف المنتجات التي تعجبك إلى المفضلة لتجدها هنا بسهولة.' : 'Save products you like and they will appear here.'}</p><button type="button" class="favorites-back-btn" onclick="showMainShop()">${currentLang === 'ar' ? 'اكتشف المنتجات' : 'Explore products'}</button></div>`;
+            grid.innerHTML = `<div class="favorites-empty-state" style="grid-column:1/-1"><div class="favorites-empty-icon" aria-hidden="true">♡</div><h3>${currentLang === 'ar' ? 'قائمة المفضلة فارغة حالياً' : 'Your favorites list is empty'}</h3><p>${currentLang === 'ar' ? 'أضف المنتجات التي تعجبك إلى المفضلة لتجدها هنا بسهولة.' : 'Save products you like and they will appear here.'}</p><button type="button" class="favorites-back-btn" data-favorites-back>${currentLang === 'ar' ? 'اكتشف المنتجات' : 'Explore products'}</button></div>`;
+            grid.querySelector('[data-favorites-back]')?.addEventListener('click', showMainShop);
             return;
         }
 
         grid.innerHTML = favoriteProducts.map(product => {
-            const name = currentLang === 'ar' ? product.arName : product.enName;
-            const safeName = String(name || '').replace(/'/g, "\\'");
-            const img = product.img ? `<img src="${product.img}" alt="${name}" loading="lazy" onclick="goToProductDetail(${Number(product.id)})" title="${currentLang === 'ar' ? 'عرض تفاصيل المنتج' : 'View product details'}">` : `<div style="height:150px;display:flex;align-items:center;justify-content:center;font-size:35px" onclick="goToProductDetail(${Number(product.id)})">📦</div>`;
-            const qty = getProductQtyInCart(name, product.id);
+            const id = Number(product.id);
+            const name = String((currentLang === 'ar' ? product.arName : product.enName) || '');
+            const safeName = bmEscapeProductHtml(name);
+            const safeImage = bmEscapeProductHtml(bmSafeProductImageUrl(product.img));
+            const priceValue = Number(product.price);
+            const price = Number.isFinite(priceValue) && priceValue >= 0 ? priceValue : 0;
+            const pointsValue = Number(product.points);
+            const points = Number.isFinite(pointsValue) && pointsValue >= 0 ? pointsValue : 0;
+            const img = safeImage
+                ? `<img src="${safeImage}" alt="${safeName}" loading="lazy" data-product-detail="${id}" title="${currentLang === 'ar' ? 'عرض تفاصيل المنتج' : 'View product details'}">`
+                : `<div style="height:150px;display:flex;align-items:center;justify-content:center;font-size:35px" data-product-detail="${id}">📦</div>`;
+            const qty = getProductQtyInCart(name, id);
             const cartAction = qty > 0
-                ? `<button type="button" class="btn-add-cart" onclick="addToCartDirect('${safeName}', ${Number(product.price) || 0}, '${String(product.img || '').replace(/'/g, "\'")}')">${currentLang === 'ar' ? 'إضافة قطعة أخرى للسلة' : 'Add another to cart'}</button>`
-                : `<button type="button" class="btn-add-cart" onclick="addToCartDirect('${safeName}', ${Number(product.price) || 0}, '${String(product.img || '').replace(/'/g, "\'")}')">${translations[currentLang].addCartBtn}</button>`;
-            return `<article class="product-card dark:bg-gray-800 dark:border-gray-700"><div class="product-card-topline"><button type="button" class="favorite-btn is-favorite" aria-label="${currentLang === 'ar' ? 'إزالة من المفضلة' : 'Remove from favorites'}" title="${currentLang === 'ar' ? 'إزالة من المفضلة' : 'Remove from favorites'}" aria-pressed="true" onclick="toggleFavorite(${Number(product.id)})">♥</button></div>${img}<div><h3 class="dark:text-gray-200" onclick="goToProductDetail(${Number(product.id)})">${name}</h3><div class="price dark:text-emerald-400">${(Number(product.price) || 0).toFixed(2)} ${translations[currentLang].sar}</div><div class="product-points">★ ${currentLang === 'ar' ? 'النقاط' : 'Points'}: ${(Number(product.points) || 0).toFixed(3)} CC</div></div><div class="favorites-product-actions">${cartAction}<button type="button" class="favorite-remove-btn" onclick="toggleFavorite(${Number(product.id)})">${currentLang === 'ar' ? 'إزالة من المفضلة ✕' : 'Remove from favorites ✕'}</button></div></article>`;
+                ? `<div class="product-qty-stepper"><button type="button" class="stepper-btn" data-store-action="qty" data-product-id="${id}" data-next-qty="${qty - 1}">-</button><input type="text" class="stepper-input" value="${qty}" readonly aria-label="${currentLang === 'ar' ? 'الكمية في السلة' : 'Quantity in cart'}"><button type="button" class="stepper-btn" data-store-action="qty" data-product-id="${id}" data-next-qty="${qty + 1}">+</button></div>`
+                : `<button type="button" class="btn-add-cart" data-store-action="add" data-product-id="${id}">${translations[currentLang].addCartBtn}</button>`;
+            const removeLabel = currentLang === 'ar' ? 'إزالة من المفضلة' : 'Remove from favorites';
+            return `<article class="product-card dark:bg-gray-800 dark:border-gray-700"><div class="product-card-topline"><button type="button" class="favorite-btn is-favorite" aria-label="${removeLabel}" title="${removeLabel}" aria-pressed="true" data-toggle-favorite="${id}">♥</button></div>${img}<div><h3 class="dark:text-gray-200" data-product-detail="${id}">${safeName}</h3><div class="price dark:text-emerald-400">${price.toFixed(2)} ${translations[currentLang].sar}</div><div class="product-points">★ ${currentLang === 'ar' ? 'النقاط' : 'Points'}: ${points.toFixed(3)} CC</div></div><div class="favorites-product-actions">${cartAction}<button type="button" class="favorite-remove-btn" data-toggle-favorite="${id}">${currentLang === 'ar' ? 'إزالة من المفضلة ✕' : 'Remove from favorites ✕'}</button></div></article>`;
         }).join('');
+
+        grid.querySelectorAll('[data-product-detail]').forEach(element => {
+            element.addEventListener('click', () => goToProductDetail(Number(element.dataset.productDetail)));
+        });
+        grid.querySelectorAll('[data-toggle-favorite]').forEach(button => {
+            button.addEventListener('click', () => toggleFavorite(Number(button.dataset.toggleFavorite)));
+        });
+        grid.querySelectorAll('[data-store-action]').forEach(button => {
+            button.addEventListener('click', () => {
+                const id = Number(button.dataset.productId);
+                const product = favoriteProducts.find(item => Number(item.id) === id);
+                if (!product) return;
+                const name = String((currentLang === 'ar' ? product.arName : product.enName) || '');
+                const priceValue = Number(product.price);
+                const price = Number.isFinite(priceValue) && priceValue >= 0 ? priceValue : 0;
+                const image = bmSafeProductImageUrl(product.img);
+                if (button.dataset.storeAction === 'add') {
+                    addToCartDirect(name, price, image);
+                } else if (button.dataset.storeAction === 'qty') {
+                    const nextQty = Number(button.dataset.nextQty);
+                    if (Number.isSafeInteger(nextQty) && nextQty >= 0 && nextQty <= 99) {
+                        updateItemQty(name, price, image, nextQty, id);
+                    }
+                }
+            });
+        });
     }
 
     function showMainShopProducts() {

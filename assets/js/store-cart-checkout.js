@@ -43,6 +43,29 @@
         }
     }
 
+    function bmEscapeStoreHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[character]);
+    }
+
+    function bmSafeStoreImageUrl(value) {
+        const raw = String(value == null ? '' : value).trim();
+        if (!raw) return '';
+        try {
+            const parsed = new URL(raw, window.location.href);
+            if (parsed.protocol !== 'https:' && parsed.origin !== window.location.origin) return '';
+            if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+            return parsed.href;
+        } catch (_) {
+            return '';
+        }
+    }
+
     function renderProducts(productsArray = products) {
         const grid = document.getElementById('products-container');
         if (!grid) return;
@@ -58,49 +81,82 @@
 
         let html = '';
         productsArray.forEach(p => {
-            const name = currentLang === 'ar' ? p.arName : p.enName;
-            const safeName = name.replace(/'/g, "\\'");
-            const imgTag = p.img ? `<img src="${p.img}" alt="${name}" loading="lazy" onclick="goToProductDetail(${p.id})" title="عرض تفاصيل المنتج">` : `<div style="height:150px; display:flex; align-items:center; justify-content:center; background:#f0f4f8; border-radius:8px; font-size:35px; margin-bottom:12px; cursor:pointer;" onclick="goToProductDetail(${p.id})">📦</div>`;
-
-            const qtyInCart = getProductQtyInCart(name, p.id);
-
-            let actionArea = '';
-            if (qtyInCart === 0) {
-                actionArea = `<button class="btn-add-cart" id="btn-add-${p.id}" onclick="addToCartDirectWithFlash(this, '${safeName}', ${p.price}, '${p.img}', ${Number(p.id)})">${t.addCartBtn}</button>`;
-            } else {
-                actionArea = `
-                        <div class="product-qty-stepper">
-                            <button class="stepper-btn" onclick="updateItemQty('${safeName}', ${p.price}, '${p.img}', ${qtyInCart - 1}, ${Number(p.id)})">-</button>
-                            <input type="text" class="stepper-input" value="${qtyInCart}" readonly>
-                            <button class="stepper-btn" onclick="updateItemQty('${safeName}', ${p.price}, '${p.img}', ${qtyInCart + 1}, ${Number(p.id)})">+</button>
-                        </div>
-                    `;
-            }
-
-            const isFavorite = favorites.includes(Number(p.id));
-            const points = Number(p.points) || 0;
+            const id = Number(p?.id);
+            if (!Number.isSafeInteger(id) || id < 1) return;
+            const name = String((currentLang === 'ar' ? p.arName : p.enName) || '');
+            const safeName = bmEscapeStoreHtml(name);
+            const safeImage = bmEscapeStoreHtml(bmSafeStoreImageUrl(p.img));
+            const priceValue = Number(p.price);
+            const price = Number.isFinite(priceValue) && priceValue >= 0 ? priceValue : 0;
+            const qtyInCart = getProductQtyInCart(name, id);
+            const isFavorite = favorites.includes(id);
+            const pointsValue = Number(p.points);
+            const points = Number.isFinite(pointsValue) && pointsValue >= 0 ? pointsValue : 0;
             const favoriteLabel = currentLang === 'ar'
                 ? (isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة')
                 : (isFavorite ? 'Remove from favorites' : 'Add to favorites');
-            html += `
-                    <div class="product-card dark:bg-gray-800 dark:border-gray-700">
-                        <div class="product-card-topline">
-                            <button type="button" class="favorite-btn ${isFavorite ? 'is-favorite' : ''}" aria-label="${favoriteLabel}" title="${favoriteLabel}" aria-pressed="${isFavorite}" onclick="toggleFavorite(${Number(p.id)})">${isFavorite ? '♥' : '♡'}</button>
-                        </div>
-                        ${imgTag}
-                        <div>
-                            <h3 onclick="goToProductDetail(${p.id})" title="عرض تفاصيل المنتج" class="dark:text-gray-200">${name}</h3>
-                            <div class="price dark:text-emerald-400">${Number(p.price).toFixed(2)} ${t.sar}</div>
-                            <div class="product-points" title="${currentLang === 'ar' ? 'نقاط المنتج' : 'Product points'}">★ ${currentLang === 'ar' ? 'النقاط' : 'Points'}: ${points.toFixed(3)} CC</div>
-                        </div>
-                        <div class="product-card-actions">
-                            ${actionArea}
-                            <button type="button" class="btn-view-discounts" onclick="goToProductDetail(${Number(p.id)})">${currentLang === 'ar' ? 'عرض أسعار الخصومات' : 'View discount prices'}</button>
-                        </div>
+            const imgTag = safeImage
+                ? `<img src="${safeImage}" alt="${safeName}" loading="lazy" data-product-detail="${id}" title="${currentLang === 'ar' ? 'عرض تفاصيل المنتج' : 'View product details'}">`
+                : `<div class="product-image-placeholder" data-product-detail="${id}" style="height:150px;display:flex;align-items:center;justify-content:center;background:#f0f4f8;border-radius:8px;font-size:35px;margin-bottom:12px;cursor:pointer;">📦</div>`;
+
+            let actionArea = '';
+            if (qtyInCart === 0) {
+                actionArea = `<button class="btn-add-cart" type="button" data-store-action="add" data-product-id="${id}">${t.addCartBtn}</button>`;
+            } else {
+                actionArea = `
+                    <div class="product-qty-stepper">
+                        <button class="stepper-btn" type="button" data-store-action="qty" data-product-id="${id}" data-next-qty="${qtyInCart - 1}">-</button>
+                        <input type="text" class="stepper-input" value="${qtyInCart}" readonly aria-label="${currentLang === 'ar' ? 'الكمية في السلة' : 'Quantity in cart'}">
+                        <button class="stepper-btn" type="button" data-store-action="qty" data-product-id="${id}" data-next-qty="${qtyInCart + 1}">+</button>
                     </div>
                 `;
+            }
+
+            html += `
+                <div class="product-card dark:bg-gray-800 dark:border-gray-700">
+                    <div class="product-card-topline">
+                        <button type="button" class="favorite-btn ${isFavorite ? 'is-favorite' : ''}" aria-label="${favoriteLabel}" title="${favoriteLabel}" aria-pressed="${isFavorite}" data-toggle-favorite="${id}">${isFavorite ? '♥' : '♡'}</button>
+                    </div>
+                    ${imgTag}
+                    <div>
+                        <h3 data-product-detail="${id}" title="${currentLang === 'ar' ? 'عرض تفاصيل المنتج' : 'View product details'}" class="dark:text-gray-200">${safeName}</h3>
+                        <div class="price dark:text-emerald-400">${price.toFixed(2)} ${t.sar}</div>
+                        <div class="product-points" title="${currentLang === 'ar' ? 'نقاط المنتج' : 'Product points'}">★ ${currentLang === 'ar' ? 'النقاط' : 'Points'}: ${points.toFixed(3)} CC</div>
+                    </div>
+                    <div class="product-card-actions">
+                        ${actionArea}
+                        <button type="button" class="btn-view-discounts" data-product-detail="${id}">${currentLang === 'ar' ? 'عرض أسعار الخصومات' : 'View discount prices'}</button>
+                    </div>
+                </div>
+            `;
         });
         grid.innerHTML = html;
+
+        grid.querySelectorAll('[data-product-detail]').forEach(element => {
+            element.addEventListener('click', () => goToProductDetail(Number(element.dataset.productDetail)));
+        });
+        grid.querySelectorAll('[data-toggle-favorite]').forEach(button => {
+            button.addEventListener('click', () => toggleFavorite(Number(button.dataset.toggleFavorite)));
+        });
+        grid.querySelectorAll('[data-store-action]').forEach(button => {
+            button.addEventListener('click', () => {
+                const id = Number(button.dataset.productId);
+                const product = productsArray.find(item => Number(item.id) === id);
+                if (!product) return;
+                const name = String((currentLang === 'ar' ? product.arName : product.enName) || '');
+                const priceValue = Number(product.price);
+                const price = Number.isFinite(priceValue) && priceValue >= 0 ? priceValue : 0;
+                const image = bmSafeStoreImageUrl(product.img);
+                if (button.dataset.storeAction === 'add') {
+                    addToCartDirectWithFlash(button, name, price, image, id);
+                } else if (button.dataset.storeAction === 'qty') {
+                    const nextQty = Number(button.dataset.nextQty);
+                    if (Number.isSafeInteger(nextQty) && nextQty >= 0 && nextQty <= 99) {
+                        updateItemQty(name, price, image, nextQty, id);
+                    }
+                }
+            });
+        });
     }
 
     function toggleFavorite(productId) {
