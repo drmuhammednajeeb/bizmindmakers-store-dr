@@ -120,7 +120,8 @@
     }
 
     function addToCartDirect(productName, price, img, productId = null) {
-        const id = Number(productId);
+        const matchedProduct = Array.isArray(products) ? products.find(p => String(p.arName || p.name || '') === String(productName) || String(p.enName || '') === String(productName)) : null;
+        const id = Number(productId ?? matchedProduct?.id);
         const existingItem = Number.isSafeInteger(id) && id > 0
             ? getProductInCart(productName, id)
             : cart.find(item => item.name === productName);
@@ -139,7 +140,8 @@
     }
 
     function updateItemQty(productName, price, img, newQty, productId = null) {
-        const id = Number(productId);
+        const matchedProduct = Array.isArray(products) ? products.find(p => String(p.arName || p.name || '') === String(productName) || String(p.enName || '') === String(productName)) : null;
+        const id = Number(productId ?? matchedProduct?.id);
         const index = Number.isSafeInteger(id) && id > 0
             ? cart.findIndex(item => Number(item.product_id) === id)
             : cart.findIndex(item => item.name === productName);
