@@ -340,10 +340,14 @@
             text += `⭐ *الإجمالي النهائي: ${Number(order.total).toFixed(2)} ر.س*\n`;
             text += `🧾 احتفظ برقم الطلب ${order.id} لمتابعة طلبك.\n`;
 
-            navigator.clipboard.writeText(text).then(() => {
+            bmCopyText(text).then(() => {
                 if (typeof showToast === 'function') showToast("تم نسخ ملخص الطلب بنجاح! 📋");
                 else alert("تم نسخ ملخص الطلب بنجاح!");
-            }).catch(err => console.error('فشل النسخ:', err));
+            }).catch(error => {
+                console.error('فشل نسخ ملخص الطلب:', error);
+                if (typeof showToast === 'function') showToast("تعذر نسخ الملخص. حاول مرة أخرى.");
+                else alert("تعذر نسخ الملخص. حاول مرة أخرى.");
+            });
         }
 
         function bmPrintInvoice(order) {
