@@ -131,7 +131,7 @@
         } else if (type === 'csv') {
             const csvCell = value => {
                 let cell = String(value == null ? '' : value);
-                if (/^\\s*[=+\\-@]/.test(cell)) cell = "'" + cell;
+                if (/^\s*[=+@-]/.test(cell)) cell = "'" + cell;
                 return '"' + cell.replace(/"/g, '""') + '"';
             };
             const rows = [
