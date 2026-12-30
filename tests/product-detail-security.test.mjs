@@ -21,7 +21,7 @@ function createHelpers() {
     extractFunction("bmEscapeProductHtml"),
     extractFunction("bmSafeProductImageUrl"),
     "return { bmEscapeProductHtml, bmSafeProductImageUrl };",
-  ].join("\\n"))(window);
+  ].join("\n"))(window);
 }
 
 test("escapes catalogue text before inserting it into product detail HTML", () => {
@@ -82,7 +82,7 @@ test("renders untrusted product name as text and wires cart action without inlin
       extractFunction("bmSafeProductImageUrl"),
       extractFunction("renderProductDetailPage"),
       "return renderProductDetailPage;",
-    ].join("\\n"),
+    ].join("\n"),
   )(window, document, "en", membershipDiscountLevels, calculateMembershipPrice, addToCartDirect);
 
   renderer({
