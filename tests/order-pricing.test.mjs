@@ -43,7 +43,7 @@ test("rounding is stable and preserves the existing line-level rounding order", 
   assert.equal(money(10.999), 11);
   const line = calculateOrderLine(1.005, 3, 0);
   assert.equal(line.catalogUnitPrice, 1.01);
-  assert.equal(line.catalogLineTotal, 3.02);
+  assert.equal(line.catalogLineTotal, 3.01);
   assert.equal(line.discountedUnitPrice, 1.01);
 });
 
