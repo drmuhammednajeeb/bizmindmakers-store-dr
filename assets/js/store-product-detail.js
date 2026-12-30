@@ -19,32 +19,66 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Treat product fields from the shared catalogue as untrusted display data.
+    function bmEscapeProductHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[character]);
+    }
+
+    function bmSafeProductImageUrl(value) {
+        const raw = String(value == null ? '' : value).trim();
+        if (!raw) return '';
+        try {
+            const parsed = new URL(raw, window.location.href);
+            if (parsed.protocol !== 'https:' && parsed.origin !== window.location.origin) return '';
+            if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+            return parsed.href;
+        } catch (_) {
+            return '';
+        }
+    }
+
     function renderProductDetailPage(product) {
         const host = document.getElementById('productDetailContent');
         if (!host || !product) return;
         const ar = currentLang === 'ar';
-        const name = ar ? product.arName : product.enName;
-        const safeName = String(name || '').replace(/'/g, "\\'");
-        const safeImage = String(product.img || '').replace(/'/g, "\\'");
-        const price = Number(product.price) || 0;
-        const points = Number(product.points) || 0;
+        const name = String((ar ? product.arName : product.enName) || '');
+        const safeName = bmEscapeProductHtml(name);
+        const safeImage = bmEscapeProductHtml(bmSafeProductImageUrl(product.img));
+        const priceValue = Number(product.price);
+        const pointsValue = Number(product.points);
+        const price = Number.isFinite(priceValue) && priceValue >= 0 ? priceValue : 0;
+        const points = Number.isFinite(pointsValue) && pointsValue >= 0 ? pointsValue : 0;
         const fixedPrice = product.fixedPrice === true || product.fixedPrice === 'true';
-        const image = product.img ? '<img class="product-detail-image" src="' + product.img + '" alt="' + String(name).replace(/"/g, '&quot;') + '">' : '<div class="product-detail-image" style="min-height:220px;display:grid;place-items:center;font-size:64px">📦</div>';
+        const image = safeImage
+            ? '<img class="product-detail-image" src="' + safeImage + '" alt="' + safeName + '">'
+            : '<div class="product-detail-image" style="min-height:220px;display:grid;place-items:center;font-size:64px">📦</div>';
         const rows = fixedPrice ? '' : membershipDiscountLevels.map((level, index) => {
-            const levelName = ar ? level.ar : level.en;
+            const levelName = bmEscapeProductHtml(ar ? level.ar : level.en);
             const savedPrice = product.membershipPrices && product.membershipPrices[String(level.rate)];
-            const memberPrice = savedPrice !== undefined && savedPrice !== null
-                ? Number(savedPrice)
+            const savedPriceValue = Number(savedPrice);
+            const memberPrice = savedPrice !== undefined && savedPrice !== null && Number.isFinite(savedPriceValue) && savedPriceValue >= 0
+                ? savedPriceValue
                 : calculateMembershipPrice(price, level.rate);
-            const rowLabel = ar ? 'عرض شروط خصم ' + level.rate + '% - ' + levelName : 'View ' + level.rate + '% discount terms - ' + levelName;
-            return '<tr class="membership-discount-row" role="button" tabindex="0" aria-label="' + rowLabel + '" onclick="openDiscountRegistrationModalByIndex(' + index + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \' ){event.preventDefault();openDiscountRegistrationModalByIndex(' + index + ')}"><td><strong>' + levelName + '</strong></td><td class="discount-percent"><button type="button" class="membership-discount-trigger" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + level.rate + '%</button></td><td><button type="button" class="membership-price-action" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + memberPrice.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</button></td></tr>';
+            const rate = Number(level.rate) || 0;
+            const rowLabel = bmEscapeProductHtml(ar
+                ? 'عرض شروط خصم ' + rate + '% - ' + (level.ar || '')
+                : 'View ' + rate + '% discount terms - ' + (level.en || ''));
+            return '<tr class="membership-discount-row" role="button" tabindex="0" aria-label="' + rowLabel + '" onclick="openDiscountRegistrationModalByIndex(' + index + ')" onkeydown="if(event.key===\\'Enter\\'||event.key===\\' \\' ){event.preventDefault();openDiscountRegistrationModalByIndex(' + index + ')}"><td><strong>' + levelName + '</strong></td><td class="discount-percent"><button type="button" class="membership-discount-trigger" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + rate + '%</button></td><td><button type="button" class="membership-price-action" onclick="event.stopPropagation();openDiscountRegistrationModalByIndex(' + index + ')">' + memberPrice.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</button></td></tr>';
         }).join('');
-        const buyLabel = ar ? 'أضف إلى السلة بالسعر الأساسي' : 'Add to cart at regular price';
-        const note = fixedPrice
+        const buyLabel = bmEscapeProductHtml(ar ? 'أضف إلى السلة بالسعر الأساسي' : 'Add to cart at regular price');
+        const note = bmEscapeProductHtml(fixedPrice
             ? (ar ? 'هذه الباقة بسعر ثابت معتمد، ولا تنطبق عليها مستويات خصومات العضوية.' : 'This pack has a fixed approved price and is not eligible for membership discount levels.')
-            : (ar ? 'أسعار العضوية المعروضة توضيحية وتحفيزية وليست أسعار شراء متاحة للزائر. السعر الأساسي هو السعر المعتمد للشراء من هذا المتجر.' : 'Membership prices are for display only. The regular price is the only purchase price available in this store.');
+            : (ar ? 'أسعار العضوية المعروضة توضيحية وتحفيزية وليست أسعار شراء متاحة للزائر. السعر الأساسي هو السعر المعتمد للشراء من هذا المتجر.' : 'Membership prices are for display only. The regular price is the only purchase price available in this store.'));
         const membershipPanel = fixedPrice ? '' : '<div class="membership-prices-panel"><h2 class="membership-prices-title">' + (ar ? 'جدول أسعار العضوية والخصومات' : 'Membership Discount Price Guide') + '</h2><p class="membership-prices-note">' + (ar ? 'اضغط على أي سعر توضيحي لمعرفة شروط الحصول عليه.' : 'Tap any indicative price to view eligibility and registration details.') + '</p><div style="overflow-x:auto"><table class="membership-prices-table"><thead><tr><th>' + (ar ? 'المستوى' : 'Level') + '</th><th>' + (ar ? 'الخصم' : 'Discount') + '</th><th>' + (ar ? 'السعر التوضيحي' : 'Indicative price') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
-        host.innerHTML = '<div class="product-detail-layout"><div class="product-detail-media">' + image + '</div><div class="product-detail-info"><h1 class="product-detail-title">' + name + '</h1><div class="product-detail-base-price">' + (ar ? 'السعر الأساسي للشراء: ' : 'Regular purchase price: ') + price.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</div><div class="product-detail-points">★ ' + (ar ? 'نقاط المنتج: ' : 'Product points: ') + points.toFixed(3) + ' CC</div><button type="button" class="btn-add-cart product-detail-buy" onclick="addToCartDirect(' + JSON.stringify(name).replace(/"/g, '&quot;') + ', ' + price + ', ' + JSON.stringify(product.img || '').replace(/"/g, '&quot;') + ')">' + buyLabel + '</button><p class="membership-prices-note">' + note + '</p></div></div>' + membershipPanel;
+        host.innerHTML = '<div class="product-detail-layout"><div class="product-detail-media">' + image + '</div><div class="product-detail-info"><h1 class="product-detail-title">' + safeName + '</h1><div class="product-detail-base-price">' + (ar ? 'السعر الأساسي للشراء: ' : 'Regular purchase price: ') + price.toFixed(2) + ' ' + (ar ? 'ر.س' : 'SAR') + '</div><div class="product-detail-points">★ ' + (ar ? 'نقاط المنتج: ' : 'Product points: ') + points.toFixed(3) + ' CC</div><button type="button" class="btn-add-cart product-detail-buy">' + buyLabel + '</button><p class="membership-prices-note">' + note + '</p></div></div>' + membershipPanel;
+        const buyButton = host.querySelector('.product-detail-buy');
+        if (buyButton) buyButton.addEventListener('click', () => addToCartDirect(name, price, bmSafeProductImageUrl(product.img)));
         const back = document.getElementById('productDetailBackBtn');
         if (back) back.textContent = ar ? '← العودة للتسوق' : '← Back to shopping';
     }
