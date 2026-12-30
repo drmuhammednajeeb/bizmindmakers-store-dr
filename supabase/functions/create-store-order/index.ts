@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { normalizeStorePaymentMethod } from "../_shared/payment-method.mjs";
 import { calculateOrderLine, money, SHIPPING_FEE } from "../_shared/order-pricing.mjs";
+import { normalizeIdempotencyKey, serializeDuplicateOrder } from "../_shared/order-idempotency.mjs";
 
 const allowedOrigins = new Set([
   "https://bizmindmakers-store-dr.vercel.app",
@@ -84,8 +85,10 @@ Deno.serve(async (req: Request) => {
       "Content-Type": "application/json",
       Prefer: "return=representation",
     };
-    const idem = req.headers.get("x-idempotency-key") ?? body.idempotency_key ?? "";
-    if (idem && !/^[\w.:-]{8,120}$/.test(idem)) {
+    let idem: string;
+    try {
+      idem = normalizeIdempotencyKey(req.headers.get("x-idempotency-key"), body.idempotency_key);
+    } catch {
       return out({ error: "Invalid idempotency key" }, 400, origin);
     }
     if (idem) {
@@ -97,27 +100,7 @@ Deno.serve(async (req: Request) => {
       const rows = await prior.json();
       if (rows.length) {
         const priorOrder = rows[0];
-        return out({
-          success: true,
-          duplicate: true,
-          order: {
-            id: priorOrder.id,
-            order_number: priorOrder.order_number,
-            subtotal: priorOrder.subtotal,
-            vat_amount: priorOrder.vat_amount,
-            pricing_option: priorOrder.pricing_option,
-            discount_percent: priorOrder.discount_percent,
-            discount_amount: priorOrder.discount_amount,
-            catalog_products_total: priorOrder.catalog_products_total,
-            payment_method: priorOrder.payment_method,
-            products_total_incl_vat: money(Number(priorOrder.subtotal) + Number(priorOrder.vat_amount)),
-            shipping_fee: priorOrder.shipping_fee,
-            total: priorOrder.total,
-            status: priorOrder.status,
-            created_at: priorOrder.created_at,
-          },
-          items: priorOrder.items ?? [],
-        }, 200, origin);
+        return out(serializeDuplicateOrder(priorOrder), 200, origin);
       }
     }
 
@@ -213,23 +196,7 @@ Deno.serve(async (req: Request) => {
         const retryRows = retry.ok ? await retry.json() : [];
         if (retryRows.length) {
           const priorOrder = retryRows[0];
-          return out({
-            success: true,
-            duplicate: true,
-            order: {
-              id: priorOrder.id,
-              order_number: priorOrder.order_number,
-              subtotal: priorOrder.subtotal,
-              vat_amount: priorOrder.vat_amount,
-              payment_method: priorOrder.payment_method,
-              products_total_incl_vat: money(Number(priorOrder.subtotal) + Number(priorOrder.vat_amount)),
-              shipping_fee: priorOrder.shipping_fee,
-              total: priorOrder.total,
-              status: priorOrder.status,
-              created_at: priorOrder.created_at,
-            },
-            items: priorOrder.items ?? [],
-          }, 200, origin);
+          return out(serializeDuplicateOrder(priorOrder), 200, origin);
         }
       }
       return out({ error: "Could not save order" }, 502, origin);
