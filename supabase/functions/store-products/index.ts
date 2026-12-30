@@ -74,6 +74,25 @@ Deno.serve(async (req: Request) => {
         return json(data, response.status);
       }
 
+      if (body?.action === "create") {
+        let row;
+        try {
+          row = normalizeProductRow(body.product ?? body);
+        } catch (error) {
+          return json({ error: error instanceof Error ? error.message : "Invalid product" }, 400);
+        }
+        const response = await fetch(`${url}/rest/v1/store_products`, {
+          method: "POST",
+          headers: { ...dbHeaders, Prefer: "return=representation" },
+          body: JSON.stringify(row),
+        });
+        const data = await response.json();
+        if (response.status === 409) {
+          return json({ error: "Product ID already exists. Refresh the catalogue and retry." }, 409);
+        }
+        return json(data, response.status);
+      }
+
       let row;
       try {
         row = normalizeProductRow(body?.product ?? body);
