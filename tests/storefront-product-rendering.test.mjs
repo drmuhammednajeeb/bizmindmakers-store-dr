@@ -153,7 +153,7 @@ test("renders the admin product table without injecting catalogue HTML or image 
       extractFunction("bmSafeStoreImageUrl"),
       extractAdminFunction("renderAdminProductsTable"),
       "return renderAdminProductsTable;",
-    ].join("\\n"),
+    ].join("\n"),
   )(
     window,
     document,
