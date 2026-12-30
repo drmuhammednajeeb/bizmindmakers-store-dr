@@ -25,6 +25,12 @@
             : (Array.isArray(products) ? products.length : 0);
         const count = document.getElementById('public-product-count');
         const button = document.getElementById('allProductsCountBtn');
+        const adminCount = document.getElementById('adminTotalProducts');
+        if (adminCount) {
+            adminCount.textContent = currentLang === 'en'
+                ? total + (total === 1 ? ' product' : ' products')
+                : total + ' منتج';
+        }
         if (count) {
             count.textContent = currentLang === 'en'
                 ? total + (total === 1 ? ' product available' : ' products available')
