@@ -142,7 +142,7 @@
             }
 
             try {
-                await bmCloudMutation("POST", {product});
+                await bmCloudMutation("POST", id === "" ? {action:"create", product} : {product});
                 window.closeProductModal();
                 if (typeof showToast === "function") showToast(id !== "" ? "تم حفظ تعديل المنتج على جميع الأجهزة." : "تمت إضافة المنتج إلى قاعدة البيانات المشتركة.");
             } catch (error) {
