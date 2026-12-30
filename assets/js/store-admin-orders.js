@@ -1088,7 +1088,6 @@
             });
 
             try { bmStartProductsRealtime(); } catch (error) { console.error("تعذر تشغيل مزامنة المنتجات:", error); }
-            try { bmEnsureOrdersPanel(); } catch (error) { console.error("تعذر تهيئة لوحة الطلبات:", error); }
         }
 
         if (document.readyState === "loading") {
