@@ -1,4 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { normalizeStorePaymentMethod } from "../_shared/payment-method.mjs";
 
 const allowedOrigins = new Set([
   "https://bizmindmakers-store-dr.vercel.app",
@@ -64,7 +65,7 @@ Deno.serve(async (req: Request) => {
     const pricingOption = body?.pricing_option === "visitor_5" ? "visitor_5" : body?.pricing_option === "catalog" ? "catalog" : null;
     if (!pricingOption) return out({ error: "Please select a valid pricing option" }, 400, origin);
     const discountPercent = pricingOption === "visitor_5" ? 5 : 0;
-    const paymentMethod = body?.payment_method === "cash" ? "cash" : body?.payment_method === "transfer" ? "transfer" : null;
+    const paymentMethod = normalizeStorePaymentMethod(body?.payment_method);
     if (!paymentMethod) return out({ error: "Please select a valid payment method" }, 400, origin);
 
     const rawItems = body?.items;

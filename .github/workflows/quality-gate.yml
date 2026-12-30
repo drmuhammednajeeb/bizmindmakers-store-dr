@@ -1,0 +1,31 @@
+name: Store quality gate
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Static checks and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify generated HTML
+        run: node tools/build-html.mjs --check
+      - name: Validate JavaScript syntax
+        run: for file in assets/js/*.js; do node --check "$file"; done
+      - name: Run unit tests
+        run: node --test tests/*.test.mjs
+
+# End of quality gate workflow

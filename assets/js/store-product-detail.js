@@ -131,7 +131,7 @@
             const name = currentLang === 'ar' ? product.arName : product.enName;
             const safeName = String(name || '').replace(/'/g, "\\'");
             const img = product.img ? `<img src="${product.img}" alt="${name}" loading="lazy" onclick="goToProductDetail(${Number(product.id)})" title="${currentLang === 'ar' ? 'عرض تفاصيل المنتج' : 'View product details'}">` : `<div style="height:150px;display:flex;align-items:center;justify-content:center;font-size:35px" onclick="goToProductDetail(${Number(product.id)})">📦</div>`;
-            const qty = getProductQtyInCart(name);
+            const qty = getProductQtyInCart(name, product.id);
             const cartAction = qty > 0
                 ? `<button type="button" class="btn-add-cart" onclick="addToCartDirect('${safeName}', ${Number(product.price) || 0}, '${String(product.img || '').replace(/'/g, "\'")}')">${currentLang === 'ar' ? 'إضافة قطعة أخرى للسلة' : 'Add another to cart'}</button>`
                 : `<button type="button" class="btn-add-cart" onclick="addToCartDirect('${safeName}', ${Number(product.price) || 0}, '${String(product.img || '').replace(/'/g, "\'")}')">${translations[currentLang].addCartBtn}</button>`;

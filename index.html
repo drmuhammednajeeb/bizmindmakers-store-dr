@@ -44,7 +44,7 @@
     </script>
 
     <!-- Chart.js للرسوم البيانية الإدارية -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 
     <!-- خط تجوال المميز للمتاجر العربية -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -454,12 +454,12 @@
     <!-- إحصائيات سريعة وتصدير البيانات -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
         <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-            <div class="text-xs text-gray-500 font-semibold mb-1">إجمالي المبيعات التقديرية</div>
-            <div class="text-2xl font-black text-primary dark:text-emerald-400">14,250 ر.س</div>
+            <div class="text-xs text-gray-500 font-semibold mb-1">قيمة الطلبات المحمّلة (غير الملغاة)</div>
+            <div class="text-2xl font-black text-primary dark:text-emerald-400" id="adminTotalSales">بانتظار تحميل الطلبات</div>
         </div>
         <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
             <div class="text-xs text-gray-500 font-semibold mb-1">عدد المنتجات المسجلة</div>
-            <div class="text-2xl font-black text-accent" id="adminTotalProducts">31 منتج</div>
+            <div class="text-2xl font-black text-accent" id="adminTotalProducts">بانتظار تحميل المنتجات</div>
         </div>
         <div class="bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
             <div class="text-xs text-gray-500 font-semibold mb-1">تصدير بيانات التقارير</div>
@@ -487,6 +487,9 @@
             <canvas id="trafficChart" height="140"></canvas>
         </div>
     </div>
+    <p class="mb-8 -mt-5 text-xs text-amber-700 dark:text-amber-300">
+        تنبيه: الرسوم البيانية الحالية تعرض بيانات تجريبية توضيحية، وليست بيانات مبيعات أو زيارات فعلية.
+    </p>
 
     <!-- نظام إدارة المحتوى (CMS) لتعديل وإضافة وحذف المنتجات -->
     <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
@@ -665,29 +668,10 @@
 <script id="bizmindmakers-final-script" src="assets/js/store-admin-orders.js"></script>
 <!-- نهاية النظام -->
 
-<script>
-    document.addEventListener('contextmenu', event => event.preventDefault());
-    document.onkeydown = function (e) {
-        if (e.keyCode == 123 ||
-            (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) ||
-            (e.ctrlKey && e.keyCode == 85)) {
-            return false;
-        }
-    };
-</script>
+
 <!-- نهاية نظام الفواتير المطور -->
 
-<script>
-    document.addEventListener('contextmenu', event => event.preventDefault());
 
-    document.onkeydown = function (e) {
-        if (e.keyCode == 123 ||
-            (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) ||
-            (e.ctrlKey && e.keyCode == 85)) {
-            return false;
-        }
-    };
-</script>
 
 
 

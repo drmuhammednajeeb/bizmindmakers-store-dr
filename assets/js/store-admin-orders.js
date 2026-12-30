@@ -210,7 +210,7 @@
                 if (!session?.access_token) throw new Error('سجّل دخول المدير لعرض الطلبات المركزية.');
                 const { data, error } = await bmSupabase
                     .from('store_orders')
-                    .select('id,order_number,customer_name,customer_phone,customer_email,delivery_address,delivery_city,customer_notes,items,subtotal,vat_amount,shipping_fee,total,status,created_at,pricing_option,discount_percent,discount_amount,catalog_products_total')
+                    .select('id,order_number,customer_name,customer_phone,customer_email,delivery_address,delivery_city,customer_notes,items,subtotal,vat_amount,shipping_fee,total,status,created_at,pricing_option,discount_percent,discount_amount,catalog_products_total,payment_method')
                     .order('created_at', { ascending: false })
                     .limit(500);
                 if (error) throw error;
@@ -226,6 +226,7 @@
                     deliveryCity: row.delivery_city,
                     customerNotes: row.customer_notes,
                     pricingOption: row.pricing_option || 'catalog',
+                    paymentMethod: row.payment_method || 'whatsapp',
                     discountPercent: Number(row.discount_percent) || 0,
                     discountAmount: Number(row.discount_amount) || 0,
                     catalogProductsTotal: Number(row.catalog_products_total) || (Number(row.subtotal) + Number(row.vat_amount)),
@@ -244,7 +245,9 @@
                 }));
                 window.bmCentralOrders = orders;
                 const totalOrdersCount = orders.length;
-                const totalRevenue = orders.reduce((sum, ord) => sum + (Number(ord.total) || 0), 0);
+                const totalRevenue = orders.filter(ord => ord.dbStatus !== 'cancelled').reduce((sum, ord) => sum + (Number(ord.total) || 0), 0);
+                const salesMetric = document.getElementById('adminTotalSales');
+                if (salesMetric) salesMetric.textContent = bmCurrency(totalRevenue);
                 const avgCartValue = totalOrdersCount ? totalRevenue / totalOrdersCount : 0;
                 statsHost.innerHTML = `
                     <div class="bm-stats-grid">
@@ -256,7 +259,7 @@
                     host.innerHTML = '<div class="bm-order-empty">لا توجد طلبات مسجلة في قاعدة البيانات المركزية حتى الآن.</div>';
                     return;
                 }
-                host.innerHTML = '<div class="bm-orders-scroll"><table class="bm-orders-table"><thead><tr><th>رقم الطلب</th><th>العميل</th><th>التاريخ</th><th>القطع</th><th>طريقة التسعير</th><th>الإجمالي</th><th>الحالة</th><th class="bm-no-print">الإجراءات</th></tr></thead><tbody>' + orders.map((order, index) => {
+                host.innerHTML = '<div class="bm-orders-scroll"><table class="bm-orders-table"><thead><tr><th>رقم الطلب</th><th>العميل</th><th>التاريخ</th><th>القطع</th><th>طريقة التسعير</th><th>طريقة الدفع</th><th>الإجمالي</th><th>الحالة</th><th class="bm-no-print">الإجراءات</th></tr></thead><tbody>' + orders.map((order, index) => {
                     const pieces = order.items.reduce((sum, item) => sum + item.qty, 0);
                     return `<tr>
                         <td><strong>${bmEscapeHtml(order.id)}</strong></td>
@@ -264,6 +267,7 @@
                         <td>${bmEscapeHtml(order.createdAtLocal)}</td>
                         <td>${pieces}</td>
                         <td><strong>${order.pricingOption === 'visitor_5' ? 'خصم الزائر 5%' : 'سعر الكتالوج'}</strong>${order.discountAmount > 0 ? `<br><small style="color:#176b45;">وفر ${bmCurrency(order.discountAmount)}</small>` : ''}</td>
+                        <td><strong>${({cash:'كاش عند الاستلام',transfer:'تحويل بنكي',whatsapp:'واتساب'})[order.paymentMethod] || 'غير محدد'}</strong></td>
                         <td><strong>${bmCurrency(order.total)}</strong></td>
                         <td><select class="bm-status-select" data-bm-status-index="${index}">
                             <option value="new" ${order.dbStatus === 'new' ? 'selected' : ''}>قيد المعالجة</option>
@@ -283,16 +287,19 @@
                     select.addEventListener('change', async () => {
                         const order = orders[Number(select.dataset.bmStatusIndex)];
                         if (!order) return;
+                        const nextStatus = select.value;
                         select.disabled = true;
-                        const { error } = await bmSupabase.from('store_orders').update({status:select.value}).eq('id',order.centralId);
-                        select.disabled = false;
-                        if (error) {
-                            alert('تعذر تحديث حالة الطلب في قاعدة البيانات: ' + error.message);
-                            bmRenderOrders();
-                            return;
+                        try {
+                            const { error } = await bmSupabase.from('store_orders').update({status:nextStatus}).eq('id',order.centralId);
+                            if (error) throw error;
+                            if (typeof showToast === 'function') showToast('تم تحديث حالة الطلب المركزية.');
+                            await bmRenderOrders();
+                        } catch (error) {
+                            alert('تعذر تحديث حالة الطلب في قاعدة البيانات: ' + (error.message || 'خطأ غير معروف'));
+                            await bmRenderOrders();
+                        } finally {
+                            select.disabled = false;
                         }
-                        if (typeof showToast === 'function') showToast('تم تحديث حالة الطلب المركزية.');
-                        bmRenderOrders();
                     });
                 });
                 host.querySelectorAll('[data-bm-copy-order]').forEach(button => {
@@ -323,6 +330,7 @@
             });
             text += `\n-------------------\n`;
             text += `🔹 طريقة التسعير: ${order.pricingOption === 'visitor_5' ? 'خصم الزائر 5%' : 'سعر الكتالوج الرسمي'}\n`;
+            text += `🔹 طريقة الدفع: ${({cash:'كاش عند الاستلام',transfer:'تحويل بنكي',whatsapp:'واتساب'})[order.paymentMethod] || 'غير محدد'}\n`;
             text += `🔹 قيمة المنتجات بسعر الكتالوج: ${Number(order.catalogProductsTotal || order.subtotal).toFixed(2)} ر.س\n`;
             if (order.discountAmount > 0) text += `🔹 خصم الزائر (5%): -${Number(order.discountAmount).toFixed(2)} ر.س\n`;
             text += `🔹 قيمة المنتجات قبل الضريبة: ${Number(order.netSubtotal ?? (order.subtotal - (order.vatAmount || 0))).toFixed(2)} ر.س\n`;
@@ -332,10 +340,14 @@
             text += `⭐ *الإجمالي النهائي: ${Number(order.total).toFixed(2)} ر.س*\n`;
             text += `🧾 احتفظ برقم الطلب ${order.id} لمتابعة طلبك.\n`;
 
-            navigator.clipboard.writeText(text).then(() => {
+            bmCopyText(text).then(() => {
                 if (typeof showToast === 'function') showToast("تم نسخ ملخص الطلب بنجاح! 📋");
                 else alert("تم نسخ ملخص الطلب بنجاح!");
-            }).catch(err => console.error('فشل النسخ:', err));
+            }).catch(error => {
+                console.error('فشل نسخ ملخص الطلب:', error);
+                if (typeof showToast === 'function') showToast("تعذر نسخ الملخص. حاول مرة أخرى.");
+                else alert("تعذر نسخ الملخص. حاول مرة أخرى.");
+            });
         }
 
         function bmPrintInvoice(order) {
@@ -1066,8 +1078,11 @@
 
         // Admin sign-in modal with Supabase password recovery.
         let bmAdminLoginModalReady = false;
+        // Keep the active Promise resolver current when the login modal is reopened.
+        let bmAdminLoginResolve = null;
         function bmShowAdminLogin() {
             return new Promise((resolve) => {
+                bmAdminLoginResolve = resolve;
                 if (!bmAdminLoginModalReady) {
                     const modal = document.createElement("div");
                     modal.id = "bmAdminLoginModal";
@@ -1089,7 +1104,12 @@
                     const form = document.getElementById("bmAdminLoginForm");
                     const message = document.getElementById("bmAdminLoginMessage");
                     const submit = document.getElementById("bmAdminLoginSubmit");
-                    const close = (value) => { modal.style.display = "none"; resolve(value); };
+                    const close = (value) => {
+                        modal.style.display = "none";
+                        const settle = bmAdminLoginResolve;
+                        bmAdminLoginResolve = null;
+                        if (typeof settle === "function") settle(value);
+                    };
                     form.addEventListener("submit", async (event) => {
                         event.preventDefault();
                         submit.disabled = true;
