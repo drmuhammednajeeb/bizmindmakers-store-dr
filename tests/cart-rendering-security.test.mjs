@@ -8,7 +8,7 @@ const source = await readFile(
 );
 
 function extractFunction(name) {
-  const match = source.match(new RegExp("function " + name + "\\([^)]*\\) \\{[\\s\\S]*?\\n    \\}"));
+  const match = source.match(new RegExp("function " + name + "\\([^)]*\\) \\{[\\s\\S]*?\n    \\}"));
   assert.ok(match, name + " must exist");
   return match[0];
 }
@@ -65,7 +65,7 @@ test("cart renderer escapes persisted product names and rejects unsafe image sch
       extractFunction("bmSafeStoreImageUrl"),
       extractFunction("updateCartUI"),
       "return updateCartUI;",
-    ].join("\\n"),
+    ].join("\n"),
   )(
     window,
     document,
@@ -104,7 +104,7 @@ test("cart image URL helper permits HTTPS and same-origin URLs only", () => {
   };
   const helper = new Function(
     "window",
-    extractFunction("bmSafeStoreImageUrl") + "\\nreturn bmSafeStoreImageUrl;",
+    extractFunction("bmSafeStoreImageUrl") + "\nreturn bmSafeStoreImageUrl;",
   )(window);
   assert.equal(helper("javascript:alert(1)"), "");
   assert.equal(helper("data:text/html,unsafe"), "");
