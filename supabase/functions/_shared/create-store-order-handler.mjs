@@ -29,7 +29,15 @@ function keyFromEnv(name, env) {
   }
 }
 
-export function createStoreOrderHandler({ env, fetchImpl = fetch, logger = console } = {}) {
+/**
+ * Build the create-order HTTP handler with injectable runtime dependencies.
+ * @param {{
+ *   env?: (name: string) => string | undefined,
+ *   fetchImpl?: typeof fetch,
+ *   logger?: { error: (...args: unknown[]) => void }
+ * }} [dependencies]
+ */
+export function createStoreOrderHandler({ env = () => undefined, fetchImpl = fetch, logger = console } = {}) {
   return async (req) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") {
