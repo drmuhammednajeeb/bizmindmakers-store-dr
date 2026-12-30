@@ -59,7 +59,9 @@ test("rejects incomplete names, categories, images, prices, and points", () => {
 test("rejects unsafe ids, sort orders, arrays, and oversized product payloads", () => {
   assert.throws(() => normalizeProductRow([]), /object/);
   assert.throws(() => normalizeProductRow({ ...validProduct(), id: 0 }), /positive integer/);
+  assert.throws(() => normalizeProductRow({ ...validProduct(), id: "1" }), /positive integer/);
   assert.throws(() => normalizeProductRow({ ...validProduct(), sort_order: -1 }), /sort order/);
+  assert.throws(() => normalizeProductRow({ ...validProduct(), sort_order: "2" }), /sort order/);
   assert.throws(() => normalizeProductRow({ ...validProduct(), description: "x".repeat(70_000) }), /64 KB/);
 });
 
