@@ -43,6 +43,9 @@ export function normalizeProductRow(input, fallbackSortOrder = 0) {
   const imageValue = product.img ?? product.image ?? "";
   const price = product.price;
   const points = product.points;
+  const productCodeValue = product.productCode;
+  const productCode = String(productCodeValue ?? '').trim();
+  if (!/^\\d{1,10}$/.test(productCode) || Number(productCode) < 1 || !Number.isSafeInteger(Number(productCode))) invalid('Official product SKU / Item# is required and must contain 1 to 10 digits');
 
   if (typeof arNameValue !== "string" || !arNameValue.trim() || arNameValue.trim().length > 180) invalid("Arabic product name is required and must be at most 180 characters");
   if (typeof enNameValue !== "string" || !enNameValue.trim() || enNameValue.trim().length > 180) invalid("English product name is required and must be at most 180 characters");
@@ -67,6 +70,7 @@ export function normalizeProductRow(input, fallbackSortOrder = 0) {
   const normalizedProduct = {
     ...product,
     id,
+    productCode,
     arName,
     name: String(product.name ?? arName),
     enName,
@@ -100,9 +104,23 @@ export function normalizeProductBatch(products) {
 
   const rows = products.map((item, index) => normalizeProductRow(item, index));
   const ids = new Set();
+  const skus = new Set();
+  const arabicNames = new Set();
+  const englishNames = new Set();
+  const normalizeName = value => String(value || "").normalize("NFKC").toLocaleLowerCase()
+    .replace(/[\\u064B-\\u065F\\u0670]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي")
+    .replace(/[^\\p{L}\\p{N}]/gu, "");
   for (const row of rows) {
     if (ids.has(row.id)) invalid("Product batch contains duplicate product ids");
     ids.add(row.id);
+    const sku = String(Number(row.product.productCode));
+    if (skus.has(sku)) invalid("Product batch contains duplicate SKU / Item# values");
+    skus.add(sku);
+    const ar = normalizeName(row.product.arName);
+    const en = normalizeName(row.product.enName);
+    if (arabicNames.has(ar) || englishNames.has(en)) invalid("Product batch contains a duplicate Arabic or English product name");
+    arabicNames.add(ar);
+    englishNames.add(en);
   }
   return rows;
 }
