@@ -896,7 +896,7 @@
             "price": 153,
             "arName": "فوريفر أكتيف برو-بي (Forever Active Pro-B)",
             "enName": "Forever Active Pro-B",
-            "points": 0,
+            "points": 0.157,
             "category": "supplements",
             "keywords": [
                 "بروبيوتيك",
@@ -1061,7 +1061,7 @@
             "price": 236,
             "arName": "فوريفر موف (Forever Move)",
             "enName": "Forever Move",
-            "points": 0,
+            "points": 0.290,
             "category": "supplements",
             "keywords": [
                 "موف",
@@ -1347,6 +1347,17 @@
             if (Number.isFinite(verifiedSkinOilPoints) && verifiedSkinOilPoints > 0) {
                 products = products.map(item => Number(item?.productCode) === 653
                     ? { ...item, points: verifiedSkinOilPoints }
+                    : item);
+            }
+        }
+
+        // Reconcile verified UAE CC for SKUs #551L (catalogue code 551) and #610.
+        // Preserve all other saved product fields and admin edits.
+        for (const [productCode, verifiedPoints] of [[551, 0.290], [610, 0.157]]) {
+            const canonicalProduct = bundledCatalogProducts.find(item => Number(item?.productCode) === productCode);
+            if (canonicalProduct && Number(canonicalProduct.points) === verifiedPoints) {
+                products = products.map(item => Number(item?.productCode) === productCode
+                    ? { ...item, points: verifiedPoints }
                     : item);
             }
         }
