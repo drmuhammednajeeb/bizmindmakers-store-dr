@@ -102,6 +102,7 @@
                 if (p) {
                     document.getElementById('modalTitle').textContent = "تعديل المنتج";
                     document.getElementById('editProductId').value = p.id;
+                    document.getElementById('modalProductCode').value = String(p.productCode ?? '');
                     document.getElementById('modalArName').value = p.arName || p.name || '';
                     document.getElementById('modalEnName').value = p.enName || '';
                     document.getElementById('modalPrice').value = p.price || 0;
@@ -112,6 +113,7 @@
             } else {
                 document.getElementById('modalTitle').textContent = "إضافة منتج جديد";
                 document.getElementById('editProductId').value = "";
+                document.getElementById('modalProductCode').value = "";
                 document.getElementById('modalArName').value = "";
                 document.getElementById('modalEnName').value = "";
                 document.getElementById('modalPrice').value = "";
@@ -128,6 +130,8 @@
 
         window.saveProductFromModal = async function () {
             const id = document.getElementById('editProductId').value;
+            const productCodeRaw = document.getElementById('modalProductCode').value.trim();
+            const productCode = productCodeRaw.replace(/^0+(?=\\d)/, '');
             const arName = document.getElementById('modalArName').value.trim();
             const enName = document.getElementById('modalEnName').value.trim();
             const price = parseFloat(document.getElementById('modalPrice').value);
@@ -135,8 +139,33 @@
             const category = document.getElementById('modalCategory').value;
             const img = document.getElementById('modalImg').value.trim();
 
-            if (!arName || !Number.isFinite(price) || price < 0 || !Number.isFinite(points) || points < 0) {
-                alert("يرجى إدخال اسم المنتج وسعر ونقاط صحيحة (لا تقل عن صفر).");
+            if (!/^\\d{1,10}$/.test(productCodeRaw) || !Number.isSafeInteger(Number(productCode)) || Number(productCode) < 1) {
+                alert("رقم SKU / Item# الرسمي مطلوب ويجب أن يتكون من أرقام صحيحة.");
+                return;
+            }
+            if (!arName || !enName || !Number.isFinite(price) || price < 0 || !Number.isFinite(points) || points < 0) {
+                alert("يرجى إدخال الاسمين العربي والإنجليزي والسعر والنقاط بصورة صحيحة.");
+                return;
+            }
+
+            const normalizeProductName = value => String(value || "").normalize("NFKC").toLocaleLowerCase()
+                .replace(/[\\u064B-\\u065F\\u0670]/g, "")
+                .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي")
+                .replace(/[^\\p{L}\\p{N}]/gu, "");
+            const otherProducts = (window.products || []).filter(p => String(p.id) !== String(id));
+            const skuMatch = otherProducts.find(p => String(p.productCode ?? "").replace(/^0+(?=\\d)/, "") === productCode);
+            if (skuMatch) {
+                alert("تم منع الإضافة: رقم الصنف " + productCodeRaw + " مسجل مسبقاً للمنتج: " + (skuMatch.arName || skuMatch.name || skuMatch.enName) + ". لن يتم إنشاء نسخة ثانية.");
+                return;
+            }
+            const normalizedAr = normalizeProductName(arName);
+            const normalizedEn = normalizeProductName(enName);
+            const nameMatch = otherProducts.find(p =>
+                normalizeProductName(p.arName || p.name) === normalizedAr ||
+                normalizeProductName(p.enName) === normalizedEn
+            );
+            if (nameMatch) {
+                alert("تم منع الإضافة: اسم المنتج يطابق منتجاً موجوداً بالفعل (SKU " + (nameMatch.productCode ?? "غير مسجل") + "). راجع الصنف الرسمي بدلاً من إنشاء نسخة مكررة.");
                 return;
             }
 
@@ -144,10 +173,10 @@
             if (id !== "") {
                 const existing = window.products.find(x => String(x.id) === String(id));
                 if (!existing) { alert("المنتج المطلوب غير موجود."); return; }
-                product = {...existing, arName, name: arName, enName, price, points, category, img, image: img};
+                product = {...existing, productCode: productCodeRaw, arName, name: arName, enName, price, points, category, img, image: img};
             } else {
                 const newId = window.products.length ? Math.max(...window.products.map(p => Number(p.id) || 0)) + 1 : 1;
-                product = {id:newId, arName, name:arName, enName, price, points, category, img, image:img, keywords:[arName]};
+                product = {id:newId, productCode:productCodeRaw, arName, name:arName, enName, price, points, category, img, image:img, keywords:[arName]};
             }
 
             try {
