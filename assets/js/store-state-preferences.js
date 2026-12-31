@@ -1279,15 +1279,20 @@
         const savedCatalogVersion = localStorage.getItem('store_product_catalog_version');
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
         if (Array.isArray(savedProducts) && savedProducts.length) {
-            // Preserve existing admin edits and custom products; append only the newly added SKU #082 once.
+            // Preserve the saved catalogue, but always reconcile SKU #082 with its bundled canonical record.
             products = savedProducts;
-            const newCatalogItems = bundledCatalogProducts.filter(item =>
-                Number(item.productCode) === 82 &&
-                !products.some(existing => Number(existing.productCode) === 82)
-            );
-            for (const item of newCatalogItems) {
-                const nextId = products.reduce((max, existing) => Math.max(max, Number(existing.id) || 0), 0) + 1;
-                products.push({ ...item, id: nextId });
+            const canonicalHairOil = bundledCatalogProducts.find(item => Number(item.productCode) === 82);
+            if (canonicalHairOil) {
+                const existingIndex = products.findIndex(existing => Number(existing.productCode) === 82);
+                const existing = existingIndex >= 0 ? products[existingIndex] : null;
+                const existingId = Number(existing?.id);
+                const idIsUsable = Number.isSafeInteger(existingId) && existingId > 0 &&
+                    !products.some((item, index) => index !== existingIndex && Number(item.id) === existingId);
+                const nextId = idIsUsable ? existingId :
+                    products.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+                const reconciledHairOil = { ...existing, ...canonicalHairOil, id: nextId };
+                if (existingIndex >= 0) products[existingIndex] = reconciledHairOil;
+                else products.push(reconciledHairOil);
             }
         } else {
             products = bundledCatalogProducts;
