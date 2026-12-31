@@ -40,14 +40,14 @@ export function normalizeProductRow(input, fallbackSortOrder = 0) {
   const arNameValue = product.arName ?? product.name;
   const enNameValue = product.enName;
   const categoryValue = product.category;
-  const imageValue = product.img ?? product.image;
+  const imageValue = product.img ?? product.image ?? "";
   const price = product.price;
   const points = product.points;
 
   if (typeof arNameValue !== "string" || !arNameValue.trim() || arNameValue.trim().length > 180) invalid("Arabic product name is required and must be at most 180 characters");
   if (typeof enNameValue !== "string" || !enNameValue.trim() || enNameValue.trim().length > 180) invalid("English product name is required and must be at most 180 characters");
   if (typeof categoryValue !== "string" || !categoryValue.trim() || categoryValue.trim().length > 80) invalid("Product category is required and must be at most 80 characters");
-  if (typeof imageValue !== "string" || !imageValue.trim() || imageValue.trim().length > 2048) invalid("Product image reference is required and must be at most 2048 characters");
+  if (typeof imageValue !== "string" || imageValue.trim().length > 2048) invalid("Product image reference must be a string of at most 2048 characters");
   if (typeof price !== "number" || !Number.isFinite(price) || price < 0) invalid("Product price must be a finite non-negative number");
   if (typeof points !== "number" || !Number.isFinite(points) || points < 0) invalid("Product points must be a finite non-negative number");
 
