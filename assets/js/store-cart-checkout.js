@@ -121,7 +121,7 @@
                     <div>
                         <h3 data-product-detail="${id}" title="${currentLang === 'ar' ? 'عرض تفاصيل المنتج' : 'View product details'}" class="dark:text-gray-200">${safeName}</h3>
                         <div class="price dark:text-emerald-400">${price.toFixed(2)} ${t.sar}</div>
-                        <div class="product-points" title="${currentLang === 'ar' ? 'نقاط المنتج' : 'Product points'}">★ ${currentLang === 'ar' ? 'النقاط' : 'Points'}: ${points.toFixed(3)} CC</div>
+                        <div class="product-points" title="${currentLang === 'ar' ? 'نقاط المنتج' : 'Product points'}">★ ${currentLang === 'ar' ? 'النقاط' : 'Points'}: ${points > 0 ? points.toFixed(3) + ' CC' : (currentLang === 'ar' ? 'قيد التحقق' : 'Pending verification')}</div>
                     </div>
                     <div class="product-card-actions">
                         ${actionArea}
@@ -646,6 +646,16 @@
             }
             const order = result.order;
             const isEnglish = currentLang === 'en';
+            const orderCaseCredits = cart.reduce((sum, cartItem) => {
+                const matched = products.find(p =>
+                    Number(p.id) === Number(cartItem?.product_id) ||
+                    String(p.arName || p.name || '') === String(cartItem?.name || '') ||
+                    String(p.enName || '') === String(cartItem?.name || '')
+                );
+                const points = Number(matched?.points ?? cartItem?.points);
+                const qty = Number(cartItem?.qty);
+                return sum + (Number.isFinite(points) && points > 0 && Number.isSafeInteger(qty) && qty > 0 ? points * qty : 0);
+            }, 0);
             const money = value => (Number(value) || 0).toFixed(2) + (isEnglish ? ' SAR' : ' ر.س');
             const visitorDiscount = Number(order.discount_amount) || 0;
             const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -659,10 +669,18 @@
             const savedOrderNumber = escapeHtml(order.order_number || '');
             const savedTotal = escapeHtml(money(order.total));
             const orderItemsForMessage = Array.isArray(result.items) ? result.items : [];
-            const productLines = orderItemsForMessage.map(item =>
-                '• ' + String(item.name || 'منتج') + ' × ' + Number(item.quantity || 0) +
-                ' = ' + money(item.line_total_incl_vat ?? item.line_total)
-            ).join('\n');
+            const productLines = orderItemsForMessage.map(item => {
+                const matched = products.find(p => Number(p.id) === Number(item.product_id)) ||
+                    products.find(p => String(p.arName || p.name || '') === String(item.name || '') ||
+                        String(p.enName || '') === String(item.name || ''));
+                const unitCC = Number(matched?.points);
+                const qty = Number(item.quantity || 0);
+                const ccText = Number.isFinite(unitCC) && unitCC > 0
+                    ? ' | ' + unitCC.toFixed(3) + ' × ' + qty + ' = ' + (unitCC * qty).toFixed(3) + ' CC'
+                    : ' | CC قيد التحقق';
+                return '• ' + String(item.name || 'منتج') + ' × ' + qty +
+                    ' = ' + money(item.line_total_incl_vat ?? item.line_total) + ccText;
+            }).join('\\n');
             const discountPercent = Number(order.discount_percent) || 0;
             const shippingAmount = Number(order.shipping_fee) || 0;
             const orderLabelEmoji = String.fromCodePoint(0x1F6D2);
@@ -678,6 +696,7 @@
                 '',
                 productsLabelEmoji + ' المنتجات:',
                 productLines,
+                (isEnglish ? 'Total CC points: ' : 'إجمالي نقاط CC: ') + orderCaseCredits.toFixed(3) + ' CC',
                 '',
                 'الخصم: ' + discountPercent + '%',
                 'الشحن: ' + (shippingAmount === 0 ? 'مجاني 🎉' : money(shippingAmount)),
