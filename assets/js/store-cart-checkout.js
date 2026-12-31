@@ -372,6 +372,13 @@
 
         let totalCount = 0;
         let subtotalWithVat = 0;
+        let totalCaseCredits = 0;
+        let unverifiedPointsItems = 0;
+        const findCartProduct = item => Array.isArray(products) ? products.find(p =>
+            Number(p.id) === Number(item?.product_id) ||
+            String(p.arName || p.name || '') === String(item?.name || '') ||
+            String(p.enName || '') === String(item?.name || '')
+        ) : null;
 
         if (!Array.isArray(cart) || cart.length === 0) {
             cartTableContainer.textContent = '';
@@ -391,6 +398,7 @@
                 <tr>
                     <th>${bmEscapeStoreHtml(t.thProduct)}</th>
                     <th>${bmEscapeStoreHtml(t.thPrice)}</th>
+                    <th>${bmEscapeStoreHtml(currentLang === 'ar' ? 'نقاط CC' : 'CC Points')}</th>
                     <th>${bmEscapeStoreHtml(t.thQty)}</th>
                     <th>${bmEscapeStoreHtml(t.thTotal)}</th>
                     <th>${bmEscapeStoreHtml(t.thAction)}</th>
@@ -406,6 +414,16 @@
             const qtyValue = Number(item?.qty);
             const qty = Number.isSafeInteger(qtyValue) && qtyValue > 0 ? Math.min(qtyValue, 99) : 1;
             const itemTotal = price * qty;
+            const matchedProduct = findCartProduct(item);
+            const unitPointsValue = Number(matchedProduct?.points ?? item?.points);
+            const hasVerifiedPoints = Number.isFinite(unitPointsValue) && unitPointsValue > 0;
+            const unitPoints = hasVerifiedPoints ? unitPointsValue : 0;
+            const linePoints = unitPoints * qty;
+            if (hasVerifiedPoints) totalCaseCredits += linePoints;
+            else unverifiedPointsItems += 1;
+            const pointsCell = hasVerifiedPoints
+                ? '<bdi>' + unitPoints.toFixed(3) + '</bdi> × ' + qty + ' = <strong>' + linePoints.toFixed(3) + ' CC</strong>'
+                : (currentLang === 'ar' ? 'قيد التحقق' : 'Pending');
             const imageUrl = bmSafeStoreImageUrl(item?.img);
             const safeImage = bmEscapeStoreHtml(imageUrl);
             totalCount += qty;
@@ -424,6 +442,7 @@
                     </div>
                 </td>
                 <td>${price.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</td>
+                <td class="cart-points-cell">${pointsCell}</td>
                 <td>
                     <div class="cart-table-stepper dark:bg-gray-700 dark:border-gray-600">
                         <button type="button" data-cart-action="qty" data-cart-index="${index}" data-next-qty="${Math.max(0, qty - 1)}" aria-label="تقليل الكمية">-</button>
@@ -473,6 +492,8 @@
             <div style="font-size:13px;">قيمة المنتجات قبل الضريبة: ${netSubtotal.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
             <div style="font-size:13px;">ضريبة القيمة المضافة (15% مشمولة): ${vatAmount.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
             <div style="font-size:13px;">قيمة المنتجات بعد الضريبة: ${subtotalWithVat.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
+            <div style="font-size:14px;font-weight:800;color:#176b45;margin-top:7px;">إجمالي نقاط CC: ${totalCaseCredits.toFixed(3)} CC</div>
+            ${unverifiedPointsItems ? '<div style="font-size:11px;color:#a16207;">تنبيه: ' + unverifiedPointsItems + ' صنف/أصناف تحتاج توثيق CC قبل اعتماد الإجمالي النهائي.</div>' : ''}
             <div style="font-size:13px;">رسوم الشحن الثابتة (غير خاضعة للضريبة): ${shippingFee.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
             <div style="font-size:16px;font-weight:800;color:#e74c3c;margin-top:8px;">الإجمالي النهائي: ${finalTotal.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>`;
         } else {
@@ -480,6 +501,8 @@
             <div style="font-size:13px;">Products before VAT: ${netSubtotal.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
             <div style="font-size:13px;">VAT (15% included): ${vatAmount.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
             <div style="font-size:13px;">Products including VAT: ${subtotalWithVat.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
+            <div style="font-size:14px;font-weight:800;color:#176b45;margin-top:7px;">Total CC Points: ${totalCaseCredits.toFixed(3)} CC</div>
+            ${unverifiedPointsItems ? '<div style="font-size:11px;color:#a16207;">Notice: ' + unverifiedPointsItems + ' item(s) still need CC verification.</div>' : ''}
             <div style="font-size:13px;">Fixed shipping (not subject to VAT): ${shippingFee.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>
             <div style="font-size:16px;font-weight:800;color:#e74c3c;margin-top:8px;">Final Total: ${finalTotal.toFixed(2)} ${bmEscapeStoreHtml(t.sar)}</div>`;
         }
@@ -706,6 +729,16 @@ window.bmOpenPricingQuote = function () {
             (Number.isSafeInteger(qty) && qty > 0 ? qty : 0);
     }, 0);
     const shipping = catalogGross > 0 ? 30 : 0;
+    const quotePoints = cart.reduce((sum, item) => {
+        const product = Array.isArray(products) ? products.find(p =>
+            Number(p.id) === Number(item?.product_id) ||
+            String(p.arName || p.name || '') === String(item?.name || '') ||
+            String(p.enName || '') === String(item?.name || '')
+        ) : null;
+        const points = Number(product?.points ?? item?.points);
+        const qty = Number(item?.qty);
+        return sum + (Number.isFinite(points) && points > 0 && Number.isSafeInteger(qty) && qty > 0 ? points * qty : 0);
+    }, 0);
     const rates = [5, 30, 38, 43, 48];
     const money = value => (Math.round((value + Number.EPSILON) * 100) / 100).toFixed(2) + ' ر.س';
 
@@ -747,6 +780,7 @@ window.bmOpenPricingQuote = function () {
             </div>
             <div class="bm-quote-catalog-summary">
                 <span>إجمالي سعر الكتالوج للمنتجات</span><strong>${money(catalogGross)}</strong>
+                <div style="grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;padding-top:8px;border-top:1px solid #e4e7e2;"><span>إجمالي نقاط CC في الطلبية</span><strong>${quotePoints.toFixed(3)} CC</strong></div>
             </div>
             <div class="bm-pricing-quote-grid">${rows}</div>
             <p class="bm-pricing-quote-note">هذه تسعيرة استرشادية للعرض فقط؛ لا تغيّر أسعار السلة أو خيار الخصم عند إتمام الطلب. اختر سعر الكتالوج أو خصم الزائر 5% داخل نموذج إتمام الطلب.</p>
