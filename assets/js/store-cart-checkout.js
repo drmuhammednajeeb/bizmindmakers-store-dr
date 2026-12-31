@@ -512,7 +512,7 @@
     }
 
 
-    // Central checkout: create the order in Supabase before opening WhatsApp.
+    // Central checkout experience: customer details + transparent pricing summary.
     window.bmOpenCheckoutModal = function () {
         if (!Array.isArray(cart) || cart.length === 0) {
             alert(currentLang === 'ar' ? 'السلة فارغة.' : 'Your cart is empty.');
@@ -522,49 +522,64 @@
         if (!modal) {
             modal = document.createElement('div');
             modal.id = 'bmCheckoutModal';
-            modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;';
-            modal.innerHTML = `
-              <form id="bmCheckoutForm" style="background:var(--card-bg,#fff);color:var(--text-color,#222);width:min(520px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25);direction:rtl;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
-                  <h3 style="font-size:20px;font-weight:800;margin:0;">بيانات إتمام الطلب</h3>
-                  <button type="button" id="bmCheckoutClose" aria-label="إغلاق" style="font-size:25px;border:0;background:transparent;cursor:pointer;">×</button>
-                </div>
-                <label style="display:block;margin:10px 0 5px;">الاسم الكامل *</label>
-                <input name="name" required maxlength="120" autocomplete="name" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;">
-                <label style="display:block;margin:10px 0 5px;">رقم الجوال *</label>
-                <input name="phone" required maxlength="24" autocomplete="tel" inputmode="tel" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;">
-                <label style="display:block;margin:10px 0 5px;">البريد الإلكتروني (اختياري)</label>
-                <input name="email" type="email" maxlength="160" autocomplete="email" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;">
-                <label style="display:block;margin:10px 0 5px;">المدينة *</label>
-                <input name="city" required maxlength="100" autocomplete="address-level2" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;">
-                <label style="display:block;margin:10px 0 5px;">العنوان بالتفصيل *</label>
-                <textarea name="address" required maxlength="500" rows="2" autocomplete="street-address" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;resize:vertical;"></textarea>
-                <fieldset style="border:1px solid #d8e2dc;border-radius:12px;padding:14px;margin:16px 0;background:#f8fbf8;">
-                  <legend style="font-weight:900;padding:0 6px;">اختر طريقة التسعير</legend>
-                  <label class="bm-pricing-choice" for="bmPricingVisitor" style="display:flex;gap:10px;align-items:flex-start;padding:12px;border:2px solid #176b45;border-radius:10px;background:#eef8f1;margin:8px 0;cursor:pointer;">
-                    <input id="bmPricingVisitor" type="radio" name="pricing_option" value="visitor_5" checked style="margin-top:4px;accent-color:#176b45;">
-                    <span style="display:block;flex:1;"><strong style="display:block;">خصم خاص للزوار 5%</strong><small style="display:block;color:#53645a;margin-top:4px;">خصم تلقائي 5% على المنتجات، دون الحاجة إلى رقم عضوية.</small></span>
-                    <strong style="color:#176b45;white-space:nowrap;">−5%</strong>
-                  </label>
-                  <label class="bm-pricing-choice" for="bmPricingCatalog" style="display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #d8e2dc;border-radius:10px;background:#fff;margin:8px 0;cursor:pointer;">
-                    <input id="bmPricingCatalog" type="radio" name="pricing_option" value="catalog" style="margin-top:4px;accent-color:#176b45;">
-                    <span style="display:block;flex:1;"><strong style="display:block;">سعر الكتالوج الرسمي (Retail Price)</strong><small style="display:block;color:#53645a;margin-top:4px;">السعر الرسمي دون خصم الزائر.</small></span>
-                  </label>
-                  <div id="bmPricingPreview" aria-live="polite" style="border-top:1px solid #d8e2dc;padding-top:10px;margin-top:10px;font-size:13px;line-height:1.9;"></div>
-                </fieldset>
-                <fieldset style="border:1px solid #d8e2dc;border-radius:12px;padding:14px;margin:16px 0;background:#f8fbf8;">
-                  <legend style="font-weight:900;padding:0 6px;">اختر طريقة الدفع</legend>
-                  <label style="display:flex;gap:10px;align-items:center;padding:12px;border:2px solid #176b45;border-radius:10px;background:#eef8f1;margin:8px 0;cursor:pointer;">
-                    <input type="radio" name="payment_method" value="cash" checked required style="accent-color:#176b45;">
-                    <span><strong>كاش عند الاستلام</strong></span>
-                  </label>
-                </fieldset>
-                <label style="display:block;margin:10px 0 5px;">ملاحظات (اختياري)</label>
-                <textarea name="notes" maxlength="1000" rows="2" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;color:#222;resize:vertical;"></textarea>
-                <p style="font-size:12px;color:#777;margin:12px 0;">سيتم احتساب الخصم والشحن والضريبة تلقائياً. بعد حفظ الطلب ستظهر لك صفحة تأكيد تحتوي رقم الطلب والإجمالي، ومنها يمكنك إرسال التفاصيل عبر واتساب.</p>
-                <button id="bmCheckoutSubmit" type="submit" style="width:100%;padding:14px;border:0;border-radius:9px;background:#176b45;color:white;font-weight:800;cursor:pointer;">تأكيد الطلب وحفظه</button>
-                <p id="bmCheckoutError" role="alert" style="color:#c0392b;font-size:13px;margin:10px 0 0;display:none;"></p>
-              </form>`;
+            modal.className = 'bm-checkout-overlay';
+            modal.innerHTML =
+                '<form id="bmCheckoutForm" class="bm-checkout-dialog" dir="rtl">' +
+                  '<header class="bm-checkout-header">' +
+                    '<div><span class="bm-checkout-eyebrow">BIZMINDMAKERS STORE</span><h2>إتمام الطلب</h2><p>أدخل بياناتك وراجع ملخص التسعير قبل تأكيد الطلب.</p></div>' +
+                    '<button type="button" id="bmCheckoutClose" class="bm-checkout-close" aria-label="إغلاق">×</button>' +
+                  '</header>' +
+                  '<div class="bm-checkout-layout">' +
+                    '<main class="bm-checkout-main">' +
+                      '<section class="bm-checkout-section">' +
+                        '<div class="bm-checkout-section-heading"><span class="bm-checkout-step">01</span><div><h3>بيانات العميل</h3><p>المعلومات الأساسية للتواصل معك.</p></div></div>' +
+                        '<div class="bm-checkout-fields">' +
+                          '<label class="bm-checkout-field bm-checkout-field-wide"><span>الاسم الكامل <b>*</b></span><input name="name" required maxlength="120" autocomplete="name" placeholder="الاسم كما تود ظهوره في الطلب"></label>' +
+                          '<label class="bm-checkout-field"><span>رقم الجوال <b>*</b></span><input name="phone" required maxlength="24" autocomplete="tel" inputmode="tel" placeholder="05XXXXXXXX"></label>' +
+                          '<label class="bm-checkout-field"><span>البريد الإلكتروني <small>اختياري</small></span><input name="email" type="email" maxlength="160" autocomplete="email" placeholder="name@example.com"></label>' +
+                        '</div>' +
+                      '</section>' +
+                      '<section class="bm-checkout-section">' +
+                        '<div class="bm-checkout-section-heading"><span class="bm-checkout-step">02</span><div><h3>عنوان التوصيل</h3><p>أين نرسل طلبك؟</p></div></div>' +
+                        '<div class="bm-checkout-fields">' +
+                          '<label class="bm-checkout-field"><span>المدينة <b>*</b></span><input name="city" required maxlength="100" autocomplete="address-level2" placeholder="مثال: جدة"></label>' +
+                          '<label class="bm-checkout-field bm-checkout-field-wide"><span>العنوان بالتفصيل <b>*</b></span><textarea name="address" required maxlength="500" rows="3" autocomplete="street-address" placeholder="الحي، الشارع، رقم المبنى وأي تفاصيل تساعد في التوصيل"></textarea></label>' +
+                        '</div>' +
+                      '</section>' +
+                      '<section class="bm-checkout-section">' +
+                        '<div class="bm-checkout-section-heading"><span class="bm-checkout-step">03</span><div><h3>طريقة التسعير</h3><p>اختر السعر الذي ترغب في إتمام الطلب به.</p></div></div>' +
+                        '<div class="bm-checkout-pricing-options">' +
+                          '<label class="bm-pricing-choice bm-pricing-choice-featured" for="bmPricingVisitor">' +
+                            '<input id="bmPricingVisitor" type="radio" name="pricing_option" value="visitor_5" checked>' +
+                            '<span class="bm-pricing-choice-copy"><strong>خصم خاص للزوار 5%</strong><small>خصم تلقائي على المنتجات، دون الحاجة إلى رقم عضوية.</small></span><span class="bm-pricing-choice-tag">−5%</span>' +
+                          '</label>' +
+                          '<label class="bm-pricing-choice" for="bmPricingCatalog">' +
+                            '<input id="bmPricingCatalog" type="radio" name="pricing_option" value="catalog">' +
+                            '<span class="bm-pricing-choice-copy"><strong>سعر الكتالوج الرسمي</strong><small>Retail Price — السعر الرسمي دون خصم الزائر.</small></span>' +
+                          '</label>' +
+                        '</div>' +
+                      '</section>' +
+                      '<section class="bm-checkout-section bm-checkout-payment-section">' +
+                        '<div class="bm-checkout-section-heading"><span class="bm-checkout-step">04</span><div><h3>طريقة الدفع</h3><p>وسيلة الدفع المعتمدة حاليًا في المتجر.</p></div></div>' +
+                        '<label class="bm-checkout-cash-option"><input type="radio" name="payment_method" value="cash" checked required><span class="bm-cash-icon" aria-hidden="true">﷼</span><span><strong>كاش عند الاستلام</strong><small>الدفع نقدًا عند استلام الطلب.</small></span><span class="bm-cash-selected">✓</span></label>' +
+                      '</section>' +
+                      '<section class="bm-checkout-section bm-checkout-notes-section">' +
+                        '<label class="bm-checkout-field bm-checkout-field-wide"><span>ملاحظات التوصيل <small>اختياري</small></span><textarea name="notes" maxlength="1000" rows="2" placeholder="أي تعليمات إضافية لفريق التوصيل"></textarea></label>' +
+                      '</section>' +
+                    '</main>' +
+                    '<aside class="bm-checkout-summary" aria-label="ملخص الطلب">' +
+                      '<div class="bm-checkout-summary-heading"><div><span>ORDER SUMMARY</span><h3>ملخص طلبك</h3></div><span class="bm-summary-bag" aria-hidden="true">🛍</span></div>' +
+                      '<div id="bmCheckoutItems" class="bm-checkout-items"></div>' +
+                      '<div class="bm-checkout-summary-lines" id="bmPricingPreview" aria-live="polite"></div>' +
+                      '<div class="bm-checkout-summary-total"><span>الإجمالي التقديري</span><strong id="bmCheckoutGrandTotal">—</strong><small>شامل ضريبة القيمة المضافة</small></div>' +
+                      '<div class="bm-checkout-summary-payment"><span>طريقة الدفع</span><strong>كاش عند الاستلام</strong></div>' +
+                      '<p class="bm-checkout-summary-note">رسوم الشحن ثابتة 30 ر.س، وتُعرض منفصلة عن قيمة المنتجات.</p>' +
+                      '<button id="bmCheckoutSubmit" type="submit" class="bm-checkout-submit">تأكيد الطلب وحفظه <span aria-hidden="true">←</span></button>' +
+                      '<p id="bmCheckoutError" class="bm-checkout-error" role="alert" style="display:none"></p>' +
+                    '</aside>' +
+                  '</div>' +
+                  '<footer class="bm-checkout-footer"><span>🔒</span> تتم مراجعة الأسعار وحفظ الطلب بأمان قبل الانتقال إلى واتساب.</footer>' +
+                '</form>';
             document.body.appendChild(modal);
             modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
             modal.querySelector('#bmCheckoutClose').addEventListener('click', () => modal.remove());
@@ -585,14 +600,54 @@
         const modal = document.getElementById('bmCheckoutModal');
         if (!modal) return;
         const selected = modal.querySelector('input[name="pricing_option"]:checked')?.value || 'visitor_5';
-        const catalogTotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 0), 0);
-        const discount = selected === 'visitor_5' ? Math.round(catalogTotal * 0.05 * 100) / 100 : 0;
-        const productsTotal = Math.round((catalogTotal - discount) * 100) / 100;
+        const discountPercent = selected === 'visitor_5' ? 5 : 0;
+        const roundMoney = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+        let catalogTotal = 0;
+        let productsTotal = 0;
+        let discountTotal = 0;
+        let totalCaseCredits = 0;
+        const itemRows = [];
+
+        cart.forEach(item => {
+            const unitPrice = Math.max(0, Number(item?.price) || 0);
+            const quantityValue = Number(item?.qty);
+            const quantity = Number.isSafeInteger(quantityValue) && quantityValue > 0 ? Math.min(quantityValue, 99) : 1;
+            const catalogLine = roundMoney(unitPrice * quantity);
+            const discountedUnitPrice = roundMoney(unitPrice * (1 - discountPercent / 100));
+            const discountedLine = roundMoney(discountedUnitPrice * quantity);
+            const lineDiscount = roundMoney(catalogLine - discountedLine);
+            catalogTotal = roundMoney(catalogTotal + catalogLine);
+            productsTotal = roundMoney(productsTotal + discountedLine);
+            discountTotal = roundMoney(discountTotal + lineDiscount);
+            const matched = Array.isArray(products) ? products.find(p =>
+                Number(p.id) === Number(item?.product_id) ||
+                String(p.arName || p.name || '') === String(item?.name || '') ||
+                String(p.enName || '') === String(item?.name || '')
+            ) : null;
+            const points = Number(matched?.points ?? item?.points);
+            if (Number.isFinite(points) && points > 0) totalCaseCredits += points * quantity;
+            const safeName = bmEscapeStoreHtml(item?.name || 'منتج');
+            itemRows.push('<div class="bm-checkout-item"><span class="bm-checkout-item-name">' + safeName + '<small>الكمية: ' + quantity + '</small></span><strong>' + discountedLine.toFixed(2) + ' ر.س</strong></div>');
+        });
+
         const shipping = catalogTotal > 0 ? 30 : 0;
+        const grandTotal = roundMoney(productsTotal + shipping);
         const preview = modal.querySelector('#bmPricingPreview');
-        if (preview) preview.innerHTML = selected === 'visitor_5'
-            ? '<div>قيمة المنتجات بسعر الكتالوج: <strong>' + catalogTotal.toFixed(2) + ' ر.س</strong></div><div style="color:#176b45;">خصم الزائر 5%: <strong>−' + discount.toFixed(2) + ' ر.س</strong></div><div>قيمة المنتجات بعد الخصم: <strong>' + productsTotal.toFixed(2) + ' ر.س</strong></div><div>الشحن: <strong>' + shipping.toFixed(2) + ' ر.س</strong></div><div style="font-size:16px;font-weight:900;margin-top:5px;">الإجمالي التقديري شامل الضريبة: ' + (productsTotal + shipping).toFixed(2) + ' ر.س</div>'
-            : '<div>قيمة المنتجات بسعر الكتالوج: <strong>' + catalogTotal.toFixed(2) + ' ر.س</strong></div><div>الخصم: <strong>0.00 ر.س</strong></div><div>الشحن: <strong>' + shipping.toFixed(2) + ' ر.س</strong></div><div style="font-size:16px;font-weight:900;margin-top:5px;">الإجمالي التقديري شامل الضريبة: ' + (catalogTotal + shipping).toFixed(2) + ' ر.س</div>';
+        const itemsHost = modal.querySelector('#bmCheckoutItems');
+        const grandTotalHost = modal.querySelector('#bmCheckoutGrandTotal');
+        if (itemsHost) itemsHost.innerHTML = itemRows.join('');
+        if (grandTotalHost) grandTotalHost.textContent = grandTotal.toFixed(2) + ' ر.س';
+        if (preview) {
+            preview.innerHTML =
+                '<div class="bm-summary-line"><span>قيمة المنتجات بسعر الكتالوج</span><strong>' + catalogTotal.toFixed(2) + ' ر.س</strong></div>' +
+                (discountPercent > 0
+                    ? '<div class="bm-summary-line bm-summary-discount"><span>خصم الزائر 5%</span><strong>−' + discountTotal.toFixed(2) + ' ر.س</strong></div>'
+                    : '<div class="bm-summary-line"><span>الخصم</span><strong>0.00 ر.س</strong></div>') +
+                '<div class="bm-summary-line bm-summary-products-total"><span>قيمة المنتجات بعد الخصم</span><strong>' + productsTotal.toFixed(2) + ' ر.س</strong></div>' +
+                '<div class="bm-summary-line"><span>الشحن</span><strong>' + shipping.toFixed(2) + ' ر.س</strong></div>' +
+                '<div class="bm-summary-cc"><span>إجمالي نقاط CC</span><strong>' + totalCaseCredits.toFixed(3) + ' CC</strong></div>' +
+                '<p class="bm-summary-vat-note">الأسعار المعروضة تشمل ضريبة القيمة المضافة 15%.</p>';
+        }
     };
 
     window.bmSubmitCentralOrder = async function (event) {
