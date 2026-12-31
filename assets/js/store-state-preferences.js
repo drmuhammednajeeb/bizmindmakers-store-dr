@@ -915,7 +915,7 @@
             "price": 104,
             "arName": "فوريفر كالسيوم (Forever Calcium)",
             "enName": "Forever Calcium",
-            "points": 0,
+            "points": 0.109,
             "category": "supplements",
             "keywords": [
                 "كالسيوم",
@@ -1368,6 +1368,15 @@
         if (canonicalFreedom && Number(canonicalFreedom.points) === 0.162) {
             products = products.map(item => Number(item?.productCode) === 896
                 ? { ...item, points: 0.162 }
+                : item);
+        }
+
+        // Reconcile verified UAE CC for SKU #206 (Forever Calcium).
+        // Preserve all other saved product fields and admin edits.
+        const canonicalCalcium = bundledCatalogProducts.find(item => Number(item?.productCode) === 206);
+        if (canonicalCalcium && Number(canonicalCalcium.points) === 0.109) {
+            products = products.map(item => Number(item?.productCode) === 206
+                ? { ...item, points: 0.109 }
                 : item);
         }
 
