@@ -877,7 +877,7 @@
             "price": 387,
             "arName": "أرجي بلس (ARGI+)",
             "enName": "ARGI+",
-            "points": 0,
+            "points": 0.341,
             "category": "supplements",
             "keywords": [
                 "أرجي",
@@ -932,7 +932,7 @@
             "price": 129,
             "arName": "فوريفر مالتي ماكا (Forever Multi-Maca)",
             "enName": "Forever Multi-Maca",
-            "points": 0,
+            "points": 0.118,
             "category": "supplements",
             "keywords": [
                 "ماكا",
@@ -985,7 +985,7 @@
             "price": 88,
             "arName": "فوريفر أبزوربنت سي (Absorbent-C)",
             "enName": "Absorbent-C",
-            "points": 0,
+            "points": 0.079,
             "category": "supplements",
             "keywords": [
                 "فيتامين",
@@ -1320,7 +1320,7 @@
 
     // القائمة الرسمية المعتمدة للمتجر: عند نشر إصدار كتالوج جديد تُستبدل
     // أي نسخة محلية قديمة مرة واحدة، ثم تستمر تعديلات لوحة الإدارة بالحفظ بشكل طبيعي.
-    const PRODUCT_CATALOG_VERSION = '2026-12-31-v8';
+    const PRODUCT_CATALOG_VERSION = '2026-12-31-v9';
     try {
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
         if (Array.isArray(savedProducts) && savedProducts.length) {
@@ -1393,7 +1393,7 @@
 
         // Reconcile UAE price-list CC for exact SKU matches into saved browser catalogues.
         // Preserve all other saved product fields and admin edits.
-        for (const [productCode, verifiedPoints] of [[439, 0.090], [877, 0.113], [354, 0.068], [37, 0.081], [613, 0.327], [68, 0.054]]) {
+        for (const [productCode, verifiedPoints] of [[439, 0.090], [877, 0.113], [354, 0.068], [37, 0.081], [613, 0.327], [68, 0.054], [215, 0.118], [48, 0.079], [504, 0.341]]) {
             const canonicalProduct = bundledCatalogProducts.find(item => Number(item?.productCode) === productCode);
             if (canonicalProduct && Number(canonicalProduct.points) === verifiedPoints) {
                 products = products.map(item => Number(item?.productCode) === productCode
