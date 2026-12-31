@@ -1238,6 +1238,33 @@
                 "48": 71.48
             }
         },
+        {
+            "id": 54,
+            "img": "",
+            "name": "برينجراج زيت للعناية بالشعر (Forever Bhringraj Hair Oil)",
+            "image": "",
+            "price": 56.80,
+            "arName": "برينجراج زيت للعناية بالشعر",
+            "enName": "Forever Bhringraj Hair Oil",
+            "points": 0.05,
+            "category": "care",
+            "keywords": [
+                "برينجراج",
+                "زيت برينجراج",
+                "زيت الشعر",
+                "عناية بالشعر",
+                "bhringraj",
+                "hair oil"
+            ],
+            "productCode": 82,
+            "membershipPrices": {
+                "5": 53.96,
+                "30": 39.76,
+                "38": 35.22,
+                "43": 32.38,
+                "48": 29.54
+            }
+        },
     ];
 
     // Snapshot the bundled catalogue before restoring a customer's saved catalogue.
@@ -1245,13 +1272,21 @@
 
     // القائمة الرسمية المعتمدة للمتجر: عند نشر إصدار كتالوج جديد تُستبدل
     // أي نسخة محلية قديمة مرة واحدة، ثم تستمر تعديلات لوحة الإدارة بالحفظ بشكل طبيعي.
-    const PRODUCT_CATALOG_VERSION = '2026-12-31-v4';
+    const PRODUCT_CATALOG_VERSION = '2026-12-31-v5';
     try {
-        const savedCatalogVersion = localStorage.getItem('store_product_catalog_version');
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
         if (Array.isArray(savedProducts) && savedProducts.length) {
-            // Remove the retired product from previously saved browser catalogues.
+            // Reconcile SKU #082 with the bundled canonical record while preserving other saved products.
             products = savedProducts.filter(item => Number(item?.productCode) !== 82);
+            const canonicalBhringraj = bundledCatalogProducts.find(item => Number(item.productCode) === 82);
+            if (canonicalBhringraj) {
+                const canonicalId = Number(canonicalBhringraj.id);
+                const idIsAvailable = Number.isSafeInteger(canonicalId) && canonicalId > 0 &&
+                    !products.some(item => Number(item.id) === canonicalId);
+                const nextId = idIsAvailable ? canonicalId :
+                    products.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+                products.push({ ...canonicalBhringraj, id: nextId });
+            }
         } else {
             products = bundledCatalogProducts;
         }
