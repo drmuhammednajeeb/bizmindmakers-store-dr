@@ -183,7 +183,7 @@
             "price": 168.27,
             "arName": "فوريفر أكتيك سي (Forever Arctic Sea)",
             "enName": "Forever Arctic Sea",
-            "points": 0.095,
+            "points": 0.143,
             "category": "supplements",
             "keywords": [
                 "أكتيك",
@@ -1077,7 +1077,7 @@
             "price": 159.49,
             "arName": "فيتولايز للرجال (Vitolize for Men)",
             "enName": "Vitolize for Men",
-            "points": 0.109,
+            "points": 0.136,
             "category": "supplements",
             "keywords": [
                 "فيتولايز",
