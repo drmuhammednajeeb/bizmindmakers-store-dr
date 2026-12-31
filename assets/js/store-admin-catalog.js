@@ -21,6 +21,7 @@
                 <tr class="border-b dark:border-gray-700">
                     <td class="p-3">${image}</td>
                     <td class="p-3 font-bold">${name}</td>
+                    <td class="p-3 font-mono">${bmEscapeStoreHtml(p.productCode ?? "—")}</td>
                     <td class="p-3">${price.toFixed(2)} ر.س</td>
                     <td class="p-3 font-bold">${points.toFixed(3)}</td>
                     <td class="p-3">${category}</td>
@@ -148,8 +149,8 @@
                 return '"' + cell.replace(/"/g, '""') + '"';
             };
             const rows = [
-                ['ID', 'Arabic Name', 'English Name', 'Price', 'Category'],
-                ...products.map(p => [p.id, p.arName, p.enName, p.price, p.category])
+                ['ID', 'SKU / Item#', 'Arabic Name', 'English Name', 'Price', 'Category'],
+                ...products.map(p => [p.id, p.productCode, p.arName, p.enName, p.price, p.category])
             ];
             const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
             blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
