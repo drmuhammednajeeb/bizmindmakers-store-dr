@@ -47,7 +47,7 @@
                 document.getElementById('modalPrice').value = p.price || 0;
                 document.getElementById('modalPoints').value = Number(p.points) || 0;
                 document.getElementById('modalCategory').value = p.category || 'care';
-                document.getElementById('modalImg').value = p.img || p.image || '815.webp';
+                document.getElementById('modalImg').value = p.img || p.image || '';
             }
         } else {
             document.getElementById('modalTitle').textContent = "إضافة منتج جديد";
@@ -57,7 +57,7 @@
             document.getElementById('modalPrice').value = "";
             document.getElementById('modalPoints').value = "0";
             document.getElementById('modalCategory').value = "care";
-            document.getElementById('modalImg').value = "815.webp";
+            document.getElementById('modalImg').value = "";
         }
     }
 
