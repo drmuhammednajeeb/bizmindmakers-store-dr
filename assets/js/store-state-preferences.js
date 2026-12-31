@@ -378,7 +378,7 @@
             "price": 93,
             "arName": "فوريفر دايلي (Forever Daily)",
             "enName": "Forever Daily",
-            "points": 0,
+            "points": 0.090,
             "category": "supplements",
             "keywords": [
                 "دايلي",
@@ -840,7 +840,7 @@
             "price": 133,
             "arName": "ألو بيتشز (Aloe Peaches)",
             "enName": "Aloe Peaches",
-            "points": 0,
+            "points": 0.113,
             "category": "drinks",
             "keywords": [
                 "ألو",
@@ -950,7 +950,7 @@
             "price": 47,
             "arName": "فوريفر كيدز (Forever Kids)",
             "enName": "Forever Kids",
-            "points": 0,
+            "points": 0.068,
             "category": "supplements",
             "keywords": [
                 "أطفال",
@@ -1004,7 +1004,7 @@
             "price": 88,
             "arName": "فوريفر نيتشر-مين (Forever Nature-Min)",
             "enName": "Forever Nature-Min",
-            "points": 0,
+            "points": 0.081,
             "category": "supplements",
             "keywords": [
                 "معادن",
@@ -1042,7 +1042,7 @@
             "price": 386,
             "arName": "كولاجين فوريفر البحري (Forever Marine Collagen)",
             "enName": "Forever Marine Collagen",
-            "points": 0,
+            "points": 0.327,
             "category": "supplements",
             "keywords": [
                 "كولاجين",
@@ -1320,7 +1320,7 @@
 
     // القائمة الرسمية المعتمدة للمتجر: عند نشر إصدار كتالوج جديد تُستبدل
     // أي نسخة محلية قديمة مرة واحدة، ثم تستمر تعديلات لوحة الإدارة بالحفظ بشكل طبيعي.
-    const PRODUCT_CATALOG_VERSION = '2026-12-31-v6';
+    const PRODUCT_CATALOG_VERSION = '2026-12-31-v7';
     try {
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
         if (Array.isArray(savedProducts) && savedProducts.length) {
@@ -1383,6 +1383,17 @@
         // Reconcile six confirmed product CC values into saved browser catalogues.
         // Preserve all other saved product fields and admin edits.
         for (const [productCode, verifiedPoints] of [[667, 0.100], [669, 0.106], [668, 0.096], [633, 0.088], [641, 0.097], [207, 0.075]]) {
+            const canonicalProduct = bundledCatalogProducts.find(item => Number(item?.productCode) === productCode);
+            if (canonicalProduct && Number(canonicalProduct.points) === verifiedPoints) {
+                products = products.map(item => Number(item?.productCode) === productCode
+                    ? { ...item, points: verifiedPoints }
+                    : item);
+            }
+        }
+
+        // Reconcile UAE price-list CC for exact SKU matches into saved browser catalogues.
+        // Preserve all other saved product fields and admin edits.
+        for (const [productCode, verifiedPoints] of [[439, 0.090], [877, 0.113], [354, 0.068], [37, 0.081], [613, 0.327]]) {
             const canonicalProduct = bundledCatalogProducts.find(item => Number(item?.productCode) === productCode);
             if (canonicalProduct && Number(canonicalProduct.points) === verifiedPoints) {
                 products = products.map(item => Number(item?.productCode) === productCode
