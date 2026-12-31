@@ -692,3 +692,69 @@
         }
     };
 
+/* Independent pricing quote: display-only, never changes cart or checkout pricing. */
+window.bmOpenPricingQuote = function () {
+    if (!Array.isArray(cart) || cart.length === 0) {
+        alert(currentLang === 'ar' ? 'أضف المنتجات إلى السلة أولاً لعرض التسعيرة.' : 'Add products to your cart to view pricing.');
+        return;
+    }
+
+    const catalogGross = cart.reduce((sum, item) => {
+        const price = Number(item.price);
+        const qty = Number(item.qty);
+        return sum + (Number.isFinite(price) && price > 0 ? price : 0) *
+            (Number.isSafeInteger(qty) && qty > 0 ? qty : 0);
+    }, 0);
+    const shipping = catalogGross > 0 ? 30 : 0;
+    const rates = [5, 30, 38, 43, 48];
+    const money = value => (Math.round((value + Number.EPSILON) * 100) / 100).toFixed(2) + ' ر.س';
+
+    let modal = document.getElementById('bmPricingQuoteModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'bmPricingQuoteModal';
+        modal.className = 'bm-pricing-quote-overlay';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-labelledby', 'bmPricingQuoteTitle');
+        document.body.appendChild(modal);
+    }
+
+    const rows = rates.map(rate => {
+        const discount = catalogGross * rate / 100;
+        const afterDiscount = catalogGross - discount;
+        const net = afterDiscount / 1.15;
+        const vat = afterDiscount - net;
+        const total = afterDiscount + shipping;
+        return `
+            <div class="bm-quote-rate-card">
+                <div class="bm-quote-rate-heading"><strong>${rate}%</strong><span>خصم ${money(discount)}</span></div>
+                <div class="bm-quote-line"><span>قيمة المنتجات بعد الخصم</span><b>${money(afterDiscount)}</b></div>
+                <div class="bm-quote-line"><span>القيمة قبل الضريبة</span><b>${money(net)}</b></div>
+                <div class="bm-quote-line"><span>ضريبة القيمة المضافة 15%</span><b>${money(vat)}</b></div>
+                <div class="bm-quote-line"><span>الشحن</span><b>${money(shipping)}</b></div>
+                <div class="bm-quote-total"><span>الإجمالي النهائي</span><strong>${money(total)}</strong></div>
+            </div>`;
+    }).join('');
+
+    modal.innerHTML = `
+        <div class="bm-pricing-quote-panel">
+            <div class="bm-pricing-quote-header">
+                <div><span class="bm-pricing-quote-eyebrow">BIZMINDMAKERS · PRICE GUIDE</span>
+                <h3 id="bmPricingQuoteTitle">عرض التسعيرة</h3>
+                <p>مقارنة أسعار السلة حسب نسب الخصم المختلفة</p></div>
+                <button type="button" class="bm-pricing-quote-close" aria-label="إغلاق">×</button>
+            </div>
+            <div class="bm-quote-catalog-summary">
+                <span>إجمالي سعر الكتالوج للمنتجات</span><strong>${money(catalogGross)}</strong>
+            </div>
+            <div class="bm-pricing-quote-grid">${rows}</div>
+            <p class="bm-pricing-quote-note">هذه تسعيرة استرشادية للعرض فقط؛ لا تغيّر أسعار السلة أو خيار الخصم عند إتمام الطلب. اختر سعر الكتالوج أو خصم الزائر 5% داخل نموذج إتمام الطلب.</p>
+        </div>`;
+
+    const close = () => modal.classList.remove('is-open');
+    modal.querySelector('.bm-pricing-quote-close').addEventListener('click', close);
+    modal.addEventListener('click', event => { if (event.target === modal) close(); }, { once: true });
+    modal.classList.add('is-open');
+};
+
