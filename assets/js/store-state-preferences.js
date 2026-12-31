@@ -1238,21 +1238,62 @@
                 "48": 71.48
             }
         }
+        {
+            "id": 54,
+            "img": "",
+            "name": "برينجراج زيت للعناية بالشعر (Forever Bhringraj Hair Oil)",
+            "image": "",
+            "price": 56.80,
+            "arName": "برينجراج زيت للعناية بالشعر",
+            "enName": "Forever Bhringraj Hair Oil",
+            "points": 0.05,
+            "category": "care",
+            "keywords": [
+                "برينجراج",
+                "زيت برينجراج",
+                "زيت الشعر",
+                "العناية بالشعر",
+                "bhringraj",
+                "hair oil",
+                "forever bhringraj"
+            ],
+            "description": "زيت عناية بالشعر بتركيبة من الزيوت والمستخلصات النباتية، صُمم لتغذية الشعر وتجديده وتقويته والمساعدة على تقليل تكسر الشعر. الحجم 100 مل.",
+            "productCode": 82,
+            "membershipPrices": {
+                "5": 53.96,
+                "30": 39.76,
+                "38": 35.22,
+                "43": 32.38,
+                "48": 29.54
+            }
+        },
     ];
 
+    // Snapshot the bundled catalogue before restoring a customer's saved catalogue.
+    const bundledCatalogProducts = products.map(product => ({ ...product }));
 
     // القائمة الرسمية المعتمدة للمتجر: عند نشر إصدار كتالوج جديد تُستبدل
     // أي نسخة محلية قديمة مرة واحدة، ثم تستمر تعديلات لوحة الإدارة بالحفظ بشكل طبيعي.
-    const PRODUCT_CATALOG_VERSION = '2026-12-30-v2';
+    const PRODUCT_CATALOG_VERSION = '2026-12-31-v3';
     try {
         const savedCatalogVersion = localStorage.getItem('store_product_catalog_version');
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
-        if (savedCatalogVersion === PRODUCT_CATALOG_VERSION && Array.isArray(savedProducts) && savedProducts.length) {
+        if (Array.isArray(savedProducts) && savedProducts.length) {
+            // Preserve existing admin edits and custom products; append only the newly added SKU #082 once.
             products = savedProducts;
+            const newCatalogItems = bundledCatalogProducts.filter(item =>
+                Number(item.productCode) === 82 &&
+                !products.some(existing => Number(existing.productCode) === 82)
+            );
+            for (const item of newCatalogItems) {
+                const nextId = products.reduce((max, existing) => Math.max(max, Number(existing.id) || 0), 0) + 1;
+                products.push({ ...item, id: nextId });
+            }
         } else {
-            localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(products));
-            localStorage.setItem('store_product_catalog_version', PRODUCT_CATALOG_VERSION);
+            products = bundledCatalogProducts;
         }
+        localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(products));
+        localStorage.setItem('store_product_catalog_version', PRODUCT_CATALOG_VERSION);
     } catch (_) { }
     products = products.map(p => ({...p, points: Number.isFinite(Number(p.points)) ? Number(p.points) : 0}));
     const VAT_RATE = 0.15;
