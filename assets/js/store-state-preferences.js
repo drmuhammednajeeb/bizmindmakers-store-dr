@@ -859,7 +859,7 @@
             "price": 168,
             "arName": "فوريفر فريدوم (Forever Freedom)",
             "enName": "Forever Freedom",
-            "points": 0,
+            "points": 0.162,
             "category": "drinks",
             "keywords": [
                 "فريدوم",
@@ -1360,6 +1360,15 @@
                     ? { ...item, points: verifiedPoints }
                     : item);
             }
+        }
+
+        // Reconcile verified UAE CC for SKU #896 (Forever Freedom).
+        // Preserve all other saved product fields and admin edits.
+        const canonicalFreedom = bundledCatalogProducts.find(item => Number(item?.productCode) === 896);
+        if (canonicalFreedom && Number(canonicalFreedom.points) === 0.162) {
+            products = products.map(item => Number(item?.productCode) === 896
+                ? { ...item, points: 0.162 }
+                : item);
         }
 
         localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(products));
