@@ -967,7 +967,7 @@
             "price": 59,
             "arName": "فوريفر فيلدز أوف غرينز (Forever Fields of Greens)",
             "enName": "Forever Fields of Greens",
-            "points": 0,
+            "points": 0.054,
             "category": "supplements",
             "keywords": [
                 "أعشاب",
@@ -1320,7 +1320,7 @@
 
     // القائمة الرسمية المعتمدة للمتجر: عند نشر إصدار كتالوج جديد تُستبدل
     // أي نسخة محلية قديمة مرة واحدة، ثم تستمر تعديلات لوحة الإدارة بالحفظ بشكل طبيعي.
-    const PRODUCT_CATALOG_VERSION = '2026-12-31-v7';
+    const PRODUCT_CATALOG_VERSION = '2026-12-31-v8';
     try {
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
         if (Array.isArray(savedProducts) && savedProducts.length) {
@@ -1393,7 +1393,7 @@
 
         // Reconcile UAE price-list CC for exact SKU matches into saved browser catalogues.
         // Preserve all other saved product fields and admin edits.
-        for (const [productCode, verifiedPoints] of [[439, 0.090], [877, 0.113], [354, 0.068], [37, 0.081], [613, 0.327]]) {
+        for (const [productCode, verifiedPoints] of [[439, 0.090], [877, 0.113], [354, 0.068], [37, 0.081], [613, 0.327], [68, 0.054]]) {
             const canonicalProduct = bundledCatalogProducts.find(item => Number(item?.productCode) === productCode);
             if (canonicalProduct && Number(canonicalProduct.points) === verifiedPoints) {
                 products = products.map(item => Number(item?.productCode) === productCode
