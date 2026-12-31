@@ -1238,35 +1238,6 @@
                 "48": 71.48
             }
         },
-        {
-            "id": 54,
-            "img": "",
-            "name": "برينجراج زيت للعناية بالشعر (Forever Bhringraj Hair Oil)",
-            "image": "",
-            "price": 56.80,
-            "arName": "برينجراج زيت للعناية بالشعر",
-            "enName": "Forever Bhringraj Hair Oil",
-            "points": 0.05,
-            "category": "care",
-            "keywords": [
-                "برينجراج",
-                "زيت برينجراج",
-                "زيت الشعر",
-                "العناية بالشعر",
-                "bhringraj",
-                "hair oil",
-                "forever bhringraj"
-            ],
-            "description": "زيت عناية بالشعر بتركيبة من الزيوت والمستخلصات النباتية، صُمم لتغذية الشعر وتجديده وتقويته والمساعدة على تقليل تكسر الشعر. الحجم 100 مل.",
-            "productCode": 82,
-            "membershipPrices": {
-                "5": 53.96,
-                "30": 39.76,
-                "38": 35.22,
-                "43": 32.38,
-                "48": 29.54
-            }
-        },
     ];
 
     // Snapshot the bundled catalogue before restoring a customer's saved catalogue.
@@ -1274,26 +1245,13 @@
 
     // القائمة الرسمية المعتمدة للمتجر: عند نشر إصدار كتالوج جديد تُستبدل
     // أي نسخة محلية قديمة مرة واحدة، ثم تستمر تعديلات لوحة الإدارة بالحفظ بشكل طبيعي.
-    const PRODUCT_CATALOG_VERSION = '2026-12-31-v3';
+    const PRODUCT_CATALOG_VERSION = '2026-12-31-v4';
     try {
         const savedCatalogVersion = localStorage.getItem('store_product_catalog_version');
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
         if (Array.isArray(savedProducts) && savedProducts.length) {
-            // Preserve the saved catalogue, but always reconcile SKU #082 with its bundled canonical record.
-            products = savedProducts;
-            const canonicalHairOil = bundledCatalogProducts.find(item => Number(item.productCode) === 82);
-            if (canonicalHairOil) {
-                const existingIndex = products.findIndex(existing => Number(existing.productCode) === 82);
-                const existing = existingIndex >= 0 ? products[existingIndex] : null;
-                const existingId = Number(existing?.id);
-                const idIsUsable = Number.isSafeInteger(existingId) && existingId > 0 &&
-                    !products.some((item, index) => index !== existingIndex && Number(item.id) === existingId);
-                const nextId = idIsUsable ? existingId :
-                    products.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
-                const reconciledHairOil = { ...existing, ...canonicalHairOil, id: nextId };
-                if (existingIndex >= 0) products[existingIndex] = reconciledHairOil;
-                else products.push(reconciledHairOil);
-            }
+            // Remove the retired product from previously saved browser catalogues.
+            products = savedProducts.filter(item => Number(item?.productCode) !== 82);
         } else {
             products = bundledCatalogProducts;
         }
