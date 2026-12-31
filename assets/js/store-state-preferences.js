@@ -162,6 +162,8 @@
         {
             "id": 4,
             "productCode": "375",
+            "productCodeSource": "https://foreverliving.com/shop/usa/en-us/products/375-Vitolize-For-Women",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/vit_lize__for_women_pd_category_256_X_256_1611595566378.jpg",
             "price": 159,
             "arName": "فيتولايز للنساء (Vitolize Women)",
@@ -370,6 +372,8 @@
         {
             "id": 13,
             "productCode": "439",
+            "productCodeSource": "https://foreverliving.com/shop/are/en-us/products/439-FOREVER-DAILY",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_daily__pd_category_256_X_256_1611596663001.jpg",
             "price": 93,
             "arName": "فوريفر دايلي (Forever Daily)",
@@ -810,6 +814,8 @@
         {
             "id": 32,
             "productCode": "034",
+            "productCodeSource": "https://foreverliving.com/shop/sau/en-us/products/034-ALOE-BERRY-NECTAR",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_aloe_berry_nectar__pd_category_256_X_256_1724256695085.jpg",
             "price": 133,
             "arName": "ألو بيري نيكتار (Aloe Berry Nectar)",
@@ -828,6 +834,8 @@
         {
             "id": 33,
             "productCode": "877",
+            "productCodeSource": "https://foreverliving.com/shop/usa/en-us/products/877-FOREVER-ALOE-PEACHES-PET",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_aloe_peaches__pet__pd_category_256_X_256_1722888616079.jpg",
             "price": 133,
             "arName": "ألو بيتشز (Aloe Peaches)",
@@ -845,6 +853,8 @@
         {
             "id": 34,
             "productCode": "896",
+            "productCodeSource": "https://foreverliving.com/shop/are/en-us/products/896-FOREVER-FREEDOM",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_freedom___pd_category_256_X_256_1769623667369.jpg",
             "price": 168,
             "arName": "فوريفر فريدوم (Forever Freedom)",
@@ -861,6 +871,8 @@
         {
             "id": 35,
             "productCode": "504",
+            "productCodeSource": "https://foreverliving.com/shop/usa/en-us/products/504-Forever-ARGI",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_argi___pd_main_512_X_512_1697839336499.png",
             "price": 387,
             "arName": "أرجي بلس (ARGI+)",
@@ -878,6 +890,8 @@
         {
             "id": 36,
             "productCode": "610",
+            "productCodeSource": "https://foreverliving.com/shop/usa/en-us/products/610-Forever-Active-Pro-B",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_active_pro-b__pd_category_256_X_256_1611596588043.jpg",
             "price": 153,
             "arName": "فوريفر أكتيف برو-بي (Forever Active Pro-B)",
@@ -895,6 +909,8 @@
         {
             "id": 37,
             "productCode": "206",
+            "productCodeSource": "https://foreverliving.com/shop/usa/en-us/products/206-Forever-Calcium",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_calcium__pd_category_256_X_256_1699909892861.png",
             "price": 104,
             "arName": "فوريفر كالسيوم (Forever Calcium)",
@@ -910,6 +926,8 @@
         {
             "id": 38,
             "productCode": "215",
+            "productCodeSource": "https://foreverliving.com/shop/usa/en-us/products/215-Forever-Multi-Maca",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_multi-maca__pd_category_256_X_256_1611595808376.jpg",
             "price": 129,
             "arName": "فوريفر مالتي ماكا (Forever Multi-Maca)",
@@ -926,6 +944,8 @@
         {
             "id": 39,
             "productCode": "354",
+            "productCodeSource": "https://foreverliving.com/shop/are/en-us/products/354-KIDS",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_kids__pd_category_256_X_256_1668030591609.png",
             "price": 47,
             "arName": "فوريفر كيدز (Forever Kids)",
@@ -941,6 +961,8 @@
         {
             "id": 40,
             "productCode": "068",
+            "productCodeSource": "https://foreverliving.com/shop/usa/en-us/products/068-Forever-Fields-Of-Greens",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_fields_of_greens__pd_category_256_X_256_1611596372969.png",
             "price": 59,
             "arName": "فوريفر فيلدز أوف غرينز (Forever Fields of Greens)",
@@ -957,6 +979,8 @@
         {
             "id": 41,
             "productCode": "048",
+            "productCodeSource": "https://foreverliving.com/shop/usa/en-us/products/048-Forever-Absorbent-C",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_absorbent-c__pd_category_256_X_256_1611596732223.jpg",
             "price": 88,
             "arName": "فوريفر أبزوربنت سي (Absorbent-C)",
@@ -974,6 +998,8 @@
         {
             "id": 42,
             "productCode": "037",
+            "productCodeSource": "https://foreverliving.com/shop/usa/en-us/products/037-Forever-Nature-Min",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_nature-min__pd_category_256_X_256_1611595654282.jpg",
             "price": 88,
             "arName": "فوريفر نيتشر-مين (Forever Nature-Min)",
@@ -991,6 +1017,8 @@
         {
             "id": 43,
             "productCode": "836",
+            "productCodeSource": "https://foreverliving.com/shop/usa/en-us/products/836-FOREVER-ALOE-MANGO-PET",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_aloe_mango__pd_category_256_X_256_1724258010565.jpg",
             "price": 133,
             "arName": "ألو مانجو (Aloe Mango)",
@@ -1008,6 +1036,8 @@
         {
             "id": 44,
             "productCode": "613",
+            "productCodeSource": "https://foreverliving.com/shop/are/en-us/products/613-FOREVER-MARINE-COLLAGEN",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_marine_collagen__pd_main_512_X_512_1715790922795.png",
             "price": 386,
             "arName": "كولاجين فوريفر البحري (Forever Marine Collagen)",
@@ -1025,6 +1055,8 @@
         {
             "id": 45,
             "productCode": "551",
+            "productCodeSource": "https://foreverliving.com/shop/usa/en-us/products/551-FOREVER-MOVE",
+            "productCodeVerifiedAt": "2026-12-31",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_move__pd_category_256_X_256_1611596074370.jpg",
             "price": 236,
             "arName": "فوريفر موف (Forever Move)",
