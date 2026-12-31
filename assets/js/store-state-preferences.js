@@ -1338,6 +1338,19 @@
         } else {
             products = bundledCatalogProducts;
         }
+
+        // Reconcile verified CC for SKU #653 into previously saved browser catalogues.
+        // Preserve all other saved product fields and admin edits.
+        const canonicalSkinOil = bundledCatalogProducts.find(item => Number(item?.productCode) === 653);
+        if (canonicalSkinOil) {
+            const verifiedSkinOilPoints = Number(canonicalSkinOil.points);
+            if (Number.isFinite(verifiedSkinOilPoints) && verifiedSkinOilPoints > 0) {
+                products = products.map(item => Number(item?.productCode) === 653
+                    ? { ...item, points: verifiedSkinOilPoints }
+                    : item);
+            }
+        }
+
         localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(products));
         localStorage.setItem('store_product_catalog_version', PRODUCT_CATALOG_VERSION);
     } catch (_) { }
