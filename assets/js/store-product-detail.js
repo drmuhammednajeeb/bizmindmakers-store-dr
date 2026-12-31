@@ -83,7 +83,7 @@
             : '';
         host.innerHTML = '<div class="product-detail-layout"><div class="product-detail-media"><div class="product-detail-media-heading">' + (ar ? 'صورة المنتج' : 'PRODUCT IMAGE') + '</div>' + image + '<div class="product-detail-media-caption">' + (ar ? 'صورة المنتج المعروضة' : 'Product image') + '</div></div><div class="product-detail-info"><div class="product-detail-kicker"><span>' + (ar ? 'تفاصيل المنتج' : 'PRODUCT DETAILS') + '</span>' + productCodeMarkup + '</div><h1 class="product-detail-title">' + safeName + '</h1><div class="product-detail-meta-grid"><div class="product-detail-price-card"><span>' + (ar ? 'السعر الأساسي للشراء' : 'REGULAR PURCHASE PRICE') + '</span><strong>' + price.toFixed(2) + ' <small>' + (ar ? 'ر.س' : 'SAR') + '</small></strong></div><div class="product-detail-points-card"><span>' + (ar ? 'نقاط المنتج' : 'PRODUCT POINTS') + '</span><strong>' + (points > 0 ? '<bdi>' + points.toFixed(3) + '</bdi> <small>CC</small>' : (ar ? 'قيد التحقق' : 'Pending verification')) + '</strong></div></div><button type="button" class="btn-add-cart product-detail-buy">' + buyLabel + '</button><p class="membership-prices-note product-detail-purchase-note">' + note + '</p></div></div>' + membershipPanel;
         const buyButton = host.querySelector('.product-detail-buy');
-        if (buyButton) buyButton.addEventListener('click', () => addToCartDirect(name, price, bmSafeProductImageUrl(product.img)));
+        if (buyButton) buyButton.addEventListener('click', () => addToCartDirect(name, price, bmSafeProductImageUrl(product.img), Number(product.id)));
         const back = document.getElementById('productDetailBackBtn');
         if (back) back.textContent = ar ? '← العودة للتسوق' : '← Back to shopping';
     }
