@@ -1,0 +1,263 @@
+/* BizMindMakers Store 2027 — premium product detail layout */
+#productDetailPage {
+    width: min(100% - 32px, 1240px);
+    max-width: 1240px !important;
+    margin: 0 auto;
+    padding: 14px 0 42px;
+    color: var(--text-color, #252720);
+}
+#productDetailPage .cart-back-btn {
+    margin: 0 0 16px;
+}
+.product-detail-layout {
+    direction: rtl;
+    display: grid;
+    grid-template-columns: minmax(300px, .88fr) minmax(0, 1.12fr);
+    align-items: stretch;
+    gap: 18px;
+}
+.product-detail-media,
+.product-detail-info,
+.membership-prices-panel {
+    min-width: 0;
+    background: var(--bg-light, #fff);
+    border: 1px solid var(--border-color, #e8e4dc);
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(35, 31, 23, .055);
+}
+.product-detail-media {
+    min-height: 410px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(198, 177, 137, .13), transparent 58%),
+      var(--bg-light, #fff);
+}
+.product-detail-media-heading {
+    align-self: flex-start;
+    color: #9a825a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+.product-detail-image {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    height: 310px;
+    object-fit: contain;
+    object-position: center;
+    margin: auto;
+}
+.product-detail-media-caption {
+    color: var(--muted-text, #8b887f);
+    font-size: 11px;
+    font-weight: 600;
+}
+.product-detail-info {
+    padding: clamp(22px, 3.2vw, 38px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+}
+.product-detail-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #9a825a;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+.product-detail-code {
+    padding: 6px 10px;
+    border: 1px solid rgba(182, 154, 104, .35);
+    border-radius: 999px;
+    background: rgba(182, 154, 104, .08);
+    color: var(--text-color, #3e3a32);
+    font-size: 11px;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+.product-detail-title {
+    margin: 0;
+    color: var(--primary-color, #234b37);
+    font-size: clamp(25px, 3vw, 35px);
+    line-height: 1.45;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+.product-detail-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.product-detail-price-card,
+.product-detail-points-card {
+    min-width: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--border-color, #e8e4dc);
+    border-radius: 14px;
+    background: var(--bg-section, #f8f7f3);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.product-detail-price-card > span,
+.product-detail-points-card > span {
+    color: var(--muted-text, #817d73);
+    font-size: 11px;
+    font-weight: 800;
+}
+.product-detail-price-card > strong {
+    color: #927447;
+    font-size: clamp(22px, 2.5vw, 29px);
+    font-weight: 900;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.product-detail-points-card > strong {
+    color: var(--primary-color, #234b37);
+    font-size: clamp(20px, 2.3vw, 26px);
+    font-weight: 900;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.product-detail-price-card small,
+.product-detail-points-card small {
+    font-size: 12px;
+    font-weight: 800;
+}
+.product-detail-buy {
+    width: 100%;
+    min-height: 52px;
+    border-radius: 12px !important;
+    font-size: 15px;
+    letter-spacing: 0;
+}
+.product-detail-purchase-note {
+    margin: 0;
+    padding: 12px 14px;
+    border-inline-start: 3px solid #b69a68;
+    border-radius: 8px;
+    background: rgba(182, 154, 104, .08);
+    color: var(--muted-text, #77736a);
+    font-size: 12px;
+    line-height: 1.9;
+}
+.membership-prices-panel {
+    margin-top: 18px;
+    padding: clamp(18px, 2.8vw, 28px);
+}
+.membership-prices-title {
+    margin: 0 0 8px;
+    color: var(--primary-color, #234b37);
+    font-size: 21px;
+    font-weight: 900;
+}
+.membership-prices-panel > .membership-prices-note {
+    margin: 0 0 16px;
+    color: var(--muted-text, #817d73);
+    font-size: 13px;
+    line-height: 1.8;
+}
+.membership-prices-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-color, #e8e4dc);
+    border-radius: 12px;
+    font-size: 13px;
+}
+.membership-prices-table th,
+.membership-prices-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-color, #e8e4dc);
+    text-align: right;
+    vertical-align: middle;
+}
+.membership-prices-table th {
+    background: var(--bg-section, #f5f3ee);
+    color: var(--text-color, #38362f);
+    font-weight: 900;
+}
+.membership-prices-table tbody tr:last-child td { border-bottom: 0; }
+.membership-prices-table tbody tr:hover { background: rgba(182, 154, 104, .055); }
+.membership-discount-trigger,
+.membership-price-action {
+    border: 1px solid rgba(182, 154, 104, .32);
+    border-radius: 9px;
+    padding: 7px 12px;
+    background: rgba(182, 154, 104, .08);
+    color: #876a3e;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .18s ease, transform .18s ease;
+}
+.membership-discount-trigger:hover,
+.membership-price-action:hover {
+    background: rgba(182, 154, 104, .17);
+    transform: translateY(-1px);
+}
+.membership-price-action { white-space: nowrap; }
+.dark .product-detail-media,
+.dark .product-detail-info,
+.dark .membership-prices-panel {
+    background-color: #1b1e19;
+    border-color: #3b4037;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+}
+.dark .product-detail-media {
+    background:
+      radial-gradient(circle at 50% 45%, rgba(198, 177, 137, .10), transparent 58%),
+      #1b1e19;
+}
+.dark .product-detail-price-card,
+.dark .product-detail-points-card {
+    background: #242820;
+    border-color: #3b4037;
+}
+.dark .product-detail-code {
+    color: #e7dfcf;
+    background: rgba(182, 154, 104, .10);
+    border-color: rgba(182, 154, 104, .30);
+}
+.dark .product-detail-purchase-note {
+    color: #c5c2b9;
+    background: rgba(182, 154, 104, .09);
+}
+.dark .membership-prices-table th { background: #292e26; color: #eee9df; }
+.dark .membership-prices-table td { border-color: #3b4037; }
+.dark .membership-discount-trigger,
+.dark .membership-price-action {
+    color: #e3c997;
+    background: rgba(182, 154, 104, .10);
+    border-color: rgba(182, 154, 104, .28);
+}
+@media (max-width: 760px) {
+    #productDetailPage { width: min(100% - 22px, 620px); padding-top: 8px; }
+    .product-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .product-detail-media { min-height: 280px; padding: 16px; }
+    .product-detail-image { height: 230px; max-width: 280px; }
+    .product-detail-info { padding: 20px 17px; gap: 15px; }
+    .product-detail-title { font-size: 25px; }
+    .product-detail-meta-grid { gap: 8px; }
+    .product-detail-price-card,
+    .product-detail-points-card { padding: 13px 12px; }
+    .membership-prices-panel { margin-top: 12px; padding: 16px 12px; }
+    .membership-prices-table { min-width: 520px; }
+    .membership-prices-panel > div { overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .membership-discount-trigger,
+    .membership-price-action { transition: none; }
+}
