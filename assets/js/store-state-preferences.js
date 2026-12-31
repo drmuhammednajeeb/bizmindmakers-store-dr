@@ -1103,7 +1103,7 @@
             "price": 117.27,
             "arName": "لوجيك من فوريفر - غسول جل الألوة",
             "enName": "Logic by Forever™ Aloe Gel Cleanser",
-            "points": 0,
+            "points": 0.100,
             "category": "care",
             "keywords": [
                 "لوجيك",
@@ -1131,7 +1131,7 @@
             "price": 124.06,
             "arName": "لوجيك من فوريفر - جل مرطب مهدئ",
             "enName": "Logic by Forever™ Soothing Gel Moisturizer",
-            "points": 0,
+            "points": 0.106,
             "category": "care",
             "keywords": [
                 "لوجيك",
@@ -1159,7 +1159,7 @@
             "price": 112.64,
             "arName": "لوجيك من فوريفر - جوهر الألوة المتوازن",
             "enName": "Logic by Forever™ Balancing Aloe Essence",
-            "points": 0,
+            "points": 0.096,
             "category": "care",
             "keywords": [
                 "لوجيك",
@@ -1187,7 +1187,7 @@
             "price": 100.15,
             "arName": "صابون ألو السائل",
             "enName": "Aloe Liquid Soap",
-            "points": 0,
+            "points": 0.088,
             "category": "care",
             "keywords": [
                 "صابون",
@@ -1214,7 +1214,7 @@
             "price": 110.2,
             "arName": "بلسم ألو جوجوبا",
             "enName": "Aloe-Jojoba Conditioner",
-            "points": 0,
+            "points": 0.097,
             "category": "care",
             "keywords": [
                 "بلسم",
@@ -1240,7 +1240,7 @@
             "price": 86.35,
             "arName": "عسل نحل فوريفر",
             "enName": "Forever Bee Honey",
-            "points": 0,
+            "points": 0.075,
             "category": "supplements",
             "keywords": [
                 "عسل",
@@ -1320,7 +1320,7 @@
 
     // القائمة الرسمية المعتمدة للمتجر: عند نشر إصدار كتالوج جديد تُستبدل
     // أي نسخة محلية قديمة مرة واحدة، ثم تستمر تعديلات لوحة الإدارة بالحفظ بشكل طبيعي.
-    const PRODUCT_CATALOG_VERSION = '2026-12-31-v5';
+    const PRODUCT_CATALOG_VERSION = '2026-12-31-v6';
     try {
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
         if (Array.isArray(savedProducts) && savedProducts.length) {
@@ -1378,6 +1378,17 @@
             products = products.map(item => Number(item?.productCode) === 206
                 ? { ...item, points: 0.109 }
                 : item);
+        }
+
+        // Reconcile six confirmed product CC values into saved browser catalogues.
+        // Preserve all other saved product fields and admin edits.
+        for (const [productCode, verifiedPoints] of [[667, 0.100], [669, 0.106], [668, 0.096], [633, 0.088], [641, 0.097], [207, 0.075]]) {
+            const canonicalProduct = bundledCatalogProducts.find(item => Number(item?.productCode) === productCode);
+            if (canonicalProduct && Number(canonicalProduct.points) === verifiedPoints) {
+                products = products.map(item => Number(item?.productCode) === productCode
+                    ? { ...item, points: verifiedPoints }
+                    : item);
+            }
         }
 
         localStorage.setItem('store_custom_products_v2_2025', JSON.stringify(products));
