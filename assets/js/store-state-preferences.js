@@ -1267,7 +1267,7 @@
             "price": 137.47,
             "arName": "زيت تجديد الجلد",
             "enName": "Replenishing Skin Oil",
-            "points": 0,
+            "points": 0.121,
             "category": "care",
             "keywords": [
                 "زيت",
