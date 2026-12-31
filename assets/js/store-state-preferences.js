@@ -161,6 +161,7 @@
         },
         {
             "id": 4,
+            "productCode": "375",
             "img": "https://cdn.foreverliving.com/content/products/images/vit_lize__for_women_pd_category_256_X_256_1611595566378.jpg",
             "price": 159,
             "arName": "فيتولايز للنساء (Vitolize Women)",
@@ -368,6 +369,7 @@
         },
         {
             "id": 13,
+            "productCode": "439",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_daily__pd_category_256_X_256_1611596663001.jpg",
             "price": 93,
             "arName": "فوريفر دايلي (Forever Daily)",
@@ -807,6 +809,7 @@
         },
         {
             "id": 32,
+            "productCode": "034",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_aloe_berry_nectar__pd_category_256_X_256_1724256695085.jpg",
             "price": 133,
             "arName": "ألو بيري نيكتار (Aloe Berry Nectar)",
@@ -824,6 +827,7 @@
         },
         {
             "id": 33,
+            "productCode": "877",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_aloe_peaches__pet__pd_category_256_X_256_1722888616079.jpg",
             "price": 133,
             "arName": "ألو بيتشز (Aloe Peaches)",
@@ -840,6 +844,7 @@
         },
         {
             "id": 34,
+            "productCode": "896",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_freedom___pd_category_256_X_256_1769623667369.jpg",
             "price": 168,
             "arName": "فوريفر فريدوم (Forever Freedom)",
@@ -855,6 +860,7 @@
         },
         {
             "id": 35,
+            "productCode": "504",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_argi___pd_main_512_X_512_1697839336499.png",
             "price": 387,
             "arName": "أرجي بلس (ARGI+)",
@@ -871,6 +877,7 @@
         },
         {
             "id": 36,
+            "productCode": "610",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_active_pro-b__pd_category_256_X_256_1611596588043.jpg",
             "price": 153,
             "arName": "فوريفر أكتيف برو-بي (Forever Active Pro-B)",
@@ -887,6 +894,7 @@
         },
         {
             "id": 37,
+            "productCode": "206",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_calcium__pd_category_256_X_256_1699909892861.png",
             "price": 104,
             "arName": "فوريفر كالسيوم (Forever Calcium)",
@@ -901,6 +909,7 @@
         },
         {
             "id": 38,
+            "productCode": "215",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_multi-maca__pd_category_256_X_256_1611595808376.jpg",
             "price": 129,
             "arName": "فوريفر مالتي ماكا (Forever Multi-Maca)",
@@ -916,6 +925,7 @@
         },
         {
             "id": 39,
+            "productCode": "354",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_kids__pd_category_256_X_256_1668030591609.png",
             "price": 47,
             "arName": "فوريفر كيدز (Forever Kids)",
@@ -930,6 +940,7 @@
         },
         {
             "id": 40,
+            "productCode": "068",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_fields_of_greens__pd_category_256_X_256_1611596372969.png",
             "price": 59,
             "arName": "فوريفر فيلدز أوف غرينز (Forever Fields of Greens)",
@@ -945,6 +956,7 @@
         },
         {
             "id": 41,
+            "productCode": "048",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_absorbent-c__pd_category_256_X_256_1611596732223.jpg",
             "price": 88,
             "arName": "فوريفر أبزوربنت سي (Absorbent-C)",
@@ -961,6 +973,7 @@
         },
         {
             "id": 42,
+            "productCode": "037",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_nature-min__pd_category_256_X_256_1611595654282.jpg",
             "price": 88,
             "arName": "فوريفر نيتشر-مين (Forever Nature-Min)",
@@ -977,6 +990,7 @@
         },
         {
             "id": 43,
+            "productCode": "836",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_aloe_mango__pd_category_256_X_256_1724258010565.jpg",
             "price": 133,
             "arName": "ألو مانجو (Aloe Mango)",
@@ -993,6 +1007,7 @@
         },
         {
             "id": 44,
+            "productCode": "613",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_marine_collagen__pd_main_512_X_512_1715790922795.png",
             "price": 386,
             "arName": "كولاجين فوريفر البحري (Forever Marine Collagen)",
@@ -1009,6 +1024,7 @@
         },
         {
             "id": 45,
+            "productCode": "551",
             "img": "https://cdn.foreverliving.com/content/products/images/forever_move__pd_category_256_X_256_1611596074370.jpg",
             "price": 236,
             "arName": "فوريفر موف (Forever Move)",
