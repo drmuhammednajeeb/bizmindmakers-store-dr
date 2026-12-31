@@ -188,6 +188,10 @@
             ? getProductInCart(productName, id)
             : cart.find(item => item.name === productName);
         if (existingItem) {
+            if (!Number.isSafeInteger(Number(existingItem.qty)) || Number(existingItem.qty) >= 99) {
+                showToast(currentLang === 'ar' ? 'الحد الأعلى لكل منتج هو 99 قطعة.' : 'Maximum quantity per product is 99.');
+                return;
+            }
             existingItem.qty += 1;
             if (Number.isSafeInteger(id) && id > 0) existingItem.product_id = id;
         } else {
@@ -202,6 +206,8 @@
     }
 
     function updateItemQty(productName, price, img, newQty, productId = null) {
+        if (!Number.isSafeInteger(Number(newQty)) || Number(newQty) < 0 || Number(newQty) > 99) return;
+        newQty = Number(newQty);
         const matchedProduct = Array.isArray(products) ? products.find(p => String(p.arName || p.name || '') === String(productName) || String(p.enName || '') === String(productName)) : null;
         const id = Number(productId ?? matchedProduct?.id);
         const index = Number.isSafeInteger(id) && id > 0
