@@ -1313,6 +1313,45 @@
                 "48": 29.54
             }
         },
+        {
+            "id": 55,
+            "productCode": 673,
+            "img": "https://cdn.foreverliving.com/content/products/images/logic_by_forever__aloe_gel_cleanser__pd_main_512_X_512_1745955749763.jpg",
+            "image": "https://cdn.foreverliving.com/content/products/images/logic_by_forever__aloe_gel_cleanser__pd_main_512_X_512_1745955749763.jpg",
+            "name": "نظام العناية بالبشرة لوجيك من فوريفر (Logic by Forever™ Skin Care System)",
+            "arName": "نظام العناية بالبشرة لوجيك من فوريفر",
+            "enName": "Logic by Forever™ Skin Care System",
+            "price": 336.98,
+            "points": 0.275,
+            "category": "care",
+            "keywords": [
+                "لوجيك",
+                "مجموعة لوجيك",
+                "نظام العناية بالبشرة",
+                "العناية بالبشرة",
+                "logic",
+                "logic skin care system",
+                "skin care system"
+            ],
+            "description": "مجموعة لوجيك من فوريفر المكوّنة من ثلاثة منتجات: غسول جل الألوة، جل مرطب مهدئ، وجوهر الألوة المتوازن.",
+            "galleryImages": [
+                {
+                    "src": "https://cdn.foreverliving.com/content/products/images/logic_by_forever__aloe_gel_cleanser__pd_main_512_X_512_1745955749763.jpg",
+                    "ar": "غسول جل الألوة",
+                    "en": "Aloe Gel Cleanser"
+                },
+                {
+                    "src": "https://cdn.foreverliving.com/content/products/images/logic_soothing_gel_moisturizer___pd_main_512_X_512_1745915176525.png",
+                    "ar": "جل مرطب مهدئ",
+                    "en": "Soothing Gel Moisturizer"
+                },
+                {
+                    "src": "https://cdn.foreverliving.com/content/products/images/LOGIC_BALANCING_ALOE_ESSENCE_pd_main_512_X_512_1770363049867.jpg",
+                    "ar": "جوهر الألوة المتوازن",
+                    "en": "Balancing Aloe Essence"
+                }
+            ]
+        },
     ];
 
     // Snapshot the bundled catalogue before restoring a customer's saved catalogue.
