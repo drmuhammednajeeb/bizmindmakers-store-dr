@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="430" viewBox="0 0 1376 430">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8f5e9"/><stop offset=".55" stop-color="#fffdf7"/><stop offset="1" stop-color="#e5eddc"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#174b2c"/><stop offset="1" stop-color="#397b42"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#dce9dc" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#b9d0be" stop-opacity=".55"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<rect width="1376" height="430" fill="url(#bg)"/>
+<circle cx="1120" cy="40" r="240" fill="#dbe7c9" opacity=".32"/>
+<path d="M0 360 C180 320 310 390 480 360 S760 330 920 370 S1190 340 1376 360 V430 H0Z" fill="#e6eddd"/>
+<path d="M0 402 C260 370 450 420 690 395 S1110 380 1376 400 V430 H0Z" fill="#174b2c"/>
+<!-- product platform -->
+<ellipse cx="440" cy="376" rx="390" ry="26" fill="#52634d" opacity=".18" filter="url(#shadow)"/>
+<rect x="80" y="350" width="735" height="30" rx="10" fill="#e8e4d8"/>
+<path d="M80 350 H815 L795 365 H100Z" fill="#fffdf8"/>
+<!-- official product images -->
+<image href="https://cdn.foreverliving.com/content/products/images/logic_by_forever__aloe_gel_cleanser__pd_main_512_X_512_1745955749763.jpg" x="230" y="48" width="185" height="300" preserveAspectRatio="xMidYMid meet"/>
+<image href="https://cdn.foreverliving.com/content/products/images/logic_soothing_gel_moisturizer___pd_main_512_X_512_1745915176525.png" x="415" y="75" width="170" height="273" preserveAspectRatio="xMidYMid meet"/>
+<image href="https://cdn.foreverliving.com/content/products/images/LOGIC_BALANCING_ALOE_ESSENCE_pd_main_512_X_512_1770363049867.jpg" x="585" y="62" width="180" height="286" preserveAspectRatio="xMidYMid meet"/>
+<!-- vase -->
+<path d="M116 265 C126 244 143 238 150 211 L160 174 L210 174 L220 211 C227 238 244 244 254 265 L240 344 Q185 365 130 344Z" fill="url(#glass)" stroke="#9cb6a0" stroke-width="3"/>
+<path d="M158 174 Q185 185 212 174" fill="none" stroke="#8eaa92" stroke-width="4"/>
+<path d="M185 178 C178 132 150 102 131 76 M186 178 C194 130 217 101 235 72 M185 178 C184 118 183 82 184 45" fill="none" stroke="#477c48" stroke-width="4"/>
+<g fill="#fff" stroke="#e5dfce" stroke-width="1.5">
+ <ellipse cx="130" cy="74" rx="13" ry="27" transform="rotate(-35 130 74)"/><ellipse cx="151" cy="58" rx="13" ry="27" transform="rotate(-10 151 58)"/><ellipse cx="172" cy="74" rx="13" ry="27" transform="rotate(35 172 74)"/><ellipse cx="151" cy="87" rx="13" ry="27" transform="rotate(90 151 87)"/>
+ <ellipse cx="235" cy="70" rx="12" ry="25" transform="rotate(-35 235 70)"/><ellipse cx="255" cy="56" rx="12" ry="25" transform="rotate(-8 255 56)"/><ellipse cx="274" cy="72" rx="12" ry="25" transform="rotate(35 274 72)"/><ellipse cx="255" cy="86" rx="12" ry="25" transform="rotate(90 255 86)"/>
+ <ellipse cx="184" cy="43" rx="11" ry="23" transform="rotate(-35 184 43)"/><ellipse cx="202" cy="31" rx="11" ry="23" transform="rotate(-8 202 31)"/><ellipse cx="219" cy="45" rx="11" ry="23" transform="rotate(35 219 45)"/>
+</g>
+<g fill="#d9b75d"><circle cx="151" cy="74" r="7"/><circle cx="255" cy="72" r="7"/><circle cx="202" cy="42" r="6"/></g>
+<path d="M0 0 H1376" stroke="#c9b477" stroke-width="5"/>
+<!-- copy -->
+<g font-family="Tahoma, Arial, sans-serif" text-anchor="end">
+ <text x="1320" y="65" font-size="24" letter-spacing="5" fill="#a48238" font-weight="700">FOREVER</text>
+ <rect x="865" y="95" width="450" height="62" rx="16" fill="url(#green)"/>
+ <text x="1290" y="137" font-size="37" font-weight="700" fill="#fff">مجموعة LOGIC الجديدة</text>
+ <text x="1315" y="218" font-size="48" font-weight="700" fill="#174b2c">لوجيك من فوريفر</text>
+ <text x="1315" y="270" font-size="27" font-weight="600" fill="#526b42">ثلاث خطوات متكاملة لروتين العناية بالبشرة</text>
+ <text x="1315" y="320" font-size="19" fill="#6a775d">غسول جل الألوة  •  جل مرطب مهدئ  •  جوهر الألوة المتوازن</text>
+</g>
+<rect x="900" y="365" width="400" height="43" rx="21" fill="#d7b45c"/>
+<text x="1100" y="394" font-family="Tahoma, Arial, sans-serif" font-size="20" font-weight="700" fill="#173d26" text-anchor="middle">اكتشف المجموعة الآن</text>
+</svg>
