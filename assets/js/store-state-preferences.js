@@ -1097,9 +1097,9 @@
         },
         {
             "id": 47,
-            "img": "https://bizmindmakers-store-dr.vercel.app/assets/images/logic-skin-care-system-composite.svg",
+            "img": "https://cdn.foreverliving.com/content/products/images/logic_by_forever__skin_care_system_pd_main_512_X_512_1764071942745.jpg",
             "name": "لوجيك من فوريفر - غسول جل الألوة (Logic by Forever Aloe Gel Cleanser)",
-            "image": "https://bizmindmakers-store-dr.vercel.app/assets/images/logic-skin-care-system-composite.svg",
+            "image": "https://cdn.foreverliving.com/content/products/images/logic_by_forever__skin_care_system_pd_main_512_X_512_1764071942745.jpg",
             "price": 117.27,
             "arName": "لوجيك من فوريفر - غسول جل الألوة",
             "enName": "Logic by Forever™ Aloe Gel Cleanser",
@@ -1359,7 +1359,7 @@
 
     // القائمة الرسمية المعتمدة للمتجر: عند نشر إصدار كتالوج جديد تُستبدل
     // أي نسخة محلية قديمة مرة واحدة، ثم تستمر تعديلات لوحة الإدارة بالحفظ بشكل طبيعي.
-    const PRODUCT_CATALOG_VERSION = '2027-01-01-v11';
+    const PRODUCT_CATALOG_VERSION = '2027-01-01-v12';
     try {
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
         if (Array.isArray(savedProducts) && savedProducts.length) {
