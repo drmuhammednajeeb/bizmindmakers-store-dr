@@ -1359,7 +1359,7 @@
 
     // القائمة الرسمية المعتمدة للمتجر: عند نشر إصدار كتالوج جديد تُستبدل
     // أي نسخة محلية قديمة مرة واحدة، ثم تستمر تعديلات لوحة الإدارة بالحفظ بشكل طبيعي.
-    const PRODUCT_CATALOG_VERSION = '2026-12-31-v9';
+    const PRODUCT_CATALOG_VERSION = '2027-01-01-v10';
     try {
         const savedProducts = JSON.parse(localStorage.getItem('store_custom_products_v2_2025') || 'null');
         if (Array.isArray(savedProducts) && savedProducts.length) {
@@ -1438,6 +1438,27 @@
                 products = products.map(item => Number(item?.productCode) === productCode
                     ? { ...item, points: verifiedPoints }
                     : item);
+            }
+        }
+
+        // Reconcile the new Logic Skin Care System (SKU #673) into previously saved browser catalogues.
+        // This is essential because returning visitors restore their saved product list instead of the bundled array.
+        const canonicalLogicSystem = bundledCatalogProducts.find(item => Number(item?.productCode) === 673);
+        if (canonicalLogicSystem) {
+            const existingLogicIndex = products.findIndex(item => Number(item?.productCode) === 673);
+            if (existingLogicIndex >= 0) {
+                products[existingLogicIndex] = {
+                    ...products[existingLogicIndex],
+                    ...canonicalLogicSystem,
+                    id: products[existingLogicIndex].id
+                };
+            } else {
+                const preferredId = Number(canonicalLogicSystem.id);
+                const idAvailable = Number.isSafeInteger(preferredId) && preferredId > 0 &&
+                    !products.some(item => Number(item?.id) === preferredId);
+                const nextId = idAvailable ? preferredId :
+                    products.reduce((max, item) => Math.max(max, Number(item?.id) || 0), 0) + 1;
+                products.push({ ...canonicalLogicSystem, id: nextId });
             }
         }
 
