@@ -631,9 +631,10 @@
         /* زر الطلب أسفل السلايدر: ذهبي افتراضياً وأسود أثناء التفاعل */
         .slider-order-btn {
             position: absolute;
-            right: 50%;
+            left: 16px;
+            right: auto;
             bottom: 12px;
-            transform: translateX(50%);
+            transform: none;
             z-index: 12;
             min-width: 112px;
             padding: 8px 20px;
@@ -658,7 +659,7 @@
         }
 
         .slider-order-btn:hover {
-            transform: translateX(50%) translateY(-2px);
+            transform: translateY(-2px);
         }
 
         .slider-order-btn:focus-visible {
@@ -675,6 +676,7 @@
 
         @media (max-width: 640px) {
             .slider-order-btn {
+                left: 12px;
                 bottom: 10px;
                 min-width: 100px;
                 padding: 7px 16px;
