@@ -84,6 +84,19 @@
         .forever-about-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#d8bd75;color:#183f27;font-size:16px}
         @media(max-width:760px){.featured-essentials{padding:0 12px;margin:20px auto 26px}.featured-essentials-inner{grid-template-columns:1fr;gap:17px;padding:23px 17px}.featured-essentials-copy{text-align:center}.featured-essentials-copy p{margin-left:auto;margin-right:auto}.featured-essentials-products{gap:8px}.featured-essential-item{padding:9px 5px}.featured-product-image{height:100px}.featured-product-image img{max-height:96px}.featured-product-name{font-size:12px}.featured-essentials-watermark{font-size:22px;left:12px}.forever-about-float{top:auto;bottom:112px;padding:10px 11px 10px 9px;font-size:11px}.forever-about-icon{width:22px;height:22px}}
         @media(max-width:390px){.featured-essentials-products{gap:6px}.featured-product-image{height:82px}.featured-product-image img{max-height:80px}.featured-product-name{font-size:11px}}
+
+        .logic-promo-slide{background:#f8f5e9}
+        .logic-collection-banner{width:100%;height:100%;min-height:250px;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:18px;overflow:hidden;padding:18px 4.5%;box-sizing:border-box;background:radial-gradient(circle at 18% 15%,rgba(219,231,201,.7),transparent 34%),linear-gradient(115deg,#f8f5e9 0%,#fffdf7 54%,#e5eddc 100%);border-top:4px solid #c9b477;cursor:pointer}
+        .logic-banner-products{height:100%;min-height:220px;display:flex;align-items:center;justify-content:center;gap:10px;position:relative}
+        .logic-banner-products img{display:block;width:31%;height:220px;max-height:90%;object-fit:contain;mix-blend-mode:multiply}
+        .logic-banner-copy{display:flex;flex-direction:column;align-items:flex-end;text-align:right;color:#174b2c;padding:8px 0}
+        .logic-banner-brand{color:#a48238;font-size:13px;font-weight:800;letter-spacing:5px;margin-bottom:10px}
+        .logic-banner-copy>strong{padding:9px 20px;border-radius:13px;background:linear-gradient(135deg,#174b2c,#397b42);color:#fff;font-size:clamp(19px,2.4vw,31px)}
+        .logic-banner-copy h2{font-size:clamp(25px,3.1vw,42px);font-weight:800;margin:15px 0 5px}
+        .logic-banner-copy p{font-size:clamp(13px,1.7vw,21px);font-weight:600;color:#526b42;margin:0 0 8px}
+        .logic-banner-copy small{font-size:clamp(10px,1.2vw,15px);color:#6a775d}
+        .logic-banner-cta{margin-top:18px;padding:9px 24px;border-radius:999px;background:#d7b45c;color:#173d26;font-size:15px;font-weight:800}
+        @media(max-width:760px){.logic-collection-banner{grid-template-columns:1fr;gap:5px;padding:12px 4%;min-height:0}.logic-banner-products{min-height:145px;max-height:155px;gap:6px}.logic-banner-products img{height:145px;width:31%}.logic-banner-copy{align-items:center;text-align:center;padding:4px 0 10px}.logic-banner-brand{font-size:10px;margin-bottom:5px}.logic-banner-copy>strong{font-size:19px;padding:7px 16px}.logic-banner-copy h2{font-size:25px;margin:8px 0 2px}.logic-banner-copy p{font-size:13px}.logic-banner-copy small{font-size:10px}.logic-banner-cta{font-size:12px;margin-top:10px;padding:7px 18px}}
     </style>
 
 </head>
@@ -210,7 +223,21 @@
 
         <!-- بانر موحد لمجموعة LOGIC الجديدة -->
         <div class="new-slide logic-promo-slide" data-product-id="47">
-            <img src="logic-collection-banner.svg" alt="مجموعة LOGIC الجديدة من فوريفر: غسول جل الألوة والجل المرطب المهدئ وجوهر الألوة المتوازن" loading="eager" onclick="showMainShopProducts()">
+            <div class="logic-collection-banner" role="img" aria-label="مجموعة LOGIC الجديدة من فوريفر">
+                <div class="logic-banner-products" aria-hidden="true">
+                    <img src="https://cdn.foreverliving.com/content/products/images/logic_by_forever__aloe_gel_cleanser__pd_main_512_X_512_1745955749763.jpg" alt="" loading="eager" referrerpolicy="no-referrer">
+                    <img src="https://cdn.foreverliving.com/content/products/images/logic_soothing_gel_moisturizer___pd_main_512_X_512_1745915176525.png" alt="" loading="eager" referrerpolicy="no-referrer">
+                    <img src="https://cdn.foreverliving.com/content/products/images/LOGIC_BALANCING_ALOE_ESSENCE_pd_main_512_X_512_1770363049867.jpg" alt="" loading="eager" referrerpolicy="no-referrer">
+                </div>
+                <div class="logic-banner-copy" onclick="showMainShopProducts()">
+                    <span class="logic-banner-brand">FOREVER</span>
+                    <strong>مجموعة LOGIC الجديدة</strong>
+                    <h2>لوجيك من فوريفر</h2>
+                    <p>ثلاث خطوات متكاملة لروتين العناية بالبشرة</p>
+                    <small>غسول جل الألوة &nbsp;•&nbsp; جل مرطب مهدئ &nbsp;•&nbsp; جوهر الألوة المتوازن</small>
+                    <span class="logic-banner-cta">اكتشف المجموعة الآن</span>
+                </div>
+            </div>
         </div>
 
         <button type="button" id="sliderOrderBtn" class="slider-order-btn"
