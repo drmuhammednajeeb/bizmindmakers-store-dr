@@ -62,6 +62,30 @@
 
 <link rel="stylesheet" href="assets/css/store-enhancements-2027.css">
 <link rel="stylesheet" href="assets/css/checkout-experience-2027.css?v=20261231-v1">
+    
+    <style id="featured-forever-sections">
+        .featured-essentials{margin:28px auto 34px;padding:0 18px;max-width:1440px}
+        .featured-essentials-inner{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.6fr);align-items:center;gap:26px;min-height:250px;padding:28px 34px;border:1px solid #dfe7d9;border-radius:24px;background:radial-gradient(circle at 15% 20%,rgba(213,228,198,.72),transparent 32%),linear-gradient(115deg,#f7f5e9 0%,#fff 52%,#e8efe2 100%);box-shadow:0 14px 36px rgba(36,67,39,.09)}
+        .featured-essentials-copy{position:relative;z-index:1}
+        .featured-eyebrow{display:inline-block;margin-bottom:10px;color:#a17d36;font-size:12px;font-weight:800;letter-spacing:1.5px}
+        .featured-essentials-copy h2{margin:0 0 9px;color:#174b2c;font-size:clamp(27px,3vw,39px);font-weight:800}
+        .featured-essentials-copy p{max-width:420px;margin:0 0 18px;color:#596a55;font-size:15px;line-height:1.9}
+        .featured-essentials-cta{display:inline-flex;align-items:center;justify-content:center;padding:11px 23px;border-radius:999px;background:#1d5633;color:#fff;text-decoration:none;font-weight:800;box-shadow:0 5px 14px rgba(29,86,51,.2);transition:transform .2s,background .2s}
+        .featured-essentials-cta:hover{transform:translateY(-2px);background:#123e25}
+        .featured-essentials-products{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+        .featured-essential-item{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:13px 10px 12px;border:1px solid rgba(206,220,199,.9);border-radius:18px;background:rgba(255,255,255,.78);cursor:pointer;transition:transform .2s,box-shadow .2s}
+        .featured-essential-item:hover{transform:translateY(-5px);box-shadow:0 10px 24px rgba(31,74,43,.12)}
+        .featured-product-image{width:100%;height:132px;display:flex;align-items:center;justify-content:center}
+        .featured-product-image img{max-width:100%;max-height:128px;object-fit:contain}
+        .featured-product-name{color:#244b30;font-size:14px;font-weight:800;text-align:center}
+        .featured-essentials-watermark{position:absolute;left:25px;bottom:8px;color:rgba(31,79,43,.055);font-size:35px;font-weight:900;letter-spacing:5px;pointer-events:none}
+        .forever-about-float{position:fixed;z-index:90;left:0;top:42%;display:flex;align-items:center;gap:9px;padding:13px 15px 13px 12px;border:1px solid rgba(255,255,255,.65);border-left:0;border-radius:0 14px 14px 0;background:linear-gradient(145deg,#1d5633,#123e25);color:#fff;text-decoration:none;font-size:13px;font-weight:800;box-shadow:0 7px 22px rgba(14,55,29,.24);transition:padding .2s,transform .2s}
+        .forever-about-float:hover{padding-left:19px;transform:translateX(3px)}
+        .forever-about-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#d8bd75;color:#183f27;font-size:16px}
+        @media(max-width:760px){.featured-essentials{padding:0 12px;margin:20px auto 26px}.featured-essentials-inner{grid-template-columns:1fr;gap:17px;padding:23px 17px}.featured-essentials-copy{text-align:center}.featured-essentials-copy p{margin-left:auto;margin-right:auto}.featured-essentials-products{gap:8px}.featured-essential-item{padding:9px 5px}.featured-product-image{height:100px}.featured-product-image img{max-height:96px}.featured-product-name{font-size:12px}.featured-essentials-watermark{font-size:22px;left:12px}.forever-about-float{top:auto;bottom:112px;padding:10px 11px 10px 9px;font-size:11px}.forever-about-icon{width:22px;height:22px}}
+        @media(max-width:390px){.featured-essentials-products{gap:6px}.featured-product-image{height:82px}.featured-product-image img{max-height:80px}.featured-product-name{font-size:11px}}
+    </style>
+
 </head>
 
 <body>
@@ -200,6 +224,33 @@
             <span class="new-dot" onclick="setNewSlide(2)"></span>
             <span class="new-dot" onclick="setNewSlide(3)"></span>
         </div>
+    </div>
+</section>
+
+<!-- بانر الباقات المميزة: المنتجات الأساسية -->
+<section class="featured-essentials" id="featured-essentials" aria-label="الباقات المميزة">
+    <div class="featured-essentials-inner">
+        <div class="featured-essentials-copy">
+            <span class="featured-eyebrow" data-store-ar="اختيارات أساسية من فوريفر" data-store-en="FOREVER ESSENTIAL PICKS">اختيارات أساسية من فوريفر</span>
+            <h2 data-store-ar="الباقات المميزة" data-store-en="Featured Essentials">الباقات المميزة</h2>
+            <p data-store-ar="ابدأ باختيارات يومية تجمع العناية الشخصية والانتعاش ضمن مجموعة فوريفر." data-store-en="Explore everyday essentials for personal care and freshness from Forever.">ابدأ باختيارات يومية تجمع العناية الشخصية والانتعاش ضمن مجموعة فوريفر.</p>
+            <a href="#featured-products" class="featured-essentials-cta" onclick="showMainShopProducts()" data-store-ar="اكتشف المنتجات" data-store-en="Explore Products">اكتشف المنتجات</a>
+        </div>
+        <div class="featured-essentials-products" id="featured-products">
+            <button type="button" class="featured-essential-item" onclick="goToProductDetail(17)" aria-label="عرض معجون الأسنان فوريفر برايت">
+                <span class="featured-product-image"><img src="3.jpg" alt="Forever Bright Toothgel" loading="lazy"></span>
+                <span class="featured-product-name" data-store-ar="معجون الأسنان" data-store-en="Toothgel">معجون الأسنان</span>
+            </button>
+            <button type="button" class="featured-essential-item" onclick="goToProductDetail(31)" aria-label="عرض عصير جل الصبار فوريفر">
+                <span class="featured-product-image"><img src="1.jpg" alt="Forever Aloe Vera Gel" loading="lazy"></span>
+                <span class="featured-product-name" data-store-ar="عصير جل الصبار" data-store-en="Aloe Vera Gel">عصير جل الصبار</span>
+            </button>
+            <button type="button" class="featured-essential-item" onclick="goToProductDetail(25)" aria-label="عرض مزيل العرق فوريفر">
+                <span class="featured-product-image"><img src="2.jpg" alt="Forever Ever-Shield Deodorant" loading="lazy"></span>
+                <span class="featured-product-name" data-store-ar="مزيل العرق" data-store-en="Deodorant">مزيل العرق</span>
+            </button>
+        </div>
+        <span class="featured-essentials-watermark">FOREVER LIVING</span>
     </div>
 </section>
 
@@ -607,6 +658,12 @@
 <div id="toastNotification" class="toast-notification">
     <span>✨</span> <span id="toastText">تمت إضافة المنتج إلى السلة بنجاح!</span>
 </div>
+
+<!-- رابط تعريفي جانبي إلى موقع فوريفر الرسمي -->
+<a class="forever-about-float" href="https://foreverliving.com/sau/ar-ae/our-way" target="_blank" rel="noopener noreferrer" aria-label="تعرف على شركة فوريفر ليفينج" title="تعرف على شركة فوريفر ليفينج">
+    <span class="forever-about-icon" aria-hidden="true">✦</span>
+    <span data-store-ar="عن شركة فوريفر" data-store-en="About Forever">عن شركة فوريفر</span>
+</a>
 
 <!-- زر الواتساب العائم -->
 <a id="whatsappFloatLink" href="https://wa.me/966546723820?text=السلام%20عليكم،%20أرغب%20بالاستفسار%20عن%20منتجات%20فوريفر" target="_blank"
