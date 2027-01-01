@@ -55,9 +55,21 @@
         const price = Number.isFinite(priceValue) && priceValue >= 0 ? priceValue : 0;
         const points = Number.isFinite(pointsValue) && pointsValue >= 0 ? pointsValue : 0;
         const fixedPrice = product.fixedPrice === true || product.fixedPrice === 'true';
-        const image = safeImage
-            ? '<img class="product-detail-image" src="' + safeImage + '" alt="' + safeName + '">'
-            : '<div class="product-detail-image" style="min-height:220px;display:grid;place-items:center;font-size:64px">📦</div>';
+        const galleryImages = Array.isArray(product.galleryImages)
+            ? product.galleryImages.map(item => ({
+                src: bmEscapeProductHtml(bmSafeProductImageUrl(item && item.src)),
+                label: bmEscapeProductHtml(ar ? (item && item.ar) : (item && item.en))
+            })).filter(item => item.src)
+            : [];
+        const image = galleryImages.length > 1
+            ? '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;align-items:start">' +
+                galleryImages.map(item => '<div style="min-width:0;text-align:center"><img src="' + item.src + '" alt="' + item.label + '" style="display:block;width:100%;height:clamp(110px,16vw,190px);object-fit:contain;background:#fff;border:1px solid #e8ece5;border-radius:12px;padding:5px;box-sizing:border-box"><small style="display:block;margin-top:7px;font-size:11px;line-height:1.5;color:#536454">' + item.label + '</small></div>').join('') +
+              '</div>'
+            : (safeImage
+                ? '<img class="product-detail-image" src="' + safeImage + '" alt="' + safeName + '">'
+                : '<div class="product-detail-image" style="min-height:220px;display:grid;place-items:center;font-size:64px">📦</div>');
+        const mediaHeading = galleryImages.length > 1 ? (ar ? 'منتجات المجموعة' : 'ITEMS IN THIS SET') : (ar ? 'صورة المنتج' : 'PRODUCT IMAGE');
+        const mediaCaption = galleryImages.length > 1 ? (ar ? 'ثلاثة منتجات ضمن نظام واحد' : 'Three products in one system') : (ar ? 'صورة المنتج المعروضة' : 'Product image');
         const rows = fixedPrice ? '' : membershipDiscountLevels.map((level, index) => {
             const levelName = bmEscapeProductHtml(ar ? level.ar : level.en);
             const savedPrice = product.membershipPrices && product.membershipPrices[String(level.rate)];
@@ -81,7 +93,7 @@
         const productCodeMarkup = safeProductCode
             ? '<span class="product-detail-code">' + (ar ? 'رقم الصنف' : 'Item No.') + ' <bdi>' + safeProductCode + '</bdi></span>'
             : '';
-        host.innerHTML = '<div class="product-detail-layout"><div class="product-detail-media"><div class="product-detail-media-heading">' + (ar ? 'صورة المنتج' : 'PRODUCT IMAGE') + '</div>' + image + '<div class="product-detail-media-caption">' + (ar ? 'صورة المنتج المعروضة' : 'Product image') + '</div></div><div class="product-detail-info"><div class="product-detail-kicker"><span>' + (ar ? 'تفاصيل المنتج' : 'PRODUCT DETAILS') + '</span>' + productCodeMarkup + '</div><h1 class="product-detail-title">' + safeName + '</h1><div class="product-detail-meta-grid"><div class="product-detail-price-card"><span>' + (ar ? 'السعر الأساسي للشراء' : 'REGULAR PURCHASE PRICE') + '</span><strong>' + price.toFixed(2) + ' <small>' + (ar ? 'ر.س' : 'SAR') + '</small></strong></div><div class="product-detail-points-card"><span>' + (ar ? 'نقاط المنتج' : 'PRODUCT POINTS') + '</span><strong>' + (points > 0 ? '<bdi>' + points.toFixed(3) + '</bdi> <small>CC</small>' : (ar ? 'قيد التحقق' : 'Pending verification')) + '</strong></div></div><button type="button" class="btn-add-cart product-detail-buy">' + buyLabel + '</button><p class="membership-prices-note product-detail-purchase-note">' + note + '</p></div></div>' + membershipPanel;
+        host.innerHTML = '<div class="product-detail-layout"><div class="product-detail-media"><div class="product-detail-media-heading">' + mediaHeading + '</div>' + image + '<div class="product-detail-media-caption">' + mediaCaption + '</div></div><div class="product-detail-info"><div class="product-detail-kicker"><span>' + (ar ? 'تفاصيل المنتج' : 'PRODUCT DETAILS') + '</span>' + productCodeMarkup + '</div><h1 class="product-detail-title">' + safeName + '</h1><div class="product-detail-meta-grid"><div class="product-detail-price-card"><span>' + (ar ? 'السعر الأساسي للشراء' : 'REGULAR PURCHASE PRICE') + '</span><strong>' + price.toFixed(2) + ' <small>' + (ar ? 'ر.س' : 'SAR') + '</small></strong></div><div class="product-detail-points-card"><span>' + (ar ? 'نقاط المنتج' : 'PRODUCT POINTS') + '</span><strong>' + (points > 0 ? '<bdi>' + points.toFixed(3) + '</bdi> <small>CC</small>' : (ar ? 'قيد التحقق' : 'Pending verification')) + '</strong></div></div><button type="button" class="btn-add-cart product-detail-buy">' + buyLabel + '</button><p class="membership-prices-note product-detail-purchase-note">' + note + '</p></div></div>' + membershipPanel;
         const buyButton = host.querySelector('.product-detail-buy');
         if (buyButton) buyButton.addEventListener('click', () => addToCartDirect(name, price, bmSafeProductImageUrl(product.img), Number(product.id)));
         const back = document.getElementById('productDetailBackBtn');
